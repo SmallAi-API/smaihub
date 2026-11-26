@@ -22,8 +22,8 @@ export default memo(() => {
   // page; the settings sheet only renders the tabs below it.
   const [tab, setTab] = useState(
     () =>
-      (cateItems?.find((item) => item?.key !== ChatSettingsTabs.Prompt)?.key ??
-        ChatSettingsTabs.Opening) as ChatSettingsTabs,
+      cateItems.find((item) => item.key !== ChatSettingsTabs.Prompt)?.key ??
+      ChatSettingsTabs.Opening,
   );
   const id = useAgentStore((s) => s.activeAgentId);
   const { allowed: canEdit } = usePermission('edit_own_content');
@@ -42,7 +42,7 @@ export default memo(() => {
     <MobileContentLayout header={<MobileHeader />}>
       <Tabs
         activeKey={tab}
-        items={cateItems as any}
+        items={cateItems}
         style={{
           borderBottom: `1px solid ${cssVar.colorBorderSecondary}`,
         }}
