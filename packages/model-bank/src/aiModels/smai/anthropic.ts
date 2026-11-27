@@ -23,7 +23,8 @@ export const anthropicChatModels: AIChatModelCard[] = [
     // Thinking is always on for Opus 5.5, so `enableAdaptiveThinking` is omitted.
     settings: {
       disabledParams: ['temperature', 'top_p'],
-      extendParams: ['disableContextCaching', 'opus47Effort'],
+      extendParams: ['disableContextCaching'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -55,7 +56,8 @@ export const anthropicChatModels: AIChatModelCard[] = [
     // https://platform.claude.com/docs/en/models/haiku-5-5/whats-new-haiku-5-5
     settings: {
       disabledParams: ['temperature', 'top_p'],
-      extendParams: ['disableContextCaching', 'enableAdaptiveThinking', 'opus47Effort'],
+      extendParams: ['disableContextCaching', 'enableAdaptiveThinking'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -78,7 +80,8 @@ export const anthropicChatModels: AIChatModelCard[] = [
     releasedAt: '2026-09-30',
     settings: {
       disabledParams: ['temperature', 'top_p'],
-      extendParams: ['disableContextCaching', 'enableAdaptiveThinking', 'opus47Effort'],
+      extendParams: ['disableContextCaching', 'enableAdaptiveThinking'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -108,7 +111,8 @@ export const anthropicChatModels: AIChatModelCard[] = [
     // https://platform.claude.com/docs/en/models/fable-5-2/overview
     settings: {
       disabledParams: ['temperature', 'top_p'],
-      extendParams: ['disableContextCaching', 'opus47Effort'],
+      extendParams: ['disableContextCaching'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -137,7 +141,8 @@ export const anthropicChatModels: AIChatModelCard[] = [
     // https://platform.claude.com/docs/en/models/fable-5-1/migration-guide
     settings: {
       disabledParams: ['temperature', 'top_p'],
-      extendParams: ['disableContextCaching', 'opus47Effort'],
+      extendParams: ['disableContextCaching'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',

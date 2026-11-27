@@ -15,7 +15,8 @@ export const legacyZhipuChatModels: AIChatModelCard[] = [
     id: 'glm-5.2',
     releasedAt: '2026-08-10',
     settings: {
-      extendParams: ['deepseekV4ReasoningEffort', 'reasoningBudgetToken'],
+      extendParams: ['reasoningBudgetToken'],
+      reasoningEffort: { controlsThinking: true, default: 'high', levels: ['none', 'high', 'max'] },
     },
     type: 'chat',
   },

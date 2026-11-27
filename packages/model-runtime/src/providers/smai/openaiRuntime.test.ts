@@ -1,8 +1,11 @@
 // @vitest-environment node
+import { LOBE_DEFAULT_MODEL_LIST } from 'model-bank';
+import { resolveReasoningEffortSettings } from 'model-bank/aiModel';
 import type OpenAI from 'openai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { ChatStreamPayload } from '../../types';
+import { applyModelExtendParams } from '../../utils/modelExtendParams';
 import { LobeOpenAI } from '../openai';
 import { LobeSMAIAI } from './index';
 import { SMAI_SESSION_HEADER } from './session';
@@ -31,7 +34,9 @@ const functionTool = (
 
 const captureChat = async (
   model: string,
-  tools: Partial<Pick<ChatStreamPayload, 'messages' | 'responsesTools' | 'tools'>>,
+  payload: Partial<
+    Pick<ChatStreamPayload, 'messages' | 'reasoning_effort' | 'responsesTools' | 'tools'>
+  >,
   createRuntime: () => Pick<LobeOpenAI, 'chat'> = () => new LobeSMAIAI({ apiKey: 'test-key' }),
 ) => {
   const fetchMock = vi
@@ -42,7 +47,7 @@ const captureChat = async (
   vi.stubGlobal('fetch', fetchMock);
   const runtime = createRuntime();
   const response = await runtime.chat(
-    { messages: [{ content: 'hi', role: 'user' }], model, stream: false, ...tools },
+    { messages: [{ content: 'hi', role: 'user' }], model, stream: false, ...payload },
     { requestHeaders: { [SMAI_SESSION_HEADER]: '0123456789abcdef0123456789abcdef' } },
   );
   await response.text();
@@ -56,6 +61,27 @@ const captureChat = async (
 };
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('SMAI Responses reasoning effort', () => {
+  it.each([
+    [undefined, 'medium'],
+    ['xhigh', 'xhigh'],
+  ] as const)('sends the expected effort when the user pick is %s', async (pick, expected) => {
+    const model = 'gpt-6.2-sol';
+    const card = LOBE_DEFAULT_MODEL_LIST.find(
+      (item) => item.providerId === 'smai' && item.id === model,
+    );
+    const params = applyModelExtendParams({
+      chatConfig: { reasoningEffort: pick },
+      extendParams: card?.settings?.extendParams,
+      model,
+      reasoningEffort: resolveReasoningEffortSettings(card?.settings?.reasoningEffort),
+    });
+    const body = await captureChat(model, { reasoning_effort: params.reasoning_effort });
+
+    expect(body.reasoning.effort).toBe(expected);
+  });
+});
 
 describe('SMAI Responses tool schemas', () => {
   it.each(['gpt-6.2-sol', 'gpt-6.2-astra'])(

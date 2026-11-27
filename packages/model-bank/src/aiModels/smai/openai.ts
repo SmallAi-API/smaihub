@@ -31,7 +31,8 @@ export const openAIChatModels: AIChatModelCard[] = [
     /** @see https://developers.openai.com/api/docs/models/gpt-6.2-astra */
     releasedAt: '2026-11-17',
     settings: {
-      extendParams: ['gpt6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -58,7 +59,8 @@ export const openAIChatModels: AIChatModelCard[] = [
     /** @see https://developers.openai.com/api/docs/models/gpt-6.2-sol */
     releasedAt: '2026-11-17',
     settings: {
-      extendParams: ['gpt6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -83,7 +85,8 @@ export const openAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-09-29',
     settings: {
-      extendParams: ['gpt6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -108,7 +111,8 @@ export const openAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-09-05',
     settings: {
-      extendParams: ['reasoningMode', 'gpt6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['reasoningMode', 'textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -131,7 +135,14 @@ export const openAIChatModels: AIChatModelCard[] = [
     knowledgeCutoff: '2026-04',
     maxOutput: 128_000,
     releasedAt: '2026-09-23',
-    settings: { extendParams: ['gpt5_6ReasoningEffort', 'textVerbosity'], searchImpl: 'params' },
+    settings: {
+      extendParams: ['textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
+      searchImpl: 'params',
+    },
     type: 'chat',
   },
   {
@@ -154,7 +165,11 @@ export const openAIChatModels: AIChatModelCard[] = [
     /** @see https://developers.openai.com/api/docs/models/gpt-6-luna */
     releasedAt: '2026-09-22',
     settings: {
-      extendParams: ['gpt5_6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -179,7 +194,11 @@ export const openAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-07-09',
     settings: {
-      extendParams: ['reasoningMode', 'gpt5_6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['reasoningMode', 'textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -204,7 +223,11 @@ export const openAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-07-09',
     settings: {
-      extendParams: ['reasoningMode', 'gpt5_6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['reasoningMode', 'textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -229,7 +252,11 @@ export const openAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-07-09',
     settings: {
-      extendParams: ['reasoningMode', 'gpt5_6ReasoningEffort', 'textVerbosity'],
+      extendParams: ['reasoningMode', 'textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
       searchImpl: 'params',
     },
     type: 'chat',

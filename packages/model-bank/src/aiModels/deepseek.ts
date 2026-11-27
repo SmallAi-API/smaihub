@@ -28,7 +28,11 @@ const deepseekChatModels: AIChatModelCard[] = [
     },
     releasedAt: '2026-09-10',
     settings: {
-      extendParams: ['deepseekV4GAReasoningEffort'],
+      reasoningEffort: {
+        controlsThinking: true,
+        default: 'high',
+        levels: ['none', 'low', 'high', 'max'],
+      },
     },
     type: 'chat',
   },
@@ -58,7 +62,10 @@ const deepseekChatModels: AIChatModelCard[] = [
     },
     releasedAt: '2026-07-31',
     settings: {
-      extendParams: ['deepseekV4GAReasoningEffort'],
+      reasoningEffort: {
+        controlsThinking: true,
+        levels: ['none', 'low', 'high', 'max'],
+      },
     },
     type: 'chat',
   },
@@ -88,7 +95,10 @@ const deepseekChatModels: AIChatModelCard[] = [
     },
     releasedAt: '2026-08-13',
     settings: {
-      extendParams: ['deepseekV4GAReasoningEffort'],
+      reasoningEffort: {
+        controlsThinking: true,
+        levels: ['none', 'low', 'high', 'max'],
+      },
     },
     type: 'chat',
   },
@@ -119,7 +129,10 @@ const deepseekChatModels: AIChatModelCard[] = [
     },
     releasedAt: '2026-08-21',
     settings: {
-      extendParams: ['deepseekV4GAReasoningEffort'],
+      reasoningEffort: {
+        controlsThinking: true,
+        levels: ['none', 'low', 'high', 'max'],
+      },
     },
     type: 'chat',
   },

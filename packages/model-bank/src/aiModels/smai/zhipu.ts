@@ -19,7 +19,7 @@ export const zhipuChatModels: AIChatModelCard[] = [
     maxOutput: 131_072,
     releasedAt: '2026-08-19',
     settings: {
-      extendParams: ['glm5_3ReasoningEffort'],
+      reasoningEffort: { controlsThinking: true, default: 'max', levels: ['low', 'high', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -42,7 +42,7 @@ export const zhipuChatModels: AIChatModelCard[] = [
     maxOutput: 131_072,
     releasedAt: '2026-08-27',
     settings: {
-      extendParams: ['glm5_3ReasoningEffort'],
+      reasoningEffort: { controlsThinking: true, default: 'max', levels: ['low', 'high', 'max'] },
       searchImpl: 'params',
     },
     type: 'chat',

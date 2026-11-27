@@ -45,21 +45,8 @@ const cerebrasModels: AIChatModelCard[] = [
         { name: 'textOutput', rate: 1.2, strategy: 'fixed', unit: 'millionTokens' },
       ],
     },
-    type: 'chat',
-  },
-  {
-    abilities: {
-      functionCall: true,
-    },
-    contextWindowTokens: 131_072,
-    description: 'Llama 3.3 70B: a mid-to-large Llama model balancing reasoning and throughput.',
-    displayName: 'Llama 3.3 70B',
-    id: 'llama-3.3-70b',
-    pricing: {
-      units: [
-        { name: 'textInput', rate: 0.85, strategy: 'fixed', unit: 'millionTokens' },
-        { name: 'textOutput', rate: 1.2, strategy: 'fixed', unit: 'millionTokens' },
-      ],
+    settings: {
+      reasoningEffort: { levels: ['low', 'medium', 'high'] },
     },
     type: 'chat',
   },

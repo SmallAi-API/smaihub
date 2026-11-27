@@ -18,7 +18,7 @@ export const xaiChatModels: AIChatModelCard[] = [
     /** @see https://docs.x.ai/developers/models/grok-4.7 */
     releasedAt: '2026-09-21',
     settings: {
-      extendParams: ['grok4_7ReasoningEffort'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -44,7 +44,7 @@ export const xaiChatModels: AIChatModelCard[] = [
     id: 'grok-4.6',
     releasedAt: '2026-08-19',
     settings: {
-      extendParams: ['grok4_5ReasoningEffort'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -67,7 +67,7 @@ export const xaiChatModels: AIChatModelCard[] = [
     id: 'grok-4.5',
     releasedAt: '2026-07-08',
     settings: {
-      extendParams: ['grok4_5ReasoningEffort'],
+      reasoningEffort: { default: 'high', levels: ['low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',

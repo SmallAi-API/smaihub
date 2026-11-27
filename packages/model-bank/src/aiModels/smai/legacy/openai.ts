@@ -24,7 +24,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-04-23',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -45,7 +46,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-03-05',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -65,7 +67,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-03-18',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -85,7 +88,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-03-18',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -106,7 +110,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-02-06',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -127,7 +132,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-12-12',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -148,7 +154,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-12-12',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -169,7 +176,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2026-1-12',
     settings: {
-      extendParams: ['gpt5_2ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high', 'xhigh'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -190,7 +198,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-11-13',
     settings: {
-      extendParams: ['gpt5_1ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -210,7 +219,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-11-13',
     settings: {
-      extendParams: ['gpt5_1ReasoningEffort'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -244,7 +253,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-11-13',
     settings: {
-      extendParams: ['gpt5_1ReasoningEffort'],
+      reasoningEffort: { default: 'none', levels: ['none', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -265,7 +274,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-08-07',
     settings: {
-      extendParams: ['gpt5ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['minimal', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -299,7 +309,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-08-07',
     settings: {
-      extendParams: ['gpt5ReasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['minimal', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -376,7 +386,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-08-07',
     settings: {
-      extendParams: ['gpt5ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['minimal', 'low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -394,7 +405,8 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 128_000,
     releasedAt: '2025-08-07',
     settings: {
-      extendParams: ['gpt5ReasoningEffort', 'textVerbosity'],
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['minimal', 'low', 'medium', 'high'] },
     },
     type: 'chat',
   },
@@ -436,7 +448,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 100_000,
     releasedAt: '2025-04-17',
     settings: {
-      extendParams: ['reasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high'] },
     },
     type: 'chat',
   },
@@ -455,7 +467,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 100_000,
     releasedAt: '2025-06-26',
     settings: {
-      extendParams: ['reasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -475,7 +487,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 100_000,
     releasedAt: '2025-04-16',
     settings: {
-      extendParams: ['reasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -495,7 +507,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 100_000,
     releasedAt: '2025-06-26',
     settings: {
-      extendParams: ['reasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high'] },
       searchImpl: 'params',
     },
     type: 'chat',
@@ -513,7 +525,7 @@ export const legacyOpenAIChatModels: AIChatModelCard[] = [
     maxOutput: 100_000,
     releasedAt: '2025-01-31',
     settings: {
-      extendParams: ['reasoningEffort'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high'] },
     },
     type: 'chat',
   },

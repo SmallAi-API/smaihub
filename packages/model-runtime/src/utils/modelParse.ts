@@ -460,6 +460,17 @@ const mergeSettings = (
     delete merged.extendParams;
   }
 
+  // The effort control used to be an extend param, so it follows the same rule:
+  // inherit the known model's control only where its extend params are inherited.
+  const reasoningEffort =
+    modelSettings?.reasoningEffort ??
+    ((options?.includeKnownExtendParams ?? true) ? knownSettings?.reasoningEffort : undefined);
+  if (reasoningEffort) {
+    merged.reasoningEffort = reasoningEffort;
+  } else {
+    delete merged.reasoningEffort;
+  }
+
   const includeSearchSettings = options?.includeSearchSettings ?? true;
 
   if (includeSearchSettings) {
@@ -781,6 +792,15 @@ export const processMultiProviderModelList = async (
         includeKnownExtendParams,
         includeSearchSettings,
       });
+
+      // Use the aggregator's advertised levels for its own bundled models.
+      const localEffort =
+        providerid === 'smai' || providerid === 'newapi'
+          ? providerLocalModelConfig?.settings?.reasoningEffort
+          : undefined;
+      if (processedModel && localEffort) {
+        processedModel.settings = { ...processedModel.settings, reasoningEffort: localEffort };
+      }
 
       if (processedModel && includeSearchSettings && providerLocalModelConfig?.settings) {
         const localSettings = providerLocalModelConfig.settings as AiModelSettings | undefined;
