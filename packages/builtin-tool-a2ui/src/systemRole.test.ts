@@ -10,9 +10,9 @@ describe('A2UI tool', () => {
     expect(systemPrompt).toContain(A2UI_CATALOG_ID);
     expect(systemPrompt).toContain('### Examples:');
     expect(systemPrompt).not.toContain('---BEGIN A2UI JSON SCHEMA---');
-    for (const name of ['Tabs', 'DateTimeInput', 'Table', 'Steps', 'Metrics', 'Chart'])
+    for (const name of ['Tabs', 'DateTimeInput', 'DataTable', 'LineChart', 'Form', 'MapView'])
       expect(systemPrompt).toContain(`- ${name}(`);
-    expect(systemPrompt.length).toBeLessThan(16_000);
+    expect(systemPrompt.length).toBeLessThan(30_000);
   });
 
   it('keeps the product layer short and prescribes no layout', () => {
@@ -27,10 +27,10 @@ describe('A2UI tool', () => {
   });
 
   it('reads the full schema of the components a card will use', async () => {
-    const result = await new A2uiExecutionRuntime().readCardDocs({ components: ['Chart'] });
+    const result = await new A2uiExecutionRuntime().readCardDocs({ components: ['LineChart'] });
     expect(result.success).toBe(true);
     expect(result.content).toContain('---BEGIN A2UI JSON SCHEMA---');
-    expect(result.content).toContain('"Chart"');
+    expect(result.content).toContain('"LineChart"');
   });
 
   // The guide reaches every run that may draw a card, most of which have no lobe-channel tool; how

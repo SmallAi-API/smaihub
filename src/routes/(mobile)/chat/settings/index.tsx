@@ -22,8 +22,10 @@ export default memo(() => {
   // page; the settings sheet only renders the tabs below it.
   const [tab, setTab] = useState(
     () =>
-      cateItems.find((item) => item.key !== ChatSettingsTabs.Prompt)?.key ??
-      ChatSettingsTabs.Opening,
+      (cateItems
+        ?.flatMap((item) => (item && typeof item === 'object' ? [item] : []))
+        .find((item) => item.key !== ChatSettingsTabs.Prompt)?.key ??
+        ChatSettingsTabs.Opening) as ChatSettingsTabs,
   );
   const id = useAgentStore((s) => s.activeAgentId);
   const { allowed: canEdit } = usePermission('edit_own_content');
