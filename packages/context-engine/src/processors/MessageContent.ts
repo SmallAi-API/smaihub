@@ -1,4 +1,5 @@
 import { filesPrompts } from '@lobechat/prompts';
+import { normalizeAudioDurationMs } from '@lobechat/token-estimator/audio';
 import type { ChatAudioItem, MessageContentPart } from '@lobechat/types';
 import { imageUrlToBase64 } from '@lobechat/utils/imageToBase64';
 import { parseDataUri } from '@lobechat/utils/uriParser';
@@ -8,7 +9,6 @@ import debug from 'debug';
 import { BaseProcessor } from '../base/BaseProcessor';
 import { createMediaFileRef } from '../const/mediaRef';
 import type { PipelineContext, ProcessorOptions } from '../types';
-import { normalizeAudioDurationMs } from '../utils/audio';
 
 declare module '../types' {
   interface PipelineContextMetadataOverrides {
