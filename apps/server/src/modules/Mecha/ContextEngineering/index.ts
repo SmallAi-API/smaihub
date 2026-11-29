@@ -1,5 +1,8 @@
-import { type ContextSnapshot, runContextEngineering } from '@lobechat/mecha';
-import { type OpenAIChatMessage } from '@lobechat/types';
+import {
+  type ContextEngineeringResult,
+  type ContextSnapshot,
+  runContextEngineering,
+} from '@lobechat/mecha';
 
 import { type ServerMessagesEngineParams } from './types';
 
@@ -10,6 +13,7 @@ import { type ServerMessagesEngineParams } from './types';
  */
 export const toContextSnapshot = ({
   additionalContexts,
+  contextReplay,
   additionalVariables,
   agentAccountContext,
   agentBuilderContext,
@@ -85,6 +89,7 @@ export const toContextSnapshot = ({
     provider,
   },
   run: {
+    contextReplay,
     additionalContexts,
     enableAgentMode,
     enableExpertise,
@@ -139,7 +144,7 @@ export const toContextSnapshot = ({
  */
 export const serverMessagesEngine = async (
   params: ServerMessagesEngineParams,
-): Promise<OpenAIChatMessage[]> => runContextEngineering(toContextSnapshot(params));
+): Promise<ContextEngineeringResult> => runContextEngineering(toContextSnapshot(params));
 
 // Re-export types
 export type {

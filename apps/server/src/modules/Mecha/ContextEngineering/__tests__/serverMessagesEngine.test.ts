@@ -41,7 +41,7 @@ describe('serverMessagesEngine', () => {
    */
   describe('system-message context forwarded to the engine', () => {
     it('forwards project instructions', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: createBasicMessages(),
         model: 'gpt-4',
         projectInstructions: [{ content: 'Use bun, not npm.', source: 'AGENTS.md' }],
@@ -55,7 +55,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('forwards the connector ownership note', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         connectorOwnershipNote: 'Gmail runs on Alice’s account.',
         messages: createBasicMessages(),
         model: 'gpt-4',
@@ -69,7 +69,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('keeps the connector note ahead of the project instructions', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         connectorOwnershipNote: 'CONNECTOR-NOTE',
         messages: createBasicMessages(),
         model: 'gpt-4',
@@ -87,7 +87,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('leaves the system message alone when a run has neither', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: createBasicMessages(),
         model: 'gpt-4',
         provider: 'openai',
@@ -103,7 +103,7 @@ describe('serverMessagesEngine', () => {
     const items = [{ status: 'processing' as const, text: 'Keep server context in sync' }];
 
     it('forwards non-empty planTodo state to MessagesEngine', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: createBasicMessages(),
         model: 'gpt-4',
         planTodo: { enabled: true, todos: { items, updatedAt: 'now' } },
@@ -118,7 +118,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('does not inject an empty TODO state', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: createBasicMessages(),
         model: 'gpt-4',
         planTodo: { enabled: true, todos: { items: [], updatedAt: 'canonical-clear' } },
@@ -139,7 +139,7 @@ describe('serverMessagesEngine', () => {
         provider: 'openai',
         stepContext: { todos },
       }).process();
-      const serverResult = await serverMessagesEngine({
+      const { messages: serverResult } = await serverMessagesEngine({
         messages: createBasicMessages(),
         model: 'gpt-4',
         planTodo: { enabled: true, todos },
@@ -160,7 +160,7 @@ describe('serverMessagesEngine', () => {
     it('should process messages with required parameters', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -183,7 +183,7 @@ describe('serverMessagesEngine', () => {
       const messages = createBasicMessages();
       const systemRole = 'You are a helpful assistant';
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -201,7 +201,7 @@ describe('serverMessagesEngine', () => {
 
       // No additionalVariables — the run got no persistent workspace: the
       // original ephemeral-session wording must render, never the literal tokens.
-      const fallback = await serverMessagesEngine({
+      const { messages: fallback } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -215,7 +215,7 @@ describe('serverMessagesEngine', () => {
       expect(fallback[0].content).toContain('Files from previous sessions may not persist');
 
       // The builder's persistent-workspace guidance overrides both fallbacks.
-      const resolved = await serverMessagesEngine({
+      const { messages: resolved } = await serverMessagesEngine({
         additionalVariables: {
           sandbox_session_files: '- Files in your working directory persist',
           sandbox_workspace: '- Your working directory is a persistent workspace',
@@ -240,7 +240,7 @@ describe('serverMessagesEngine', () => {
 
       // No additionalVariables — e.g. a web-originated device run whose bound cwd
       // could not be resolved. The literal must never survive into the prompt.
-      const fallback = await serverMessagesEngine({
+      const { messages: fallback } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -250,7 +250,7 @@ describe('serverMessagesEngine', () => {
       expect(fallback[0].content).toContain('(not specified, use user Home directory as default)');
 
       // A resolved cwd (deviceSystemInfo.workingDirectory) overrides the fallback.
-      const resolved = await serverMessagesEngine({
+      const { messages: resolved } = await serverMessagesEngine({
         additionalVariables: { workingDirectory: '/Users/tj/project' },
         messages,
         model: 'gpt-4',
@@ -270,7 +270,7 @@ describe('serverMessagesEngine', () => {
         'Minute: {{minute}} Second: {{second}} Month: {{month}} Year: {{year}} ' +
         'ISO: {{iso}} Timestamp: {{timestamp}} Locale: {{locale}}';
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -290,7 +290,7 @@ describe('serverMessagesEngine', () => {
     it('lets additionalVariables override the locale fallback', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         additionalVariables: { locale: 'zh-CN' },
         messages,
         model: 'gpt-4',
@@ -307,7 +307,7 @@ describe('serverMessagesEngine', () => {
 
       // Kiritimati is UTC+14 — always a different hour (and often day) than UTC,
       // so a UTC-based rendering cannot accidentally pass.
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -330,7 +330,7 @@ describe('serverMessagesEngine', () => {
     it('should inject model knowledge cutoff when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         modelKnowledgeCutoff: '2024-06',
@@ -349,7 +349,7 @@ describe('serverMessagesEngine', () => {
     it('should inject model name and id when displayName is provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'claude-fable-5',
         modelDisplayName: 'Fable 5',
@@ -367,7 +367,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('should handle empty messages', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: [],
         model: 'gpt-4',
         provider: 'openai',
@@ -378,7 +378,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('should include file URLs in server-side file context', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: [
           {
             content: 'Read this',
@@ -409,7 +409,7 @@ describe('serverMessagesEngine', () => {
 
     it('sends attachments planned for preview as previews', async () => {
       const content = 'row,value\n'.repeat(1000);
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         attachmentPreviewFileIds: ['file1'],
         messages: [
           {
@@ -442,7 +442,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('should pass active topic document initial context into MessagesEngine', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         initialContext: {
           activeTopicDocument: {
             agentDocumentId: 'agd_1',
@@ -474,7 +474,7 @@ describe('serverMessagesEngine', () => {
     it('should inject file contents', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         knowledge: {
           fileContents: [
             {
@@ -498,7 +498,7 @@ describe('serverMessagesEngine', () => {
     it('should inject knowledge bases', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         knowledge: {
           knowledgeBases: [
             {
@@ -537,7 +537,7 @@ describe('serverMessagesEngine', () => {
         },
       ];
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         capabilities: { isCanUseFC: () => true },
         messages,
         model: 'gpt-4',
@@ -558,7 +558,7 @@ describe('serverMessagesEngine', () => {
     it('should skip tool system role when no manifests', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -598,7 +598,7 @@ describe('serverMessagesEngine', () => {
       const messages = createBasicMessages();
 
       // Should not throw
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -681,7 +681,7 @@ describe('serverMessagesEngine', () => {
         .join('\n');
 
     it('trims stale tool results by default', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages: supersededReadMessages(),
         model: 'gpt-4',
         provider: 'openai',
@@ -693,7 +693,7 @@ describe('serverMessagesEngine', () => {
     });
 
     it('forwards enableStaleToolResultTrim: false to the engine', async () => {
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         enableStaleToolResultTrim: false,
         messages: supersededReadMessages(),
         model: 'gpt-4',
@@ -710,7 +710,7 @@ describe('serverMessagesEngine', () => {
     it('should inject user memories when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -742,7 +742,7 @@ describe('serverMessagesEngine', () => {
     it('should skip user memory when memories is undefined', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         messages,
         model: 'gpt-4',
         provider: 'openai',
@@ -761,7 +761,7 @@ describe('serverMessagesEngine', () => {
     it('should inject Agent Builder context when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         agentBuilderContext: {
           config: { model: 'gpt-4', systemRole: 'Test role' },
           meta: { description: 'Test agent', title: 'Test' },
@@ -787,7 +787,7 @@ describe('serverMessagesEngine', () => {
         } as UIChatMessage,
       ];
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         inputTemplate: 'Please respond to: {{text}}',
         messages,
         model: 'gpt-4',
@@ -804,7 +804,7 @@ describe('serverMessagesEngine', () => {
       const messages = createBasicMessages();
       const historySummary = 'Previous conversation about AI';
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         historySummary,
         messages,
         model: 'gpt-4',
@@ -866,7 +866,7 @@ describe('serverMessagesEngine', () => {
         } as UIChatMessage,
       ];
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         inputTemplate: '{{text}} (tz: {{timezone}})',
         messages,
         model: 'gpt-4',
@@ -891,7 +891,7 @@ describe('serverMessagesEngine', () => {
         } as UIChatMessage,
       ];
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         additionalVariables: {
           customVar: 'custom-value',
         },
@@ -908,7 +908,7 @@ describe('serverMessagesEngine', () => {
     it('should handle empty additionalVariables', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         additionalVariables: {},
         messages,
         model: 'gpt-4',
@@ -924,7 +924,7 @@ describe('serverMessagesEngine', () => {
     it('should forward discordContext when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         discordContext: {
           channel: { id: 'ch-1', name: 'general' },
           guild: { id: 'guild-1', name: 'Test Guild' },
@@ -940,7 +940,7 @@ describe('serverMessagesEngine', () => {
     it('should forward evalContext when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         evalContext: {
           envPrompt: 'This is an evaluation environment',
         },
@@ -955,7 +955,7 @@ describe('serverMessagesEngine', () => {
     it('should forward agentManagementContext when provided', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         agentManagementContext: {
           availablePlugins: [
             { identifier: 'web-browsing', name: 'Web Browsing', type: 'builtin' as const },
@@ -972,7 +972,7 @@ describe('serverMessagesEngine', () => {
     it('should handle multiple extended contexts simultaneously', async () => {
       const messages = createBasicMessages();
 
-      const result = await serverMessagesEngine({
+      const { messages: result } = await serverMessagesEngine({
         agentBuilderContext: {
           config: { model: 'gpt-4', systemRole: 'Test role' },
           meta: { description: 'Test agent', title: 'Test' },

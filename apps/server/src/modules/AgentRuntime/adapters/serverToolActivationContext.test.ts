@@ -68,7 +68,7 @@ it.each([AgentDocumentsManifest, AgentAccountManifest])(
         operationToolSet.enabledToolIds,
       ),
     });
-    const initial = await serverMessagesEngine(input(before, [user]));
+    const { messages: initial } = await serverMessagesEngine(input(before, [user]));
     const history = [
       user,
       { id: 'assistant', role: 'assistant', content: '', tools: [call] },
@@ -81,7 +81,7 @@ it.each([AgentDocumentsManifest, AgentAccountManifest])(
       },
     ] as UIChatMessage[];
     const next = input(after, history);
-    const canonical = await serverMessagesEngine(next);
+    const { messages: canonical } = await serverMessagesEngine(next);
     const state = { activatedStepTools: [activation], operationToolSet } as AgentState;
     const delta = await createToolActivationResolver(state, after, next, canonical)?.();
     if (manifest.identifier === AgentAccountManifest.identifier) {
@@ -106,7 +106,7 @@ it.each([AgentDocumentsManifest, AgentAccountManifest])(
     expect(canonical[1].content).toContain(documents.identifier);
 
     // A truncated/pruned result cannot lend its old position to a definition.
-    const truncated = await serverMessagesEngine(input(after, [user]));
+    const { messages: truncated } = await serverMessagesEngine(input(after, [user]));
     expect(await createToolActivationResolver(state, after, next, truncated)?.()).toEqual({
       additions: [],
     });
@@ -155,7 +155,7 @@ it('preserves SystemDateProvider in both initial and canonical system prompts wh
     ),
     userTimezone: 'Asia/Shanghai',
   });
-  const initial = await serverMessagesEngine(input(before, [user]));
+  const { messages: initial } = await serverMessagesEngine(input(before, [user]));
   const next = input(after, [
     user,
     { id: 'assistant', role: 'assistant', content: '', tools: [call] },
@@ -167,7 +167,7 @@ it('preserves SystemDateProvider in both initial and canonical system prompts wh
       content: 'Activated web browsing.',
     },
   ] as UIChatMessage[]);
-  const canonical = await serverMessagesEngine(next);
+  const { messages: canonical } = await serverMessagesEngine(next);
   const state = { activatedStepTools: [activation], operationToolSet } as AgentState;
   const delta = await createToolActivationResolver(state, after, next, canonical)?.();
 
@@ -250,7 +250,7 @@ it.each([
       userTimezone: 'UTC',
     });
 
-    const initial = await serverMessagesEngine(input(before, [user]));
+    const { messages: initial } = await serverMessagesEngine(input(before, [user]));
     const next = input(after, [
       user,
       { content: '', id: 'assistant', role: 'assistant', tools: [call] },
@@ -262,9 +262,9 @@ it.each([
         tool_call_id: call.id,
       },
     ] as UIChatMessage[]);
-    const canonical = await serverMessagesEngine(next);
+    const { messages: canonical } = await serverMessagesEngine(next);
     const state = { activatedStepTools: [activation], operationToolSet } as AgentState;
-    const delta = await createToolActivationResolver(state, after, next, canonical.messages)?.();
+    const delta = await createToolActivationResolver(state, after, next, canonical)?.();
 
     expect(delta?.additions).toHaveLength(1);
     expect(delta?.additions[0].afterToolCallId).toBe(call.id);
@@ -278,8 +278,8 @@ it.each([
       expect(delta?.additions[0].instructions).not.toContain(raw);
     }
     expect(delta?.system).toEqual({
-      current: canonical.messages[0].content,
-      initial: initial.messages[0].content,
+      current: canonical[0].content,
+      initial: initial[0].content,
     });
   },
 );
