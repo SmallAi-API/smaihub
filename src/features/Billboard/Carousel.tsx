@@ -13,8 +13,10 @@ import { X } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { useAnalytics } from '@/libs/analytics/client';
 import { densityVars } from '@/styles/densityVars';
 import type { GlobalBillboard, GlobalBillboardItem } from '@/types/serverConfig';
@@ -265,6 +267,7 @@ const BILLBOARD_IMPRESSION_STORAGE_PREFIX = 'billboard:impression:';
 
 const BillboardCarousel = memo<BillboardCarouselProps>(
   ({ set, onClose, closing, exitTarget, onAnimationFinish, cardAttr }) => {
+    const hydrated = useIsHydrated();
     const { t, i18n } = useTranslation('common');
     const [paused, setPaused] = useState(false);
     const [current, setCurrent] = useState(0);
@@ -290,7 +293,7 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
       });
     }, [analytics, set.slug, set.items.length]);
 
-    if (set.items.length === 0) return null;
+    if (!hydrated || set.items.length === 0) return null;
 
     const single = set.items.length === 1;
     const currentIndex = Math.min(current, set.items.length - 1);
@@ -299,7 +302,8 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
 
     const cardDataProps = cardAttr ? { [cardAttr]: '' } : {};
 
-    return (
+    // Escape the sidebar content's stacking context so its resize handle cannot cover the card.
+    return createPortal(
       <m.div
         {...cardDataProps}
         className={styles.card}
@@ -372,7 +376,8 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
         ) : (
           <div style={{ height: 12 }} />
         )}
-      </m.div>
+      </m.div>,
+      document.body,
     );
   },
 );
