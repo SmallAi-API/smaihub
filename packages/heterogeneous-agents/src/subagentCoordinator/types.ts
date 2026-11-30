@@ -116,6 +116,8 @@ export const createSubagentRunsState = (): SubagentRunsState => ({
  * turn behavior as before, no duplicate thread.
  */
 export interface SubagentRunSnapshot {
+  /** Persisted text already accumulated for the in-flight turn. */
+  content?: string;
   /** Latest in-thread assistant id (where a continuation turn would otherwise append). */
   currentAssistantId: string;
   /** CC `message.id` of the in-flight turn, from the latest assistant's `metadata.subagentMessageId`. */
@@ -126,6 +128,8 @@ export interface SubagentRunSnapshot {
   lifetimeToolCallIds?: string[];
   /** The spawn tool_use id (`thread.metadata.sourceToolCallId`) — the run key. */
   parentToolCallId: string;
+  /** Persisted reasoning already accumulated for the in-flight turn. */
+  reasoning?: string;
   /** The existing isolation Thread this run owns. */
   threadId: string;
 }
@@ -133,9 +137,9 @@ export interface SubagentRunSnapshot {
 /**
  * Rebuild a {@link SubagentRunsState} from DB-derived snapshots of in-flight
  * runs. Use on a cold start so a continuing subagent reuses its existing thread
- * instead of forking a new one. `accContent` / `accReasoning` / per-turn
- * `toolState` start empty — the next turn boundary opens a fresh in-thread
- * assistant, and inner tool_results still resolve through `lifetimeToolCallIds`.
+ * instead of forking a new one. Text and reasoning resume from the persisted
+ * turn. Per-turn `toolState` starts empty, and inner tool_results still resolve
+ * through `lifetimeToolCallIds`.
  *
  * `finalizedParentToolCallIds` seeds {@link SubagentRunsState.finalizedParents}
  * — `parentToolCallId`s whose thread already finalized (`Active`). These are NOT
@@ -149,8 +153,8 @@ export const rehydrateSubagentRunsState = (
   const runs = new Map<string, SubagentRun>();
   for (const s of snapshots) {
     runs.set(s.parentToolCallId, {
-      accContent: '',
-      accReasoning: '',
+      accContent: s.content ?? '',
+      accReasoning: s.reasoning ?? '',
       currentAssistantId: s.currentAssistantId,
       currentSubagentMessageId: s.currentSubagentMessageId ?? '',
       lastChainParentId: s.lastChainParentId ?? s.currentAssistantId,

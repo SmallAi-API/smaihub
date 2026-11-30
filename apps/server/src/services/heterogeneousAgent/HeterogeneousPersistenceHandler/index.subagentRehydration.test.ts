@@ -188,7 +188,7 @@ const createHarness = (params: {
     topicModel: topicModel as any,
   });
 
-  return { handler, messages, threadModel, threads };
+  return { handler, messageModel, messages, threadModel, threads };
 };
 
 const buildEvent = (
@@ -214,6 +214,59 @@ const innerTool = (id: string) => ({
 describe('HeterogeneousPersistenceHandler — subagent run survives a cold replica', () => {
   beforeEach(() => __resetOperationStatesForTesting());
   afterEach(() => __resetOperationStatesForTesting());
+
+  it('persists text and reasoning across batches of the same subagent turn on cold replicas', async () => {
+    const ingestParams = { assistantMessageId: 'asst-1', operationId: 'op-1', topicId: 'topic-1' };
+    const { handler, messages, threads } = createHarness(ingestParams);
+    const subagent = { parentToolCallId: 'tc-spawn-1', subagentMessageId: 'sub-msg-1' };
+
+    const ingestChunks = (stepIndex: number, content: string, reasoning: string) =>
+      handler.ingest({
+        ...ingestParams,
+        events: [
+          buildEvent('stream_chunk', stepIndex, { chunkType: 'text', content, subagent }),
+          buildEvent('stream_chunk', stepIndex, { chunkType: 'reasoning', reasoning, subagent }),
+        ],
+      });
+    const findSubagentAssistant = () =>
+      [...messages.values()].find((m) => m.role === 'assistant' && m.threadId);
+
+    await ingestChunks(0, 'first', 'think');
+    const firstAssistant = findSubagentAssistant();
+    expect(firstAssistant).toMatchObject({ content: 'first', reasoning: { content: 'think' } });
+
+    __resetOperationStatesForTesting();
+
+    await ingestChunks(1, ' second', ' more');
+    expect(threads.size).toBe(1);
+    expect(findSubagentAssistant()).toMatchObject({
+      content: 'first second',
+      id: firstAssistant!.id,
+      reasoning: { content: 'think more' },
+    });
+  });
+
+  it('retries a failed subagent flush without appending the chunk twice', async () => {
+    const ingestParams = { assistantMessageId: 'asst-1', operationId: 'op-1', topicId: 'topic-1' };
+    const { handler, messageModel, messages } = createHarness(ingestParams);
+    const batch = {
+      ...ingestParams,
+      events: [
+        buildEvent('stream_chunk', 0, {
+          chunkType: 'text',
+          content: 'first',
+          subagent: { parentToolCallId: 'tc-spawn-1', subagentMessageId: 'sub-msg-1' },
+        }),
+      ],
+    };
+
+    messageModel.update.mockRejectedValueOnce(new Error('subagent flush failed'));
+    await expect(handler.ingest(batch)).rejects.toThrow('subagent flush failed');
+    await handler.ingest(batch);
+
+    const assistant = [...messages.values()].find((m) => m.role === 'assistant' && m.threadId);
+    expect(assistant?.content).toBe('first');
+  });
 
   it('does NOT spawn a duplicate thread when a later batch of the SAME subagent run lands on a fresh replica', async () => {
     const h = createHarness({

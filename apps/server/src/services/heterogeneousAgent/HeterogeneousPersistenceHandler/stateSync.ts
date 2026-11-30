@@ -566,9 +566,11 @@ function buildSubagentSnapshot(
   parentToolCallId: string,
   threadId: string,
   messages: Array<{
+    content?: string | null;
     id: string;
     metadata?: Record<string, any> | null;
     parentId?: string | null;
+    reasoning?: { content?: string } | null;
     role: string;
     tool_call_id?: string;
   }>,
@@ -591,11 +593,13 @@ function buildSubagentSnapshot(
       : undefined;
 
   return {
+    content: currentAssistant.content ?? undefined,
     currentAssistantId: currentAssistant.id,
     currentSubagentMessageId,
     lastChainParentId,
     lifetimeToolCallIds: toolRows.map((m) => m.tool_call_id!),
     parentToolCallId,
+    reasoning: currentAssistant.reasoning?.content,
     threadId,
   };
 }
