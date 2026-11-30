@@ -422,20 +422,41 @@ const getParamsFromPayload = (provider: string, payload: ClientSecretPayload) =>
 
 const buildVertexOptions = (
   payload: ClientSecretPayload,
-  params: Partial<GoogleGenAIOptions> = {},
+  params: Partial<GoogleGenAIOptions>,
+  useServerConfig: boolean,
 ): GoogleGenAIOptions => {
-  const rawCredentials = payload.apiKey || process.env.VERTEXAI_CREDENTIALS || '';
-  const credentials = safeParseJSON<Record<string, string>>(rawCredentials);
+  const rawCredentials =
+    payload.apiKey || (useServerConfig ? process.env.VERTEXAI_CREDENTIALS : undefined) || '';
+  let credentials = safeParseJSON<Record<string, string>>(rawCredentials);
+  if (payload.apiKey) {
+    if (
+      credentials?.type !== 'service_account' ||
+      typeof credentials.client_email !== 'string' ||
+      !credentials.client_email ||
+      typeof credentials.private_key !== 'string' ||
+      !credentials.private_key ||
+      typeof credentials.project_id !== 'string' ||
+      !credentials.project_id
+    ) {
+      throw AgentRuntimeError.createError(AgentRuntimeErrorType.InvalidVertexCredentials, {
+        message: 'Expected VertexAI service account credentials',
+      });
+    }
+    // Only these fields are needed to sign as the service account. SDK transport options
+    // and credential-source descriptors are reserved for deployment-owned configuration.
+    const { client_email, private_key, project_id, type } = credentials;
+    credentials = { client_email, private_key, project_id, type };
+  }
 
   const projectFromParams = params.project as string | undefined;
   const projectFromCredentials = credentials?.project_id;
-  const projectFromEnv = process.env.VERTEXAI_PROJECT;
+  const projectFromEnv = useServerConfig ? process.env.VERTEXAI_PROJECT : undefined;
 
   const project = projectFromParams || projectFromCredentials || projectFromEnv;
   const location =
     (params.location as string | undefined) ||
     payload.vertexAIRegion ||
-    process.env.VERTEXAI_LOCATION ||
+    (useServerConfig ? process.env.VERTEXAI_LOCATION : undefined) ||
     undefined;
 
   // The region is interpolated into `<region>-aiplatform.googleapis.com` by the
@@ -447,6 +468,11 @@ const buildVertexOptions = (
   }
 
   const googleAuthOptions = params.googleAuthOptions || (credentials ? { credentials } : undefined);
+
+  // Google Auth would otherwise load the deployment's ambient credentials.
+  if (!useServerConfig && !googleAuthOptions && !params.apiKey) {
+    throw AgentRuntimeError.createError(AgentRuntimeErrorType.InvalidProviderAPIKey);
+  }
 
   const options: GoogleGenAIOptions = {
     ...params,
@@ -474,6 +500,11 @@ export const initModelRuntimeWithUserPayload = (
   hooks?: ModelRuntimeHooks,
 ) => {
   const runtimeProvider = payload.runtimeProvider ?? provider;
+  const useVertexServerConfig =
+    provider === ModelProvider.VertexAI &&
+    runtimeProvider === provider &&
+    !payload.baseURL &&
+    !payload.cloudflareBaseURLOrAccountID;
 
   /**
    * User-configured endpoints can come from older clients or persisted rows that predate
@@ -500,7 +531,7 @@ export const initModelRuntimeWithUserPayload = (
   const runtime = createUserEndpointGuardedRuntime({
     create: () =>
       runtimeProvider === ModelProvider.VertexAI
-        ? LobeVertexAI.initFromVertexAI(buildVertexOptions(payload, params))
+        ? LobeVertexAI.initFromVertexAI(buildVertexOptions(payload, params, useVertexServerConfig))
         : ModelRuntime.createProviderRuntime(runtimeProvider, {
             ...getParamsFromPayload(runtimeProvider, payload),
             ...params,
