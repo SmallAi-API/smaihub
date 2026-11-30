@@ -103,7 +103,7 @@ describe('settings useCategory', () => {
       SettingsTabs.Memory,
       SettingsTabs.Referral,
     ]);
-    // Advanced needs gateway mode or the desktop app.
+    // Diagnostics is desktop-only.
     expect(groupKeys(SettingsGroupKey.System)).toEqual([SettingsTabs.Labs, SettingsTabs.About]);
 
     // The personal subscription is the personal space's, like a workspace's.
@@ -206,13 +206,27 @@ describe('settings useCategory', () => {
     },
   );
 
-  it.each([false, true])('shows Advanced on web when gateway mode is %s', (enableGatewayMode) => {
-    const { result } = renderHook(() => useCategory(), {
-      wrapper: createWrapper(true, false, false, enableGatewayMode),
-    });
-    const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
+  // Diagnostics (route key `advanced`) holds only desktop rows; the global
+  // Gateway Mode switch moved to each agent, so the web never lists it.
+  it('does not list Diagnostics on the web, even when gateway mode is available', () => {
+    const keysWithGateway = (enableGatewayMode: boolean) =>
+      renderHook(() => useCategory(), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <Provider
+            createStore={() =>
+              initServerConfigStore({
+                featureFlags: mapFeatureFlagsEnvToState({}),
+                serverConfig: { aiProvider: {}, enableGatewayMode, telemetry: {} },
+              })
+            }
+          >
+            {children}
+          </Provider>
+        ),
+      }).result.current.flatMap((group) => group.items.map((item) => item.key));
 
-    expect(keys.includes(SettingsTabs.Advanced)).toBe(enableGatewayMode);
+    expect(keysWithGateway(false)).not.toContain(SettingsTabs.Advanced);
+    expect(keysWithGateway(true)).not.toContain(SettingsTabs.Advanced);
   });
 
   it('shows OAuth Apps when the Labs preference is enabled', () => {

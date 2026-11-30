@@ -57,7 +57,7 @@ drive / probe / capture / publish. Skip a row only when its surface AND runtime 
 | P33 | web, electron | any             | fixture        | Backfill `pluginState` from each tool message's result after Agent Mock playback                                                                             |
 | P34 | web, electron | any             | fixture        | Dispatch an assistant+tool pair into an empty conversation; truncate args to reach the Streaming render                                                      |
 | P87 | web, electron | any             | fixture        | Render a pending intervention card: explicit dispatch context, `messagesInit`, `intervention` on BOTH projections, a registered operation                    |
-| P35 | web           | gateway         | probe          | Step-boundary `uiMessages` snapshots overwrite the bucket; record `replaceMessages` stacks, A/B with `disableGatewayMode`                                    |
+| P35 | web           | gateway         | probe          | Step-boundary `uiMessages` snapshots overwrite the bucket; record `replaceMessages` stacks, compare with a gateway-disabled deployment                       |
 | P36 | web           | gateway         | env            | Run the JWT handshake probe after every gateway restart; `/health` 200 proves nothing                                                                        |
 | P37 | any           | gateway         | env            | QStash / s3rver on fixed ports may belong to a sibling session; read the start log before stopping anything                                                  |
 | P38 | web           | any             | fixture        | Call the real load-more store action when the fixture is too short for the observer                                                                          |
@@ -1263,8 +1263,8 @@ buffer, run the flow once, and read `action` (`gateway/step_start`,
 culprit. Verified in this catalogue: a subtopic run whose snapshot lacked `threadId`
 kept replacing the thread's bucket with the topic's main spine.
 
-**Corollary — use the non-gateway path as the control.** The same UI action with
-`chatConfig.disableGatewayMode = true` runs through `sendMessageInServer` and never
+**Corollary — use the non-gateway path as the control.** On a test deployment with the gateway disabled,
+the same UI action runs through `sendMessageInServer` and never
 applies a pushed snapshot. If the behavior is correct there and wrong in gateway
 mode, the defect is in the gateway transport or in the server snapshot, and you have
 halved the search space before reading any code.

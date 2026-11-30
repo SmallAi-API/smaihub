@@ -25,6 +25,7 @@ vi.mock('@/services/aiAgent', () => ({
   aiAgentService: {
     execAgentTask: vi.fn(),
     interruptTask: vi.fn(),
+    listQueuedFollowUps: vi.fn().mockResolvedValue([]),
     refreshGatewayToken: vi.fn(),
   },
 }));
@@ -127,7 +128,11 @@ vi.mock('@/store/agent/selectors', () => ({
     getAgentModelById: (agentId: string) => (state: any) => state.agentMap?.[agentId]?.model ?? '',
     getAgentById: (agentId: string) => (state: any) => state.agentMap?.[agentId],
   },
-  agentSelectors: { currentAgentWorkingDirectory: () => () => undefined },
+  agentSelectors: {
+    currentAgentWorkingDirectory: () => () => undefined,
+    getAgentConfigById: (agentId: string) => (state: typeof mockAgentStore.state) =>
+      state.agentMap[agentId],
+  },
   chatConfigByIdSelectors: {
     getChatConfigById: (agentId: string) => (state: any) =>
       state.agentMap?.[agentId]?.chatConfig ?? {},
@@ -168,7 +173,7 @@ function createMockClient(): GatewayConnection['client'] & {
 const TEST_TOPIC_ID = 'topic-test';
 
 function createTestAction() {
-  const state: Record<string, any> = { gatewayConnections: {} };
+  const state: Record<string, any> = { dbMessagesMap: {}, gatewayConnections: {} };
   const set = vi.fn((updater: any) => {
     if (typeof updater === 'function') {
       Object.assign(state, updater(state));
@@ -218,11 +223,13 @@ describe('GatewayActionImpl', () => {
         agentGatewayUrl: 'https://gateway.test.com',
         enableGatewayMode: true,
       });
+      // The user's default agent opt-out (the retired global switch) is ignored.
+      mockUserDefaultConfig.disableGatewayMode = true;
 
       expect(action.isGatewayModeEnabled('agent-1')).toBe(true);
     });
 
-    it('returns false when the current agent disables Gateway mode', () => {
+    it('uses Gateway for an existing agent with a legacy opt-out', () => {
       const { action } = createTestAction();
       setServerConfig({
         agentGatewayUrl: 'https://gateway.test.com',
@@ -233,18 +240,7 @@ describe('GatewayActionImpl', () => {
         agentMap: { 'agent-1': { chatConfig: { disableGatewayMode: true } } },
       };
 
-      expect(action.isGatewayModeEnabled('agent-1')).toBe(false);
-    });
-
-    it('falls back to the app-level default agent config', () => {
-      const { action } = createTestAction();
-      setServerConfig({
-        agentGatewayUrl: 'https://gateway.test.com',
-        enableGatewayMode: true,
-      });
-      mockUserDefaultConfig.disableGatewayMode = true;
-
-      expect(action.isGatewayModeEnabled('agent-1')).toBe(false);
+      expect(action.isGatewayModeEnabled('agent-1')).toBe(true);
     });
 
     it('returns false when the backend does not enable Gateway mode', () => {
@@ -875,7 +871,11 @@ describe('GatewayActionImpl', () => {
       const mockClient = createMockClient();
       const moveQueuedMessages = vi.fn();
       const moveVoiceMessages = vi.fn();
-      const state: Record<string, any> = { gatewayConnections: {}, topicDataMap: {} };
+      const state: Record<string, any> = {
+        dbMessagesMap: {},
+        gatewayConnections: {},
+        topicDataMap: {},
+      };
       const associateMessageWithOperation = vi.fn();
       const connectToGateway = vi.fn();
       const internalDispatchTopic = vi.fn();
@@ -1314,11 +1314,11 @@ describe('GatewayActionImpl', () => {
       },
       {
         disableGatewayMode: true,
-        expectedEnabled: false,
+        expectedEnabled: true,
         expectedUrl: 'https://module-gateway.test.com',
         hasWindow: true,
         moduleEnabled: true,
-        name: 'explicit execution with the user default disabled',
+        name: 'deployment gateway with a stored legacy opt-out',
       },
     ])(
       'executes and reconnects using $name',
@@ -1340,7 +1340,10 @@ describe('GatewayActionImpl', () => {
               : undefined,
           });
         } else Reflect.deleteProperty(globalThis, 'window');
-        mockUserDefaultConfig.disableGatewayMode = disableGatewayMode;
+        mockAgentStore.state = {
+          activeAgentId: 'agent-1',
+          agentMap: { 'agent-1': { chatConfig: { disableGatewayMode } } },
+        };
         vi.spyOn(serverConfigStore, 'getServerConfigStoreState').mockReturnValue({
           serverConfig: {
             agentGatewayUrl: 'https://module-gateway.test.com',
@@ -3659,6 +3662,7 @@ describe('GatewayActionImpl', () => {
       const mockClient = createMockClient();
       const state: Record<string, any> = {
         activeAgentId: 'agent-1',
+        dbMessagesMap: {},
         gatewayConnections: {},
         messagesMap: { 'agent-1_topic-1': assistantMessage ? [assistantMessage] : [] },
         // getTopicById reads here; an empty map yields no running op so the
@@ -3703,6 +3707,7 @@ describe('GatewayActionImpl', () => {
       const internalPinTopicStatus = vi.fn();
       const state: Record<string, any> = {
         activeAgentId: 'agent-1',
+        dbMessagesMap: {},
         gatewayConnections: {},
         messagesMap: {},
         topicDataMap: {
@@ -3966,6 +3971,7 @@ describe('GatewayActionImpl', () => {
         });
         const state: Record<string, any> = {
           activeAgentId: 'agent-1',
+          dbMessagesMap: {},
           gatewayConnections: {},
           messagesMap: { 'agent-1_topic-1': assistantMessage ? [assistantMessage] : [] },
           topicDataMap: {},
@@ -4142,6 +4148,7 @@ describe('GatewayActionImpl', () => {
       const state: Record<string, any> = {
         activeAgentId: 'agent-1',
         activeTopicId,
+        dbMessagesMap: {},
         gatewayConnections: {},
         messagesMap: { 'agent-1_topic-1': [{ createdAt: 1, id: 'ast-1' }] },
         topicDataMap: {},
@@ -4503,6 +4510,7 @@ describe('GatewayActionImpl', () => {
       const state: Record<string, any> = {
         activeAgentId: 'agent-1',
         activeTopicId: 'topic-1',
+        dbMessagesMap: {},
         gatewayConnections: {},
         messagesMap: { 'agent-1_topic-1': [{ createdAt: 1, id: 'ast-1' }] },
         topicDataMap: {

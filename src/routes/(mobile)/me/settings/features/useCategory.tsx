@@ -8,7 +8,6 @@ import {
   CodeXmlIcon,
   CreditCard,
   Database,
-  EllipsisIcon,
   Gift,
   Info,
   KeyRound,
@@ -59,8 +58,6 @@ export const useCategory = (): CategoryGroup[] => {
   const { hideDocs, showProvider } = useServerConfigStore(featureFlagsSelectors);
   const enableBusinessFeatures = useServerConfigStore(serverConfigSelectors.enableBusinessFeatures);
   const codingPlansTab = useCodingPlansTab();
-  // Advanced only holds gateway mode on mobile; without it the page is empty.
-  const enableGatewayMode = useServerConfigStore(serverConfigSelectors.enableGatewayMode);
   const enableOAuthApps = useUserStore(labPreferSelectors.enableOAuthApps);
 
   return useMemo(() => {
@@ -138,12 +135,6 @@ export const useCategory = (): CategoryGroup[] => {
 
     const system: CategoryItem[] = [
       makeItem({ icon: Database, key: SettingsTabs.Storage, label: t('setting:tab.storage') }),
-      enableGatewayMode &&
-        makeItem({
-          icon: EllipsisIcon,
-          key: SettingsTabs.Advanced,
-          label: t('setting:tab.advanced'),
-        }),
       enableOAuthApps &&
         makeItem({
           icon: AppWindowIcon,
@@ -172,7 +163,6 @@ export const useCategory = (): CategoryGroup[] => {
     hideDocs,
     showProvider,
     enableOAuthApps,
-    enableGatewayMode,
     navigate,
   ]);
 };
