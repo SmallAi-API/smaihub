@@ -60,23 +60,29 @@ runs:
 
         echo "Installing Desktop dependencies from $desktop_root"
         echo "DESKTOP_BUILD_ROOT=$desktop_root" >> "$GITHUB_ENV"
-        # The root hoisted install creates workspace-package dependency links into the
-        # repository root (for example packages/utils/node_modules/es-toolkit). Desktop's
-        # mainHash must resolve every bundled dependency from its own locked installation,
-        # so remove those stale workspace links before rebuilding the Desktop workspace.
-        for packages_root in "$workspace_root/packages"; do
-          if [ -d "$packages_root" ]; then
-            find "$packages_root" -type d -name node_modules -prune -exec rm -rf {} +
-          fi
-        done
-        for workspace_package in \
-          "$workspace_root/apps/cli" \
-          "$desktop_root/stubs/business-const"; do
-          if [ -d "$workspace_package" ]; then
-            rm -rf "$workspace_package/node_modules"
-          fi
-        done
         cd "$desktop_root"
+        # Reset the links that the frozen Desktop install will recreate. The renderer
+        # also imports packages outside this workspace and needs their root install links.
+        pnpm list --recursive --depth -1 --json | node --input-type=module -e '
+          import { readFileSync } from "node:fs";
+          import { rm } from "node:fs/promises";
+          import path from "node:path";
+
+          const workspace = path.resolve(process.env.GITHUB_WORKSPACE);
+          const desktop = process.cwd();
+          const projects = JSON.parse(readFileSync(0, "utf8"));
+          for (const project of projects) {
+            const directory = path.resolve(project.path);
+            const relative = path.relative(workspace, directory);
+            if (!relative || relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+              throw new Error(`Desktop workspace project is outside the checkout: ${directory}`);
+            }
+            if (path.relative(desktop, directory)) {
+              await rm(path.join(directory, "node_modules"), { force: true, recursive: true });
+            }
+          }
+        '
+
         bash "$workspace_root/.github/scripts/retryCommand.sh" pnpm install --frozen-lockfile \
           --store-dir "$RUNNER_TEMP/pnpm-store" --prefer-offline
         DESKTOP_BUILD_ROOT="$desktop_root" node <<'NODE'

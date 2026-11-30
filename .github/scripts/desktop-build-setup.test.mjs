@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -111,18 +111,66 @@ test('restores a shared pnpm store before both desktop dependency installs', asy
   assert.doesNotMatch(cache.with.key, /'pnpm-lock\.yaml'/);
 });
 
-test('cleans hoisted workspace links before the isolated Desktop install', async () => {
-  const source = await readFile(actionPath, 'utf8');
-  const cleanup = source.indexOf('find "$packages_root"');
-  const install = source.indexOf('pnpm install --frozen-lockfile');
-
-  assert.notEqual(cleanup, -1, 'workspace node_modules cleanup must remain in the action');
-  assert.notEqual(install, -1, 'Desktop install must remain frozen');
-  assert.ok(cleanup < install, 'cleanup must run before the Desktop install');
-  assert.match(source, /packages\/utils\/node_modules\/es-toolkit/);
-  assert.match(source, /DESKTOP_BUILD_ROOT=\$desktop_root/);
-  assert.match(source, /utilsRequire\.resolve\('es-toolkit'\)/);
-  assert.match(source, /resolved outside Desktop installation/);
+test('only clears workspace links that the frozen Desktop install can rebuild', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'desktop workspace-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const desktop = 'apps/desktop';
+  const reinstall = ['packages/utils', 'packages/business/const', 'apps/cli'];
+  const preserve = [desktop, 'packages/context-engine', 'packages/model-runtime'];
+  for (const project of [...reinstall, ...preserve]) {
+    await mkdir(path.join(root, project, 'node_modules'), { recursive: true });
+  }
+  await writeFile(path.join(root, desktop, 'package.json'), '{}');
+  await mkdir(path.join(root, '.github/scripts'), { recursive: true });
+  await writeFile(
+    path.join(root, '.github/scripts/retryCommand.sh'),
+    '#!/usr/bin/env bash\n"$@"\n',
+  );
+  const { runs } = YAML.parse(await readFile(actionPath, 'utf8'));
+  const install = runs.steps.find((step) => step.name === 'Install deps on Desktop');
+  const result = spawnSync(
+    bash,
+    [
+      '-c',
+      `
+      pnpm() {
+        [[ "$(pwd -P)" == "$(cd "$GITHUB_WORKSPACE/apps/desktop" && pwd -P)" ]] || return 90
+        if [[ "$*" == 'list --recursive --depth -1 --json' ]]; then
+          printf '%s\\n' "$DESKTOP_PROJECTS"
+          return
+        fi
+        [[ "$1" == install && "$2" == --frozen-lockfile ]] || return 91
+        for project in ${reinstall.join(' ')}; do
+          [[ ! -e "$GITHUB_WORKSPACE/$project/node_modules" ]] || return 92
+        done
+        for project in ${preserve.join(' ')}; do
+          if [[ ! -d "$GITHUB_WORKSPACE/$project/node_modules" ]]; then
+            echo "Lost dependency links for $project" >&2
+            return 93
+          fi
+        done
+        # Stop after inspecting the filesystem at the real installation boundary.
+        return 42
+      }
+      export -f pnpm
+      ${install.run}
+      `,
+    ],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        DESKTOP_PROJECTS: JSON.stringify(
+          [desktop, ...reinstall].map((project) => ({ path: path.join(root, project) })),
+        ),
+        GITHUB_ENV: path.join(root, 'github-env').replaceAll('\\', '/'),
+        GITHUB_WORKSPACE: root.replaceAll('\\', '/'),
+        RUNNER_TEMP: root.replaceAll('\\', '/'),
+      },
+    },
+  );
+  assert.equal(result.status, 42, result.stdout + result.stderr);
 });
 
 test('Desktop lockfile snapshots have matching package metadata', async () => {
