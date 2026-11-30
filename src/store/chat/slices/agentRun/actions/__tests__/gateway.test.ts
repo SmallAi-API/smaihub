@@ -946,10 +946,6 @@ describe('GatewayActionImpl', () => {
       };
     }
 
-    afterEach(() => {
-      delete (globalThis as any).window;
-    });
-
     it('acknowledges an isolated topic before UI hydration without switching topics', async () => {
       const { action, switchTopic, connectToGateway } = createExecuteTestAction();
       vi.mocked(aiAgentService.execAgentTask).mockResolvedValue({
@@ -3697,10 +3693,6 @@ describe('GatewayActionImpl', () => {
       return { action, startOperation };
     }
 
-    afterEach(() => {
-      delete (globalThis as any).window;
-    });
-
     it('retires the local topic row once the server confirms a stop issued after a reconnect', async () => {
       const onOperationCancel = vi.fn();
       const internalDispatchTopic = vi.fn();
@@ -4006,10 +3998,6 @@ describe('GatewayActionImpl', () => {
 
       beforeEach(() => {
         vi.mocked(shareChatService.getTopics).mockReset().mockResolvedValue([]);
-      });
-
-      afterEach(() => {
-        delete (globalThis as any).window;
       });
 
       it('refreshes the token through shareChatService, not the owner-scoped aiAgentService', async () => {
