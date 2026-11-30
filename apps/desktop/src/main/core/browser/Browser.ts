@@ -342,6 +342,7 @@ export default class Browser {
     this.setupCloseListener(browserWindow);
     this.setupFocusListener(browserWindow);
     this.setupFullscreenListener(browserWindow);
+    this.setupVisibilityListener(browserWindow);
     this.setupTopLevelNavigationListener(browserWindow);
     this.setupWillPreventUnloadListener(browserWindow);
     this.setupContextMenu(browserWindow);
@@ -498,6 +499,21 @@ export default class Browser {
       this.themeManager.handleFullscreenChange(false);
       this.broadcast('windowFullscreenChanged', { isFullScreen: false });
     });
+  }
+
+  private setupVisibilityListener(browserWindow: BrowserWindow): void {
+    const broadcastVisibility = () => {
+      if (browserWindow.isDestroyed()) return;
+      this.broadcast('windowVisibilityChanged', {
+        visible: browserWindow.isVisible() && !browserWindow.isMinimized(),
+      });
+    };
+
+    browserWindow.on('show', broadcastVisibility);
+    browserWindow.on('hide', broadcastVisibility);
+    browserWindow.on('minimize', broadcastVisibility);
+    browserWindow.on('restore', broadcastVisibility);
+    browserWindow.webContents.on('did-finish-load', broadcastVisibility);
   }
 
   /**

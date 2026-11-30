@@ -44,6 +44,7 @@ import { useParams } from 'react-router';
 import Loading from '@/components/Loading/BrandTextLoading';
 import type { VerifyEvidenceWithUrl } from '@/services/verify';
 import { sx } from '@/styles/sx';
+import { isPageVisible } from '@/utils/client/pageVisibility';
 
 import { AcceptanceDrawer } from '../AcceptanceDrawer';
 import { useVerifyReportBundle } from '../hooks';
@@ -1004,7 +1005,9 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
   useEffect(() => {
     const status = data?.run.status;
     if (!status || terminalRunStatuses.has(status)) return;
-    const timer = window.setInterval(() => void mutate(), 5000);
+    const timer = window.setInterval(() => {
+      if (isPageVisible()) void mutate();
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [data?.run.status, mutate]);
 
