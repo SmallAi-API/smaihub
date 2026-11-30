@@ -112,7 +112,7 @@ const WelcomeStep = memo<WelcomeStepProps>(({ onNext }) => {
       />
       <Button
         size={'large'}
-        type="primary"
+        variant="primary"
         style={{
           marginBlock: 8,
           maxWidth: 240,

@@ -2,6 +2,8 @@ import type { DataSyncConfig } from '@lobechat/electron-client-ipc';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { electronSystemService } from '@/services/electron/system';
+
 import LoginStep from './LoginStep';
 
 const mockElectronState = vi.hoisted(() => ({
@@ -135,6 +137,22 @@ afterEach(() => {
 });
 
 describe('Desktop onboarding LoginStep', () => {
+  it('offers cloud sign-in to signed-out users and keeps the legacy migration link', async () => {
+    mockElectronState.dataSyncConfig = { active: false, storageMode: 'cloud' };
+    vi.mocked(electronSystemService.hasLegacyLocalDb).mockResolvedValueOnce(true);
+
+    await renderLoginStep();
+
+    expect(screen.queryByRole('button', { name: 'Use self-hosted server' })).toBeNull();
+    expect(screen.queryByPlaceholderText('https://example.com')).toBeNull();
+    expect(await screen.findByText('Migrate legacy local database')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in Cloud' }));
+    expect(mockElectronState.connectRemoteServer).toHaveBeenCalledWith({
+      remoteServerUrl: undefined,
+      storageMode: 'cloud',
+    });
+  });
+
   it('renders a focused success state without an authorization banner', async () => {
     await renderLoginStep();
 

@@ -708,7 +708,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             ))}
           </Surface>
           <Flexbox horizontal justify={'flex-end'} style={{ paddingBlockStart: 8 }}>
-            <Button type={'primary'} onClick={close}>
+            <Button variant={'primary'} onClick={close}>
               {t('connectAgent.create.done')}
             </Button>
           </Flexbox>
@@ -757,7 +757,11 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
                   </Flexbox>
                   <div className={styles.emptyOptionAction}>
                     <a href={DOWNLOAD_URL.default} rel={'noreferrer'} target={'_blank'}>
-                      <Button icon={<Icon icon={Download} size={14} />} type={'primary'}>
+                      <Button
+                        icon={<Icon icon={Download} size={14} />}
+                        style={{ width: '100%' }}
+                        variant={'primary'}
+                      >
                         {t('connectAgent.create.download')}
                       </Button>
                     </a>
@@ -769,7 +773,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
                   icon={<Icon icon={RefreshCw} size={13} />}
                   loading={isRefreshing}
                   size={'small'}
-                  type={'text'}
+                  variant={'ghost'}
                   onClick={() => void refetchDevices()}
                 >
                   {t('connectAgent.create.refresh')}
@@ -806,7 +810,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
                       icon={<Icon icon={RefreshCw} size={13} />}
                       loading={isRefreshing}
                       size={'small'}
-                      type={'text'}
+                      variant={'ghost'}
                       onClick={() => void refetchDevices()}
                     >
                       {t('connectAgent.create.refresh')}
@@ -877,7 +881,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             disabled={scanning}
             icon={<Icon icon={RefreshCw} size={13} />}
             style={{ flex: 'none' }}
-            type={'fill'}
+            variant={'secondary'}
             onClick={rescan}
           >
             {t('connectAgent.create.refresh')}
@@ -945,7 +949,11 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
               <Text style={{ textAlign: 'center' }} type={'secondary'}>
                 {t('connectAgent.create.noneDetectedHint')}
               </Text>
-              <Button icon={<Icon icon={RefreshCw} size={13} />} type={'primary'} onClick={rescan}>
+              <Button
+                icon={<Icon icon={RefreshCw} size={13} />}
+                variant={'primary'}
+                onClick={rescan}
+              >
                 {t('connectAgent.create.rescanDevice')}
               </Button>
             </Flexbox>
@@ -992,7 +1000,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             ) : (
               <Button
                 icon={<Icon icon={ArrowLeft} size={14} />}
-                type={'text'}
+                variant={'ghost'}
                 onClick={() => setStep(0)}
               >
                 {t('connectAgent.create.back')}
@@ -1000,7 +1008,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             )}
             <Flexbox horizontal align={'center'} gap={8}>
               {single && (
-                <Button type={'text'} onClick={goConfirm}>
+                <Button variant={'ghost'} onClick={goConfirm}>
                   {t('connectAgent.create.customizeName')}
                 </Button>
               )}
@@ -1010,7 +1018,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
                 <Button
                   disabled={selectedProviders.length === 0}
                   loading={creating}
-                  type={'primary'}
+                  variant={'primary'}
                   onClick={() => void handleCreate()}
                 >
                   {selectedProviders.length === 0
@@ -1089,7 +1097,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
           <Flexbox horizontal align={'center'} justify={'space-between'}>
             <Button
               icon={<Icon icon={ArrowLeft} size={14} />}
-              type={'text'}
+              variant={'ghost'}
               onClick={() => setStep(1)}
             >
               {t('connectAgent.create.back')}
@@ -1097,7 +1105,7 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             <Button
               disabled={!name.trim()}
               loading={creating}
-              type={'primary'}
+              variant={'primary'}
               onClick={() => void handleCreate({ description, name })}
             >
               {t('connectAgent.create.connectOne', { name: single.title })}

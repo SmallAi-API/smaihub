@@ -239,7 +239,7 @@ const ItemAction = memo<{
 
   if (action) {
     return (
-      <Button size="small" type="primary" onClick={handleActionClick}>
+      <Button size="small" variant="primary" onClick={handleActionClick}>
         {label}
       </Button>
     );
@@ -253,7 +253,7 @@ const ItemAction = memo<{
       rel="noopener noreferrer"
       size="small"
       target="_blank"
-      type="primary"
+      variant="primary"
       onClick={handleLinkClick}
     >
       {label}

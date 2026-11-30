@@ -261,7 +261,7 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
               disabled={isSigningOut}
               icon={LogOutIcon}
               style={{ color: cssVar.colorTextDescription }}
-              type={'text'}
+              variant={'ghost'}
               onClick={handleSignOut}
             >
               {isSigningOut ? t('screen5.actions.signingOut') : t('screen5.actions.signOut')}
@@ -270,13 +270,13 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
             <Button
               icon={Undo2Icon}
               style={{ color: cssVar.colorTextDescription }}
-              type={'text'}
+              variant={'ghost'}
               onClick={onBack}
             >
               {t('back')}
             </Button>
           )}
-          <Button type={'primary'} onClick={onNext}>
+          <Button variant={'primary'} onClick={onNext}>
             {isStatusMode ? t('screen5.actions.done') : t('next')}
           </Button>
         </Flexbox>
@@ -302,7 +302,7 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
             block
             icon={Cloud}
             size={'large'}
-            type={'primary'}
+            variant={'primary'}
             onClick={() => setCloudLoginStatus('idle')}
           >
             {t('screen5.actions.tryAgain')}
@@ -318,7 +318,14 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
 
       return (
         <Flexbox gap={8} style={{ width: '100%' }}>
-          <Button block disabled={true} icon={Cloud} loading={true} size={'large'} type={'primary'}>
+          <Button
+            block
+            disabled={true}
+            icon={Cloud}
+            loading={true}
+            size={'large'}
+            variant={'primary'}
+          >
             {t('screen5.actions.signingIn')}
           </Button>
           <Text style={{ color: cssVar.colorTextDescription }} type={'secondary'}>
@@ -334,7 +341,7 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
             ) : (
               <div />
             )}
-            <Button size={'small'} type={'text'} onClick={handleCancelAuth}>
+            <Button size={'small'} variant={'ghost'} onClick={handleCancelAuth}>
               {t('screen5.actions.cancel')}
             </Button>
           </Flexbox>
@@ -349,7 +356,7 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
         icon={Cloud}
         loading={false}
         size={'large'}
-        type={'primary'}
+        variant={'primary'}
         onClick={handleCloudLogin}
       >
         {t('screen5.actions.signInCloud')}
@@ -372,7 +379,7 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
           {hasLegacyLocalDb && (
             <Button
               style={{ padding: 0 }}
-              type={'link'}
+              variant={'link'}
               onClick={() =>
                 electronSystemService.openExternalLink(LEGACY_LOCAL_DB_MIGRATION_GUIDE_URL)
               }
@@ -387,12 +394,12 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
           <Button
             icon={Undo2Icon}
             style={{ color: cssVar.colorTextDescription }}
-            type={'text'}
+            variant={'ghost'}
             onClick={onBack}
           >
             {t('back')}
           </Button>
-          <Button type={'primary'} onClick={onNext}>
+          <Button variant={'primary'} onClick={onNext}>
             {t('next')}
           </Button>
         </Flexbox>
