@@ -731,6 +731,7 @@
   "devices.managed.create.desc": "LobeHub 為您在雲端運行此設備。閒置時休眠，代理需要時喚醒。",
   "devices.managed.create.failed": "無法創建雲端設備。請再試一次。",
   "devices.managed.create.forbidden": "只有具備添加設備權限的工作區成員才能創建雲端設備。",
+  "devices.managed.create.fundsExhausted": "雲端設備可用時間已用盡。請升級您的方案或儲值以創建雲端設備。",
   "devices.managed.create.loadFailed": "無法載入雲端設備選項。請再試一次。",
   "devices.managed.create.name.label": "名稱",
   "devices.managed.create.name.placeholder": "我的雲端設備",
