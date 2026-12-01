@@ -412,18 +412,7 @@ export interface SystemStatus {
    */
   modelDetailPanelCollapsedKeys?: ModelDetailPanelExpandedKey[];
   /**
-   * ModelSwitchPanel grouping preference. Only ever written by the user's own
-   * switch; the store must not seed a default here, because
-   * `updateSystemStatus` persists the whole merged status and a seeded value
-   * is indistinguishable from a chosen one.
-   *
-   * Replaces the legacy `modelSwitchPanelGroupMode` key, which was seeded with
-   * `'byProvider'` and therefore sits in existing users' storage without them
-   * having picked it. That key is intentionally never read again.
-   */
-  modelSwitchPanelGroupBy?: 'byModel' | 'byProvider';
-  /**
-   * ModelSwitchPanel 的宽度
+   * ModelSwitchPanel width
    */
   modelSwitchPanelWidth?: number;
   musicTopicViewMode?: 'grid' | 'list';
