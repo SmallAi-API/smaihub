@@ -1467,7 +1467,7 @@
   "heteroAgent.antigravityQuota.tooltip": "查看 Antigravity 模型额度",
   "heteroAgent.antigravityQuota.unknown": "未知",
   "heteroAgent.antigravityQuota.unsupported": "请将 agy 更新至支持结构化额度查询的版本后刷新。",
-  "heteroAgent.apiMode.agentUnsupported": "{{name}} 不支持 LobeHub 服务商绑定。",
+  "heteroAgent.apiMode.agentUnsupported": "{{name}} 不支持 smai.ai 服务商绑定。",
   "heteroAgent.apiMode.configMissing": "服务商绑定需要选择服务商和模型，请前往 Agent 资料完成配置。",
   "heteroAgent.apiMode.credentialUnsupported": "服务商「{{providerId}}」使用的认证方式不受此 Agent 支持。",
   "heteroAgent.apiMode.credentialsMissing": "服务商「{{providerId}}」尚未配置 API Key。",

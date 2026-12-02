@@ -879,6 +879,8 @@
   "plansModal.artifactDeploymentLimit.title": "發佈更多 Artifact",
   "plansModal.autoModelAccess.desc": "自動模型會為每段對話挑選合適的模型，並有獨立的使用上限。您的舊版方案不包含此功能；升級至新方案即可使用。",
   "plansModal.autoModelAccess.title": "新方案包含自動模型",
+  "plansModal.cloudHost.desc": "雲端主機會在工作階段之間保留智慧體的檔案，您離開時仍會執行，閒置時則會進入休眠。此外，Plus、Pro 和 Max 方案都包含雲端主機使用時間。",
+  "plansModal.cloudHost.title": "在雲端主機上執行您的智慧體",
   "plansModal.creditLimit.desc": "升級您的方案以提高使用量上限，讓工作不中斷。",
   "plansModal.creditLimit.title": "您已達到用量上限",
   "plansModal.default.desc": "解鎖更多容量和高級功能。",
