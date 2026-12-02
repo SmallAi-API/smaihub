@@ -63,7 +63,7 @@ import { isDevicePresenceUnknown, useDeviceList } from '@/store/device';
 import { useHomeStore } from '@/store/home';
 import { densityVars } from '@/styles/densityVars';
 
-import { getDeviceListState, isListableDevice } from './deviceListState';
+import { getDeviceListState, getScanDeviceOption, isListableDevice } from './deviceListState';
 import { DeviceSwitch } from './DeviceSwitch';
 import { persistWorkspaceDeviceOverrides, resolveConnectPlan } from './localTarget';
 import type { ConnectableProvider, ConnectAgentProfile } from './providers';
@@ -497,7 +497,6 @@ export const ConnectAgentContent = memo<ConnectAgentContentProps>(
       [currentMachine, listableDevices],
     );
     const listedDevices = useMemo(() => [...available, ...offline], [available, offline]);
-    const onlineDevices = listedDevices.filter((d) => d.online);
     // Rows painted from the persisted list until the server confirms presence:
     // none of them is offline yet, so "no devices" would be a guess.
     const presencePending = !isDeviceListConfirmed || listedDevices.some(isDevicePresenceUnknown);
@@ -746,8 +745,7 @@ export const ConnectAgentContent = memo<ConnectAgentContentProps>(
         isConfirmed: isDeviceListConfirmed,
         isFetching: isRefreshing,
       });
-      const showEmpty =
-        !isDesktop && !isRefreshing && !presencePending && onlineDevices.length === 0;
+      const showEmpty = !isDesktop && !isRefreshing && !presencePending && available.length === 0;
 
       return (
         <Flexbox gap={16} paddingBlock={'16px 8px'}>
@@ -856,23 +854,20 @@ export const ConnectAgentContent = memo<ConnectAgentContentProps>(
                       ))
                     ) : (
                       [...available, ...(showOffline || available.length === 0 ? offline : [])].map(
-                        (device) => (
-                          <DeviceRow
-                            icon={getDeviceIcon(device.platform, 18)}
-                            key={device.deviceId}
-                            offline={!device.online}
-                            subtitle={device.hostname || device.deviceId}
-                            title={deviceLabel(device)}
-                            statusText={
-                              isDevicePresenceUnknown(device)
-                                ? t('heteroAgent.executionTarget.presenceChecking')
-                                : device.online
-                                  ? t('connectAgent.create.online')
-                                  : t('connectAgent.create.offline')
-                            }
-                            onClick={() => pickTarget({ device, kind: 'device' })}
-                          />
-                        ),
+                        (device) => {
+                          const option = getScanDeviceOption(device);
+                          return (
+                            <DeviceRow
+                              icon={getDeviceIcon(device.platform, 18)}
+                              key={device.deviceId}
+                              offline={option.disabled}
+                              statusText={t(option.label)}
+                              subtitle={device.hostname || device.deviceId}
+                              title={deviceLabel(device)}
+                              onClick={() => pickTarget({ device, kind: 'device' })}
+                            />
+                          );
+                        },
                       )
                     )}
                     {deviceListState === 'ready' && available.length > 0 && offline.length > 0 && (
