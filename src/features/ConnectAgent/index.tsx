@@ -65,6 +65,7 @@ import { densityVars } from '@/styles/densityVars';
 
 import { getDeviceListState, isListableDevice } from './deviceListState';
 import { DeviceSwitch } from './DeviceSwitch';
+import { persistWorkspaceDeviceOverrides, resolveConnectPlan } from './localTarget';
 import type { ConnectableProvider, ConnectAgentProfile } from './providers';
 import { buildConnectAgentConfig, CONNECTABLE_PROVIDERS } from './providers';
 import type { ScanTarget } from './useAgentScan';
@@ -594,16 +595,25 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
     );
 
     const buildCreateParams = useCallback(
-      (provider: ConnectableProvider, overrides?: { description?: string; name?: string }) => {
+      (
+        provider: ConnectableProvider,
+        overrides?: { description?: string; name?: string },
+        resolvedTarget?: { deviceId?: string; kind: 'device' | 'local' },
+      ) => {
+        const effectiveTarget =
+          resolvedTarget ??
+          (target?.kind === 'device'
+            ? { deviceId: target.device.deviceId, kind: 'device' as const }
+            : { kind: 'local' as const });
         return {
           config: buildConnectAgentConfig({
             overrides,
             profile: isRemoteHeterogeneousType(provider.type) ? profiles[provider.type] : undefined,
             provider,
             target:
-              target?.kind === 'device'
-                ? { deviceId: target.device.deviceId, kind: 'device' }
-                : { kind: 'local' },
+              effectiveTarget.kind === 'device' && effectiveTarget.deviceId
+                ? { deviceId: effectiveTarget.deviceId, kind: 'device' }
+                : { deviceId: effectiveTarget.deviceId, kind: 'local' },
           }),
           groupId,
           visibility,
@@ -618,11 +628,19 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
         setCreating(true);
         setCreateError(undefined);
         try {
+          const { createTarget, workspaceOverrideDeviceId } = await resolveConnectPlan({
+            activeWorkspaceId,
+            currentDeviceId,
+            localRow,
+            target,
+          });
+
           const created = await Promise.all(
             selectedProviders.map(async (provider) => {
               const params = buildCreateParams(
                 provider,
                 provider === single ? overrides : undefined,
+                createTarget,
               );
               const result = await storeCreateAgent(params);
               return {
@@ -644,6 +662,9 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
             }),
           );
           await refreshAgentList();
+          if (workspaceOverrideDeviceId) {
+            await persistWorkspaceDeviceOverrides(created, workspaceOverrideDeviceId);
+          }
           setDone(created);
           onTitleChange(
             created.length === 1
@@ -659,6 +680,8 @@ const ConnectAgentContent = memo<ConnectAgentContentProps>(
       [
         activeWorkspaceId,
         buildCreateParams,
+        currentDeviceId,
+        localRow,
         onTitleChange,
         refreshAgentList,
         scanState,
