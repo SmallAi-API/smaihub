@@ -14,20 +14,15 @@ import * as stylex from '@stylexjs/stylex';
 import {
   BoxIcon,
   CheckIcon,
-  ClockIcon,
-  CloudIcon,
-  HardDriveIcon,
   LaptopIcon,
   MonitorOffIcon,
   MonitorSmartphoneIcon,
   SettingsIcon,
-  ZapIcon,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ManagedDeviceCreateEntry from '@/business/client/features/ManagedDeviceCreateEntry';
-import { useManagedDeviceFeatured } from '@/business/client/hooks/useManagedDeviceFeatured';
 import AsyncError from '@/components/AsyncError';
 import { useSelectExecutionTarget } from '@/features/ChatInput/hooks/useSelectExecutionTarget';
 import {
@@ -52,7 +47,7 @@ import { densityTokens } from '@/styles/density.stylex';
 
 import CloudMachineSummaryCard from './CloudMachineSummaryCard';
 
-type EnvironmentMode = 'cloud' | 'device' | 'none' | 'sandbox';
+type EnvironmentMode = 'device' | 'none' | 'sandbox';
 
 const styles = stylex.create({
   card: {
@@ -97,26 +92,6 @@ const styles = stylex.create({
     cursor: 'not-allowed',
     opacity: 0.55,
   },
-  emptyHero: {
-    backgroundColor: cssVar.colorBgContainer,
-    borderColor: cssVar.colorInfoBorder,
-    borderRadius: cssVar.borderRadiusLG,
-    borderStyle: 'solid',
-    borderWidth: 1,
-    paddingBlock: 24,
-    paddingInline: 24,
-  },
-  emptyIconTile: {
-    alignItems: 'center',
-    backgroundColor: cssVar.colorInfoBg,
-    borderRadius: 12,
-    color: cssVar.colorInfo,
-    display: 'flex',
-    flexShrink: 0,
-    height: 44,
-    justifyContent: 'center',
-    width: 44,
-  },
   modeCard: {
     alignItems: 'flex-start',
     backgroundColor: {
@@ -144,19 +119,6 @@ const styles = stylex.create({
     },
     borderColor: cssVar.colorPrimary,
   },
-  modeCardCloud: {
-    backgroundColor: {
-      ':hover': cssVar.colorInfoBgHover,
-      'default': cssVar.colorBgContainer,
-    },
-  },
-  modeCardCloudActive: {
-    backgroundColor: {
-      ':hover': cssVar.colorInfoBgHover,
-      'default': cssVar.colorInfoBg,
-    },
-    borderColor: cssVar.colorInfo,
-  },
   modeCardDisabled: {
     backgroundColor: {
       ':hover': cssVar.colorBgContainer,
@@ -165,21 +127,20 @@ const styles = stylex.create({
     cursor: 'not-allowed',
     opacity: 0.55,
   },
+  modeGrid2: {
+    display: 'grid',
+    gap: 10,
+    gridTemplateColumns: {
+      '@container (max-width: 520px)': 'minmax(0, 1fr)',
+      'default': 'repeat(2, minmax(0, 1fr))',
+    },
+  },
   modeGrid3: {
     display: 'grid',
     gap: 10,
     gridTemplateColumns: {
       '@container (max-width: 520px)': 'minmax(0, 1fr)',
       'default': 'repeat(3, minmax(0, 1fr))',
-    },
-  },
-  modeGrid4: {
-    display: 'grid',
-    gap: 10,
-    gridTemplateColumns: {
-      '@container (max-width: 420px)': 'minmax(0, 1fr)',
-      '@container (max-width: 680px)': 'repeat(2, minmax(0, 1fr))',
-      'default': 'repeat(4, minmax(0, 1fr))',
     },
   },
   modeIcon: {
@@ -192,23 +153,6 @@ const styles = stylex.create({
     height: 28,
     justifyContent: 'center',
     width: 28,
-  },
-  modeIconCloud: {
-    backgroundColor: cssVar.colorInfoBg,
-    color: cssVar.colorInfo,
-  },
-  perkChip: {
-    alignItems: 'center',
-    backgroundColor: cssVar.colorFillQuaternary,
-    borderColor: cssVar.colorBorderSecondary,
-    borderRadius: cssVar.borderRadius,
-    borderStyle: 'solid',
-    borderWidth: 1,
-    display: 'inline-flex',
-    fontSize: 12,
-    gap: 6,
-    paddingBlock: 6,
-    paddingInline: 10,
   },
   rowIcon: {
     alignItems: 'center',
@@ -243,7 +187,7 @@ const resolveInitialMode = ({
 }: {
   boundDevice?: DeviceListItem;
   target: DeviceExecutionTarget;
-}): EnvironmentMode => {
+}): EnvironmentMode | 'cloud' => {
   if (target === 'device' && boundDevice && isManagedCloudDevice(boundDevice)) return 'cloud';
   if (target === 'sandbox') return 'sandbox';
   if (target === 'none') return 'none';
@@ -252,9 +196,8 @@ const resolveInitialMode = ({
 
 /**
  * Full-page visual execution-environment selector for an Agent:
- * lays out Cloud Machine, Cloud Sandbox, My Devices, and Chat Only as scannable
- * decision cards, followed by the contextual configuration / summary panel for
- * the selected mode.
+ * lays out Cloud Sandbox, My Devices, and Chat Only as decision cards
+ * alongside contextual configuration for the selected execution target.
  */
 const AgentEnvironmentPanel = ({
   agentId,
@@ -279,7 +222,6 @@ const AgentEnvironmentPanel = ({
   const showManagedDeviceCreate = useServerConfigStore(
     serverConfigSelectors.enableManagedCloudDevice,
   );
-  const managedDeviceFeatured = useManagedDeviceFeatured(scope);
 
   const { data: devices, error, isConfirmed, mutate } = useDeviceList();
   const pool = devicePoolForAgent(devices, isWorkspaceAgent);
@@ -313,7 +255,6 @@ const AgentEnvironmentPanel = ({
   const isDeviceBlocked = (device: DeviceListItem) =>
     device.scope === 'workspace' && device.visibility === 'private' && !!privateDeviceBlockedReason;
 
-  const pickableCloudDevices = cloudDevices.filter((d) => !isDeviceBlocked(d));
   const selectedCloudDevice =
     boundDevice && isManagedCloudDevice(boundDevice) ? boundDevice : undefined;
 
@@ -331,23 +272,6 @@ const AgentEnvironmentPanel = ({
 
   const handleChooseMode = (mode: EnvironmentMode) => {
     if (isPending || !isSelectable) return;
-
-    if (mode === 'cloud') {
-      if (selectedCloudDevice) {
-        setPreviewMode(null);
-        return;
-      }
-      const firstReady =
-        pickableCloudDevices.find((d) => d.online || isWakeableManagedDevice(d)) ??
-        pickableCloudDevices[0];
-      if (firstReady && isConfirmed) {
-        setPreviewMode(null);
-        void selectExecutionTarget('device', firstReady.deviceId);
-      } else {
-        setPreviewMode('cloud');
-      }
-      return;
-    }
 
     if (mode === 'sandbox') {
       if (!supportsSandbox) return;
@@ -387,17 +311,6 @@ const AgentEnvironmentPanel = ({
     key: EnvironmentMode;
     title: string;
   }[] = [
-    {
-      badge: (
-        <Tag color={'info'} size={'small'} style={{ flex: 'none' }}>
-          {t('settingAgent.envPage.modes.cloud.badge')}
-        </Tag>
-      ),
-      desc: t('settingAgent.envPage.modes.cloud.desc'),
-      icon: <Icon icon={CloudIcon} size={17} />,
-      key: 'cloud',
-      title: t('settingAgent.envPage.modes.cloud.title'),
-    },
     {
       badge: supportsSandbox ? (
         <Tag color={'green'} size={'small'} style={{ flex: 'none' }}>
@@ -510,12 +423,11 @@ const AgentEnvironmentPanel = ({
         <div
           aria-label={t('settingAgent.envPage.modeTitle')}
           role={'radiogroup'}
-          {...stylex.props(modes.length === 4 ? styles.modeGrid4 : styles.modeGrid3)}
+          {...stylex.props(builtin ? styles.modeGrid3 : styles.modeGrid2)}
         >
           {modes.map((mode) => {
             const active = activeMode === mode.key;
             const disabled = isPending || !isSelectable || !!mode.disabled;
-            const isCloud = mode.key === 'cloud';
 
             return (
               <button
@@ -526,8 +438,7 @@ const AgentEnvironmentPanel = ({
                 type={'button'}
                 {...stylex.props(
                   styles.modeCard,
-                  isCloud && styles.modeCardCloud,
-                  active && (isCloud ? styles.modeCardCloudActive : styles.modeCardActive),
+                  active && styles.modeCardActive,
                   disabled && styles.modeCardDisabled,
                 )}
                 onClick={() => handleChooseMode(mode.key)}
@@ -539,9 +450,7 @@ const AgentEnvironmentPanel = ({
                   justify={'space-between'}
                   style={{ width: '100%' }}
                 >
-                  <span {...stylex.props(styles.modeIcon, isCloud && styles.modeIconCloud)}>
-                    {mode.icon}
-                  </span>
+                  <span {...stylex.props(styles.modeIcon)}>{mode.icon}</span>
                   {mode.badge}
                 </Flexbox>
                 <Flexbox gap={4} style={{ minWidth: 0, width: '100%' }}>
@@ -561,113 +470,26 @@ const AgentEnvironmentPanel = ({
       {error ? <AsyncError error={error} variant={'inline'} onRetry={() => void mutate()} /> : null}
 
       {/* ─── Contextual panel for the active mode ─── */}
-      {activeMode === 'cloud' && (
-        <Flexbox gap={12}>
-          {cloudDevices.length > 0 ? (
-            selectedCloudDevice ? (
-              <CloudMachineSummaryCard
-                device={selectedCloudDevice}
-                devices={cloudDevices}
-                createAction={
-                  showManagedDeviceCreate ? (
-                    <ManagedDeviceCreateEntry
-                      placement={'toolbar'}
-                      scope={scope}
-                      size={'small'}
-                      visibility={isWorkspaceAgent ? 'private' : undefined}
-                    />
-                  ) : null
-                }
-                isDeviceDisabled={(d) =>
-                  isPending || !isSelectable || !isConfirmed || isDeviceBlocked(d)
-                }
-                onSelectDevice={(nextDeviceId) => {
-                  setPreviewMode(null);
-                  void selectExecutionTarget('device', nextDeviceId);
-                }}
+      {activeMode === 'cloud' && selectedCloudDevice && (
+        <CloudMachineSummaryCard
+          device={selectedCloudDevice}
+          devices={cloudDevices}
+          createAction={
+            showManagedDeviceCreate ? (
+              <ManagedDeviceCreateEntry
+                placement={'toolbar'}
+                scope={scope}
+                size={'small'}
+                visibility={isWorkspaceAgent ? 'private' : undefined}
               />
-            ) : (
-              <Flexbox gap={12} {...stylex.props(styles.card)}>
-                <Flexbox
-                  horizontal
-                  align={'center'}
-                  gap={8}
-                  justify={'space-between'}
-                  wrap={'wrap'}
-                >
-                  <Text fontSize={14} weight={600}>
-                    {t('settingAgent.envPage.cloud.listTitle')}
-                  </Text>
-                  <Flexbox horizontal align={'center'} gap={8}>
-                    {showManagedDeviceCreate && (
-                      <ManagedDeviceCreateEntry
-                        placement={'toolbar'}
-                        scope={scope}
-                        size={'small'}
-                        visibility={isWorkspaceAgent ? 'private' : undefined}
-                      />
-                    )}
-                    <Button
-                      icon={<Icon icon={SettingsIcon} size={13} />}
-                      size={'small'}
-                      onClick={() => navigate('/settings/devices')}
-                    >
-                      {t('settingAgent.envPage.cloud.manageAction')}
-                    </Button>
-                  </Flexbox>
-                </Flexbox>
-                <Flexbox gap={8} role={'radiogroup'}>
-                  {cloudDevices.map((d) => renderDeviceRow(d))}
-                </Flexbox>
-              </Flexbox>
-            )
-          ) : showManagedDeviceCreate && managedDeviceFeatured ? (
-            <ManagedDeviceCreateEntry
-              placement={'banner'}
-              scope={scope}
-              visibility={isWorkspaceAgent ? 'private' : undefined}
-            />
-          ) : (
-            <Flexbox gap={16} {...stylex.props(styles.emptyHero)}>
-              <Flexbox horizontal align={'flex-start'} gap={14}>
-                <span {...stylex.props(styles.emptyIconTile)}>
-                  <Icon icon={CloudIcon} size={22} />
-                </span>
-                <Flexbox flex={1} gap={4} style={{ minWidth: 0 }}>
-                  <Text fontSize={16} weight={600}>
-                    {t('settingAgent.envPage.cloud.emptyTitle')}
-                  </Text>
-                  <Text fontSize={13} type={'secondary'}>
-                    {t('settingAgent.envPage.cloud.emptyDesc')}
-                  </Text>
-                </Flexbox>
-              </Flexbox>
-
-              <Flexbox horizontal gap={8} wrap={'wrap'}>
-                <span {...stylex.props(styles.perkChip)}>
-                  <Icon icon={HardDriveIcon} size={13} />
-                  <span>{t('settingAgent.envPage.cloud.perkPersist')}</span>
-                </span>
-                <span {...stylex.props(styles.perkChip)}>
-                  <Icon icon={ZapIcon} size={13} />
-                  <span>{t('settingAgent.envPage.cloud.perkAlwaysOn')}</span>
-                </span>
-                <span {...stylex.props(styles.perkChip)}>
-                  <Icon icon={ClockIcon} size={13} />
-                  <span>{t('settingAgent.envPage.cloud.perkSleepFree')}</span>
-                </span>
-              </Flexbox>
-
-              {showManagedDeviceCreate && (
-                <ManagedDeviceCreateEntry
-                  placement={'empty'}
-                  scope={scope}
-                  visibility={isWorkspaceAgent ? 'private' : undefined}
-                />
-              )}
-            </Flexbox>
-          )}
-        </Flexbox>
+            ) : null
+          }
+          isDeviceDisabled={(d) => isPending || !isSelectable || !isConfirmed || isDeviceBlocked(d)}
+          onSelectDevice={(nextDeviceId) => {
+            setPreviewMode(null);
+            void selectExecutionTarget('device', nextDeviceId);
+          }}
+        />
       )}
 
       {activeMode === 'device' && (
