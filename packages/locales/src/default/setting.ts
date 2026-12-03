@@ -2381,7 +2381,7 @@ When I am ___, I need ___
   'systemAgent.expertise.title': 'Agent Self-Evolution',
   'systemAgent.fileEmbedding.modelDesc': 'Embeds file chunks and knowledge base search queries',
   'systemAgent.fileEmbedding.precedence':
-    'In your personal space, this choice overrides the deployment default. System recommended uses DEFAULT_FILES_CONFIG or the built-in default.',
+    'In your personal space, this choice overrides the deployment default. ',
   'systemAgent.fileEmbedding.reindexHint':
     'Only files embedded after a change use the new model. Files already embedded keep their old vectors and may match poorly in semantic search; delete and re-upload them to embed them with the new model.',
   'systemAgent.fileEmbedding.title': 'File & Knowledge Base Embedding',

@@ -5,8 +5,8 @@ export const NEW_GPT_MODEL = 'gpt-6.2-astra';
 export const NEW_GPT_MODEL_NAME = 'GPT-6.2 Astra';
 export const NEW_CLAUDE_MODEL = 'claude-fable-5-2';
 export const NEW_CLAUDE_MODEL_NAME = 'Claude Fable 5.2';
-export const NEW_GEMINI_MODEL = 'gemini-4-carbon';
-export const NEW_GEMINI_MODEL_NAME = 'Gemini 4 Carbon';
+export const NEW_GEMINI_MODEL = 'gemini-4-neno';
+export const NEW_GEMINI_MODEL_NAME = 'Gemini 4 Neno';
 export const NEW_DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
 export const NEW_DEEPSEEK_MODEL_NAME = 'DeepSeek V4.1 Flash';
 

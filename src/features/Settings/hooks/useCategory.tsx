@@ -14,8 +14,6 @@ import {
   Database,
   EthernetPort,
   FlaskConical,
-  GaugeIcon,
-  // GaugeIcon,
   Gift,
   Info,
   KeyboardIcon,
@@ -217,13 +215,6 @@ export const useCategory = () => {
         icon: MonitorSmartphoneIcon,
         key: SettingsTabs.Devices,
         label: t('tab.devices'),
-      },
-      // The coding-agent subscriptions this member's devices signed in to:
-      // the capacity their agents are balanced onto.
-      {
-        icon: GaugeIcon,
-        key: SettingsTabs.SubscriptionAccounts,
-        label: t('tab.subscriptionAccounts'),
       },
       // Environments & Vault, always there: what a run starts from and
       // the secrets it reads, in one place. An environment is a definition,

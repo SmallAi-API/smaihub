@@ -15,7 +15,6 @@ import {
   Database,
   EthernetPort,
   FlaskConical,
-  GaugeIcon,
   Gift,
   HandCoins,
   Info,
@@ -299,13 +298,6 @@ export const useWorkspaceSettingCategory = (): WorkspaceSettingCategoryGroup[] =
               icon: MonitorSmartphoneIcon,
               key: WorkspaceSettingsTabs.Devices,
               label: t('tab.devices'),
-            },
-            // The coding-agent accounts are shared capacity every agent routes
-            // onto, so taking one in or out of rotation is an admin decision.
-            canManageWorkspace && {
-              icon: GaugeIcon,
-              key: WorkspaceSettingsTabs.SubscriptionAccounts,
-              label: t('tab.subscriptionAccounts'),
             },
             // Environments & Vault, always there: what a run starts from and
             // the secrets it reads, in one place. An environment is a definition,

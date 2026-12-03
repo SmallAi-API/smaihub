@@ -9,6 +9,7 @@ import { routeMeta } from '@/spa/router/routeMeta';
 import { SettingsTabs } from '@/store/global/initialState';
 
 import { useCategory } from '../hooks/useCategory';
+import { useSettingsTabTitle } from './tabTitles';
 
 /**
  * Publishes the active settings tab's label as the page title. `fixedTab`
@@ -20,13 +21,16 @@ const createSettingsDynamicMeta = (fixedTab?: SettingsTabs) => {
     const { t: tAuth } = useTranslation('auth');
     const groups = useCategory();
     const activeTab = (params.tab as SettingsTabs) || fixedTab || SettingsTabs.Profile;
+    const subscriptionAccountsTitle = useSettingsTabTitle(SettingsTabs.SubscriptionAccounts);
 
     const label =
       activeTab === SettingsTabs.Profile
         ? tAuth('tab.profile')
         : groups.flatMap((group) => group.items).find((item) => item.key === activeTab)?.label;
 
-    usePublishDynamicRouteMeta({ title: label || undefined }, onResolve);
+    const title =
+      activeTab === SettingsTabs.SubscriptionAccounts ? subscriptionAccountsTitle : label;
+    usePublishDynamicRouteMeta({ title: title || undefined }, onResolve);
 
     return null;
   };

@@ -89,7 +89,7 @@ export const DEFAULT_SYSTEM_AGENT_CONFIG: UserServiceModelConfig = {
   agentMeta: DEFAULT_SYSTEM_AGENT_ITEM,
   asr: DEFAULT_ASR_SYSTEM_AGENT_ITEM,
   channelRouting: {
-    enabled: true,
+    enabled: false,
     model: typeof channelRoutingModel === 'string' ? channelRoutingModel : 'jev-1.14.0',
     provider: typeof channelRoutingProvider === 'string' ? channelRoutingProvider : 'typesafe',
   },

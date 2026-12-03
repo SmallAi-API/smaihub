@@ -63,6 +63,7 @@ describe('WorkspaceSettingsContentLayout', () => {
     ['general', 'General'],
     ['members', 'Members'],
     ['devices', 'Devices'],
+    ['subscription-accounts', 'tab.subscriptionAccounts'],
     ['environments', 'Environments'],
     ['plans', 'Plans'],
     ['billing', 'Billing'],

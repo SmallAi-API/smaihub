@@ -82,6 +82,7 @@ const WorkspaceSettingsLayout: FC = () => {
  */
 const WorkspaceSettingsContentLayout: FC = memo(() => {
   const { t } = useTranslation('auth');
+  const { t: tSetting } = useTranslation('setting');
   const categories = useWorkspaceSettingCategory();
   const match = useMatch('/:workspaceSlug/settings/:tab/*');
   const activeTab = match?.params.tab;
@@ -89,11 +90,15 @@ const WorkspaceSettingsContentLayout: FC = memo(() => {
   useSettingsAnchorScroll();
   // The Profile nav item is labelled with the user's name (like the personal
   // sidebar); the page header keeps the generic title instead.
-  const title =
+  const categoryTitle =
     activeTab === WorkspaceSettingsTabs.Profile
       ? t('profile.title')
       : categories.flatMap((category) => category.items).find((item) => item.key === activeTab)
           ?.label;
+  const title =
+    activeTab === WorkspaceSettingsTabs.SubscriptionAccounts
+      ? tSetting('tab.subscriptionAccounts')
+      : categoryTitle;
 
   const content = (
     <Container

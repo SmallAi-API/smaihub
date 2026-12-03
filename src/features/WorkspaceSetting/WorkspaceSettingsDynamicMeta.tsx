@@ -13,6 +13,7 @@ interface WorkspaceSettingsDynamicMetaProps extends DynamicRouteMetaProps {
 /** Publishes the active workspace settings tab's label, as the content header shows it. */
 const WorkspaceSettingsDynamicMeta = ({ onResolve, tab }: WorkspaceSettingsDynamicMetaProps) => {
   const { t } = useTranslation('auth');
+  const { t: tSetting } = useTranslation('setting');
   const categories = useWorkspaceSettingCategory();
 
   // The Profile nav item is labelled with the user's name; the title keeps the generic one.
@@ -21,7 +22,11 @@ const WorkspaceSettingsDynamicMeta = ({ onResolve, tab }: WorkspaceSettingsDynam
       ? t('profile.title')
       : categories.flatMap((category) => category.items).find((item) => item.key === tab)?.label;
 
-  usePublishDynamicRouteMeta({ title: label || undefined }, onResolve);
+  const title =
+    tab === WorkspaceSettingsTabs.SubscriptionAccounts
+      ? tSetting('tab.subscriptionAccounts')
+      : label;
+  usePublishDynamicRouteMeta({ title: title || undefined }, onResolve);
 
   return null;
 };

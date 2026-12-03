@@ -166,7 +166,6 @@ describe('settings useCategory', () => {
     );
     expect(groupItems(SettingsGroupKey.Resource)?.map((item) => item.key)).toEqual([
       SettingsTabs.Devices,
-      SettingsTabs.SubscriptionAccounts,
       SettingsTabs.Environments,
     ]);
   });
@@ -177,6 +176,10 @@ describe('settings useCategory', () => {
     expect(keys).not.toContain('messenger');
     expect(keys).toContain(SettingsTabs.Provider);
     expect(keys).not.toContain(SettingsTabs.OAuthApps);
+  });
+
+  it('hides Subscription Accounts from personal settings navigation', () => {
+    expect(getItemKeys()).not.toContain(SettingsTabs.SubscriptionAccounts);
   });
 
   it('hides Provider when provider settings are disabled', () => {

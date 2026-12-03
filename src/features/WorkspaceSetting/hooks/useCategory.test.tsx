@@ -126,7 +126,7 @@ describe('workspace settings useCategory', () => {
     ).toEqual([WorkspaceSettingsTabs.Trash]);
   });
 
-  it('groups devices, subscription accounts and environments & credentials under Runtime', () => {
+  it('groups devices and environments & credentials under Runtime', () => {
     const { result } = renderHook(() => useWorkspaceSettingCategory(), { wrapper });
     const keys = result.current.map((group) => group.key);
     expect(new Set(keys).size).toBe(keys.length);
@@ -153,7 +153,6 @@ describe('workspace settings useCategory', () => {
     );
     expect(resourceGroup?.items.map((item) => item.key)).toEqual([
       WorkspaceSettingsTabs.Devices,
-      WorkspaceSettingsTabs.SubscriptionAccounts,
       // Credentials share the Environments page rather than an entry of their own.
       WorkspaceSettingsTabs.Environments,
     ]);
@@ -205,14 +204,16 @@ describe('workspace settings useCategory', () => {
     },
   );
 
-  // Accounts are shared capacity every agent routes onto, so managing them is
-  // an admin task like the other workspace infrastructure.
-  it('hides Subscription Accounts below Admin', () => {
-    mocks.canManageWorkspace = false;
+  it.each([false, true])(
+    'hides Subscription Accounts when workspace management permission is %s',
+    (canManageWorkspace) => {
+      mocks.canManageWorkspace = canManageWorkspace;
 
-    expect(getItemKeys()).not.toContain(WorkspaceSettingsTabs.SubscriptionAccounts);
-    expect(getItemKeys()).toContain(WorkspaceSettingsTabs.Devices);
-  });
+      const keys = getItemKeys();
+      expect(keys).not.toContain(WorkspaceSettingsTabs.SubscriptionAccounts);
+      expect(keys).toContain(WorkspaceSettingsTabs.Devices);
+    },
+  );
 
   it('shows OAuth Apps when the Labs preference is enabled', () => {
     useUserStore.setState({

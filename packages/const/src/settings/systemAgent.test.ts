@@ -10,9 +10,9 @@ vi.mock('@lobechat/business-const', async (importOriginal) => ({
 }));
 
 describe('channel decision defaults with an older distribution overlay', () => {
-  it('retains the enabled self-hosted fallback when the overlay has no decision defaults', () => {
+  it('keeps the self-hosted fallback available with channel decisions off by default', () => {
     expect(DEFAULT_SYSTEM_AGENT_CONFIG.channelRouting).toEqual({
-      enabled: true,
+      enabled: false,
       model: 'jev-1.14.0',
       provider: 'typesafe',
     });

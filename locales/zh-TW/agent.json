@@ -1218,5 +1218,6 @@
   "webhook.usage.notes": "以「Authorization: Bearer <key>」傳送金鑰；金鑰只會在建立 Webhook 或產生新金鑰時顯示一次。可使用任何請求本文：JSON、表單或純文字，上限為 256 KB。使用相同 Idempotency-Key 的重試只會執行一次。呼叫次數限制依工作區或個人空間計算：每位成員每分鐘 120 次，涵蓋該空間的所有 Webhook 和事件訂閱。",
   "webhook.usage.simple": "最簡單的呼叫",
   "webhook.usage.thread": "將討論串保留在同一對話中，並可安全重試",
+  "webhook.usage.urlOnly": "傳送端僅接受 URL（例如 Zoho Mail）：請將金鑰放入 URL 中",
   "webhook.wakes": "喚醒 {{agent}}"
 }

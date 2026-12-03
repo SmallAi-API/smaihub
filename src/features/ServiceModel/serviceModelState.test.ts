@@ -218,15 +218,23 @@ describe('file embedding', () => {
 });
 
 describe('channel decision settings', () => {
-  it('defaults to an enabled decision model independent of chat tiers', () => {
+  it('defaults to off regardless of the selected chat tier', () => {
     const stored = applyTierChoice({}, 'flash', FLASH);
+    expect(resolveSlotState(stored, defaults, 'channelRouting')).toEqual({
+      kind: 'off',
+      tier: undefined,
+    });
+    expect(canDisableSlot('channelRouting')).toBe(true);
+    expect(stored.channelRouting).toBeUndefined();
+  });
+
+  it('uses the recommended decision model when explicitly enabled', () => {
+    const stored = { ...applyTierChoice({}, 'flash', FLASH), channelRouting: { enabled: true } };
     expect(resolveSlotState(stored, defaults, 'channelRouting')).toEqual({
       kind: 'follow',
       tier: undefined,
       value: { model: defaults.channelRouting.model, provider: defaults.channelRouting.provider },
     });
-    expect(canDisableSlot('channelRouting')).toBe(true);
-    expect(stored.channelRouting).toBeUndefined();
   });
 
   it('keeps the chosen model while disabled and restores it when enabled', () => {
