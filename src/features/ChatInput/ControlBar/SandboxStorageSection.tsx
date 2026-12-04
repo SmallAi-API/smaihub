@@ -83,7 +83,7 @@ const SandboxStorageSectionInner = memo<SandboxStorageSectionProps>(({ agentId }
   if (!topicId || !hasLegacyDriveBinding(selection, migration?.drives, workspaceId)) return null;
   return (
     <Link
-      title={t(migration?.readOnly ? 'drive.migration.switch' : 'drive.migration.current')}
+      title={t(migration?.readOnly ? 'drive.migration.readOnly' : 'drive.migration.legacyBinding')}
       to={buildWorkspaceAwarePath(sandboxDrivePath(selection.drive), slug)}
     >
       {t('docs.section.sandboxMigration')}

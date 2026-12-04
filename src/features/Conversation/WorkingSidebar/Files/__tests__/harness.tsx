@@ -288,7 +288,12 @@ vi.mock('@lobehub/ui', async (importOriginal) => {
     () => ({
       Center: ({ children }: { children?: ReactNodeType }) => <div>{children}</div>,
       copyToClipboard: vi.fn(),
-      Empty: ({ description }: { description?: ReactNodeType }) => <div>{description}</div>,
+      Empty: ({ action, description }: { action?: ReactNodeType; description?: ReactNodeType }) => (
+        <div>
+          {description}
+          {action}
+        </div>
+      ),
       Flexbox: ({ children }: { children?: ReactNodeType }) => <div>{children}</div>,
       Icon: () => <span />,
       stopPropagation: vi.fn(),

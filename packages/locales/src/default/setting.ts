@@ -1637,11 +1637,11 @@ export default {
   'settingAgent.envPage.fixedNotice':
     'This environment is fixed by workspace policy. Members cannot switch it.',
   'settingAgent.readiness.localTitle': 'Running on personal device “{{name}}”',
-  'settingAgent.readiness.localDesc':
-    'If this computer sleeps or goes offline, triggered runs cannot use files or commands. Switch to a Cloud Machine for 24/7 availability.',
+  'settingAgent.readiness.deviceOfflineDesc':
+    'Triggered tasks and bots cannot use files or run commands while this device is asleep or offline.',
   'settingAgent.readiness.sandboxTitle': 'Running in temporary Cloud Sandbox',
-  'settingAgent.readiness.sandboxDesc':
-    'Files are discarded after each session. Switch to a Cloud Machine to keep files and workspace state across triggers.',
+  'settingAgent.readiness.temporaryFilesDesc':
+    'Files are discarded when the temporary sandbox is recycled.',
   'settingAgent.readiness.switchToCloud': 'Switch to Cloud Machine',
   'settingAgent.instruction.title': 'Instruction',
   'settingAgent.instruction.description':

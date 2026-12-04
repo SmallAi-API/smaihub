@@ -92,14 +92,14 @@ export default {
   'docs.section.drive': 'Drive',
   'docs.section.home': 'Home',
   'docs.section.library': 'Knowledge Bases',
-  'drive.migration.current':
-    'This conversation still uses sandbox storage. Move the files you want to keep to a cloud machine.',
-  'drive.migration.switch':
-    'This drive is read-only. Choose a cloud machine or temporary sandbox to continue this conversation.',
-  'drive.migration.export':
-    'This drive is read-only. Download files and folders here, then copy them to your cloud machine.',
-  'drive.migration.grace':
-    'Move your files to a cloud machine by {{date}}. After that time you can still browse and download this drive.',
+  'drive.migration.legacyBinding':
+    'This conversation still uses legacy sandbox storage. Open the drive to download files you want to keep.',
+  'drive.migration.readOnly':
+    'Legacy sandbox storage is read-only. Select a temporary sandbox to continue this conversation.',
+  'drive.migration.downloadOnly':
+    'This drive is read-only. You can still browse and download files.',
+  'drive.migration.readOnlyAfter':
+    'This drive will become read-only on {{date}}. You can still browse and download files after that date.',
   'drive.migration.openDevices': 'Manage cloud machines',
   'drive.migration.unavailable': 'Sandbox storage is closed to new drives.',
   'docs.section.sandboxMigration': 'Sandbox Storage Migration',

@@ -191,7 +191,7 @@ const ProjectWorkLocationPicker = ({
   const hint = onSandbox
     ? repositoryShown
       ? `${repositoriesLabel(repository) ?? repository.name} · ${tChat('heteroAgent.executionTarget.sandbox')}`
-      : t('overview.context.target.sandboxTooltip')
+      : t('overview.context.target.temporarySandboxTooltip')
     : target === 'none'
       ? t('overview.context.target.noneTooltip')
       : directoryShown

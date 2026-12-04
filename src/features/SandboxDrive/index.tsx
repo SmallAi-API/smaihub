@@ -5,13 +5,10 @@ import { Button, Center, Flexbox, Icon, Spin, Tabs, Text } from '@lobehub/ui';
 import { ChartPieIcon, LockIcon, UsersIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 
 import { SandboxStorageUpgradeGuide } from '@/business/client/features/SandboxStorageUpsell';
 import { useActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
-import { useActiveWorkspaceSlug } from '@/business/client/hooks/useActiveWorkspaceSlug';
 import { MAX_WIDTH } from '@/const/layoutTokens';
-import { buildWorkspaceAwarePath } from '@/features/Workspace/workspaceAwarePath';
 import { useSandboxDriveEntitlement } from '@/hooks/useSandboxDriveEntitlement';
 
 import StorageCleanup from './Cleanup';
@@ -33,7 +30,6 @@ import { useDriveTab, useDriveView } from './useDriveTab';
 const DriveSettings = memo(() => {
   const { t } = useTranslation(['setting', 'common', 'file']);
   const workspaceId = useActiveWorkspaceId();
-  const workspaceSlug = useActiveWorkspaceSlug();
   const isWorkspace = !!workspaceId;
   const { entitled, error, migration, retry } = useSandboxDriveEntitlement();
   const drives: SandboxDrive[] =
@@ -76,17 +72,12 @@ const DriveSettings = memo(() => {
       {migration && (
         <Text>
           {migration.readOnly
-            ? t('drive.migration.export', { ns: 'file' })
-            : t('drive.migration.grace', {
+            ? t('drive.migration.downloadOnly', { ns: 'file' })
+            : t('drive.migration.readOnlyAfter', {
                 ns: 'file',
                 date: new Date(migration.readOnlyAt).toLocaleString(),
               })}
         </Text>
-      )}
-      {migration && (
-        <Link to={buildWorkspaceAwarePath('/settings/devices', workspaceSlug)}>
-          {t('drive.migration.openDevices', { ns: 'file' })}
-        </Link>
       )}
       {/* A workspace's drives share one pool, so its meter sits beside the
           tabs that switch between them, not inside either drive. */}

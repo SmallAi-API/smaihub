@@ -4612,8 +4612,8 @@ export default {
   'workingPanel.files.download.failed': "Couldn't download {{name}} from the sandbox",
   'workingPanel.files.download.preparing': 'Preparing {{name}}\u2026',
   'workingPanel.files.sandbox.expired': 'Sandbox recycled',
-  'workingPanel.files.sandbox.expiredDesc':
-    "This conversation's temporary sandbox was recycled, and the files in it are no longer available. Switch this agent to a Cloud Machine to keep files persistently across sessions.",
+  'workingPanel.files.sandbox.recycledDesc':
+    'The files from this conversation’s temporary sandbox are no longer available.',
   'workingPanel.files.sandbox.switchToCloud': 'Use Cloud Machine',
   'workingPanel.files.sandbox.notStarted': 'Sandbox not started yet',
   'workingPanel.files.sandbox.notStartedDesc':

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { useUserStore } from '@/store/user';
@@ -689,9 +690,16 @@ describe('Files — temporary sandbox with nothing to show', () => {
     data.sandboxState = 'expired';
     data.entries = [];
 
-    render(<Files sandboxEphemeral sandboxTopicId="tpc_1" workingDirectory="" />);
+    render(
+      <MemoryRouter>
+        <Files sandboxEphemeral sandboxTopicId="tpc_1" workingDirectory="" />
+      </MemoryRouter>,
+    );
 
-    expect(screen.getByText('workingPanel.files.sandbox.expiredDesc')).toBeInTheDocument();
+    expect(screen.getByText('workingPanel.files.sandbox.recycledDesc')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'workingPanel.files.sandbox.switchToCloud' }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('workingPanel.files.empty')).not.toBeInTheDocument();
     expect(screen.queryByTestId('explorer-tree')).not.toBeInTheDocument();
   });
@@ -710,7 +718,7 @@ describe('Files — temporary sandbox with nothing to show', () => {
     render(<Files sandboxEphemeral sandboxTopicId="tpc_1" workingDirectory="" />);
 
     expect(screen.getByTestId('explorer-tree')).toBeInTheDocument();
-    expect(screen.queryByText('workingPanel.files.sandbox.expiredDesc')).not.toBeInTheDocument();
+    expect(screen.queryByText('workingPanel.files.sandbox.recycledDesc')).not.toBeInTheDocument();
   });
 
   it('says a capped listing is not the whole tree', () => {

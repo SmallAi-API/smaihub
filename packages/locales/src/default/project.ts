@@ -317,8 +317,8 @@ export default {
   'overview.context.target.device': 'A connected device',
   'overview.context.target.noneTooltip':
     'This agent has nowhere to run yet. Switch to the cloud sandbox so it can work on the code.',
-  'overview.context.target.sandboxTooltip':
-    'Runs in a temporary cloud sandbox without needing your own computer online. For persistent files, add a Cloud Machine.',
+  'overview.context.target.temporarySandboxTooltip':
+    'Runs in a temporary cloud sandbox. Your computer can be offline.',
   'overview.context.target.switchFailed': "Couldn't change where this agent runs",
   'overview.sendHint': '⌘ ↵ to send',
   'overview.startConversation': 'Start moving',

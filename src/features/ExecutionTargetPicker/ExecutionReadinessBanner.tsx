@@ -1,15 +1,13 @@
 'use client';
 
 import { isManagedCloudDevice } from '@lobechat/types';
-import { Button, Flexbox, Icon, Text } from '@lobehub/ui';
+import { Flexbox, Icon, Text } from '@lobehub/ui';
 import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { AlertTriangleIcon, ArrowRightIcon, BoxIcon, CloudIcon } from 'lucide-react';
+import { AlertTriangleIcon, BoxIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { buildAgentProfileTabPath } from '@/features/AgentProfileTabs/tabOptions';
 import { useProfileExecutionTarget } from '@/features/HeterogeneousAgent/ExecutionEnvironment/useProfileExecutionTarget';
-import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwareNavigate';
 import { useAgentStore } from '@/store/agent';
 import { useDeviceList } from '@/store/device';
 
@@ -58,7 +56,6 @@ export interface ExecutionReadinessBannerProps {
  */
 const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) => {
   const { t } = useTranslation(['setting', 'chat']);
-  const navigate = useWorkspaceAwareNavigate();
   const executionTarget = useProfileExecutionTarget(agentId);
   const isWorkspaceAgent = useAgentStore((s) => !!s.agentMap[agentId]?.workspaceId);
   const { data: devices } = useDeviceList();
@@ -78,8 +75,6 @@ const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) =>
   // stay quiet instead of adding banner noise.
   if (isCloud || isNone) return null;
 
-  const openEnvironment = () => navigate(buildAgentProfileTabPath(agentId, 'environment'));
-
   if (executionTarget.target === 'sandbox') {
     return (
       <div {...stylex.props(styles.banner, styles.bannerNeutral)}>
@@ -90,18 +85,10 @@ const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) =>
               {t('settingAgent.readiness.sandboxTitle')}
             </Text>
             <Text fontSize={12} type={'secondary'}>
-              {t('settingAgent.readiness.sandboxDesc')}
+              {t('settingAgent.readiness.temporaryFilesDesc')}
             </Text>
           </Flexbox>
         </Flexbox>
-        <Button
-          icon={<Icon icon={CloudIcon} size={13} />}
-          size={'small'}
-          variant={'ghost'}
-          onClick={openEnvironment}
-        >
-          {t('settingAgent.readiness.switchToCloud')}
-        </Button>
       </div>
     );
   }
@@ -122,17 +109,10 @@ const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) =>
             {t('settingAgent.readiness.localTitle', { name: deviceName })}
           </Text>
           <Text fontSize={12} type={'secondary'}>
-            {t('settingAgent.readiness.localDesc')}
+            {t('settingAgent.readiness.deviceOfflineDesc')}
           </Text>
         </Flexbox>
       </Flexbox>
-      <Button
-        icon={<Icon icon={ArrowRightIcon} size={13} />}
-        size={'small'}
-        onClick={openEnvironment}
-      >
-        {t('settingAgent.readiness.switchToCloud')}
-      </Button>
     </div>
   );
 };
