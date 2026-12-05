@@ -1,9 +1,8 @@
-import { DEFAULT_MODEL_PROVIDER_LIST } from 'model-bank/modelProviders';
-import SMAIProvider from 'model-bank/modelProviders/smai';
+import { getDefaultModelProviderList } from 'model-bank/modelProviders';
 
 const locales: Record<`${string}.description`, string> = {};
 
-const providers = [SMAIProvider, ...DEFAULT_MODEL_PROVIDER_LIST];
+const providers = getDefaultModelProviderList();
 
 providers.forEach((provider) => {
   if (!provider.description) return;

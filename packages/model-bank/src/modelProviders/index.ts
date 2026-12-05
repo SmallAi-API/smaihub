@@ -12,12 +12,14 @@ export const LOBE_DEFAULT_MODEL_LIST: ChatModelCard[] = [
 
 export const DEFAULT_MODEL_PROVIDER_LIST = [SMAIProvider, NewAPIProvider];
 
+export const getDefaultModelProviderList = (): ModelProviderCard[] => DEFAULT_MODEL_PROVIDER_LIST;
+
 export const filterEnabledModels = (provider: ModelProviderCard) => {
   return provider.chatModels.filter((v) => v.enabled).map((m) => m.id);
 };
 
 export const isProviderDisableBrowserRequest = (id: string) => {
-  const provider = DEFAULT_MODEL_PROVIDER_LIST.find(
+  const provider = getDefaultModelProviderList().find(
     (v) => v.id === id && (v.disableBrowserRequest || v.settings?.disableBrowserRequest),
   );
   return !!provider;
@@ -73,10 +75,10 @@ export const isProviderFetchOnClient = (
  * non-empty label.
  */
 export const getProviderDisplayName = (id: string) =>
-  DEFAULT_MODEL_PROVIDER_LIST.find((provider) => provider.id === id)?.name || id;
+  getDefaultModelProviderList().find((provider) => provider.id === id)?.name || id;
 
 export const isProviderOAuthDeviceFlow = (id?: string) =>
-  DEFAULT_MODEL_PROVIDER_LIST.some(
+  getDefaultModelProviderList().some(
     (provider) => provider.id === id && provider.settings?.authType === 'oauthDeviceFlow',
   );
 

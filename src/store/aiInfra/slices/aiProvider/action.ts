@@ -366,7 +366,7 @@ const buildMusicProviderModelLists = async (
 const fetchAiProviderRuntimeState = async (
   isLogin: boolean,
 ): Promise<AiProviderRuntimeStateView> => {
-  const [{ loadDefaultHiddenBuiltinModels, loadModels }, { DEFAULT_MODEL_PROVIDER_LIST }] =
+  const [{ loadDefaultHiddenBuiltinModels, loadModels }, { getDefaultModelProviderList }] =
     await Promise.all([
       import('@/business/client/model-bank/loadModels'),
       import('model-bank/modelProviders'),
@@ -450,9 +450,9 @@ const fetchAiProviderRuntimeState = async (
     allBuiltinAiModels,
     defaultHiddenBuiltinModels,
   );
-  const enabledAiProviders: EnabledProvider[] = DEFAULT_MODEL_PROVIDER_LIST.filter(
-    (provider) => provider.enabled,
-  ).map((item) => ({ id: item.id, name: item.name, source: AiProviderSourceEnum.Builtin }));
+  const enabledAiProviders: EnabledProvider[] = getDefaultModelProviderList()
+    .filter((provider) => provider.enabled)
+    .map((item) => ({ id: item.id, name: item.name, source: AiProviderSourceEnum.Builtin }));
 
   const enabledChatAiProviders = enabledAiProviders.filter((provider) => {
     return builtinAiModelList.some(

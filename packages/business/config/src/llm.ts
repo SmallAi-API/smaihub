@@ -16,6 +16,7 @@ const providerDefaults: Partial<
   [ModelProvider.Ollama]: { fetchOnClient: true },
   [ModelProvider.OpenAI]: { enabled: true },
   [ModelProvider.OpenCodeZen]: { enabledModels: enabledOpenCodeZenModels },
+  [ModelProvider.SMAI]: { enabled: true },
   [ModelProvider.Unsloth]: { fetchOnClient: true },
 };
 

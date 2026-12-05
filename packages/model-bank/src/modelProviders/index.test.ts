@@ -2,15 +2,20 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { type ModelProviderCard } from '../types';
 import {
-  DEFAULT_MODEL_PROVIDER_LIST,
+  getDefaultModelProviderList,
   getProviderDisplayName,
   isProviderDisableBrowserRequest,
   isProviderFetchOnClient,
   isProviderOAuthDeviceFlow,
 } from './index';
 
+it('lists SMAI and NewAPI as the default providers in that order', () => {
+  expect(getDefaultModelProviderList().map((provider) => provider.id)).toEqual(['smai', 'newapi']);
+});
+
 describe('model provider predicates', () => {
-  const originalProviders = [...DEFAULT_MODEL_PROVIDER_LIST];
+  const providers = getDefaultModelProviderList();
+  const originalProviders = [...providers];
 
   const createProvider = (overrides: Partial<ModelProviderCard>): ModelProviderCard => ({
     chatModels: [],
@@ -22,8 +27,8 @@ describe('model provider predicates', () => {
   });
 
   beforeEach(() => {
-    DEFAULT_MODEL_PROVIDER_LIST.length = 0;
-    DEFAULT_MODEL_PROVIDER_LIST.push(
+    providers.length = 0;
+    providers.push(
       createProvider({ id: 'root-disabled', disableBrowserRequest: true }),
       createProvider({ id: 'settings-disabled', settings: { disableBrowserRequest: true } }),
       createProvider({ id: 'oauth-provider', settings: { authType: 'oauthDeviceFlow' } }),
@@ -32,8 +37,8 @@ describe('model provider predicates', () => {
   });
 
   afterEach(() => {
-    DEFAULT_MODEL_PROVIDER_LIST.length = 0;
-    DEFAULT_MODEL_PROVIDER_LIST.push(...originalProviders);
+    providers.length = 0;
+    providers.push(...originalProviders);
   });
 
   it('returns true for providers with root-level disableBrowserRequest', () => {

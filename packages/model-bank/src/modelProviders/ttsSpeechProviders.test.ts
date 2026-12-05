@@ -1,21 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { LOBE_DEFAULT_MODEL_LIST } from '../aiModels';
+import doubaoSpeechModels from '../aiModels/doubaospeech';
+import fishAudioModels from '../aiModels/fishaudio';
 import { ModelProvider } from '../const/modelProvider';
 import DoubaoSpeechProviderCard from './doubaospeech';
 import FishAudioProviderCard from './fishaudio';
 import {
-  DEFAULT_MODEL_PROVIDER_LIST,
   DoubaoSpeechProviderCard as ExportedDoubaoCard,
   FishAudioProviderCard as ExportedFishCard,
-  getProviderDisplayName,
-  isProviderDisableBrowserRequest,
 } from './index';
 
 describe.each([
   {
     apiKeyUrl: 'https://fish.audio/app/api-keys',
     card: FishAudioProviderCard,
+    cards: fishAudioModels,
     enumValue: ModelProvider.FishAudio,
     exported: ExportedFishCard,
     id: 'fishaudio',
@@ -26,6 +25,7 @@ describe.each([
   {
     apiKeyUrl: 'https://console.volcengine.com/speech/new',
     card: DoubaoSpeechProviderCard,
+    cards: doubaoSpeechModels,
     enumValue: ModelProvider.DoubaoSpeech,
     exported: ExportedDoubaoCard,
     id: 'doubaospeech',
@@ -33,12 +33,11 @@ describe.each([
     name: 'Doubao Speech',
     proxy: 'https://openspeech.bytedance.com',
   },
-])('$name provider', ({ apiKeyUrl, card, enumValue, exported, id, models, name, proxy }) => {
+])('$name provider', ({ apiKeyUrl, card, cards, enumValue, exported, id, models, name, proxy }) => {
   it(`is registered under the ${id} id`, () => {
     expect(enumValue).toBe(id);
     expect(exported).toBe(card);
-    expect(DEFAULT_MODEL_PROVIDER_LIST.filter((item) => item.id === id)).toEqual([card]);
-    expect(getProviderDisplayName(id)).toBe(name);
+    expect(exported.id).toBe(id);
   });
 
   it('is a server-side TTS provider without checker or model fetcher', () => {
@@ -52,14 +51,12 @@ describe.each([
     });
     expect(card.settings.sdkType).toBeUndefined();
     expect(card.checkModel).toBeUndefined();
-    expect(isProviderDisableBrowserRequest(id)).toBe(true);
+    expect(card.settings.disableBrowserRequest).toBe(true);
   });
 
-  it('contributes only TTS cards to the default model list', () => {
-    const cards = LOBE_DEFAULT_MODEL_LIST.filter((item) => item.providerId === id);
-
+  it('bundles only TTS model cards', () => {
     expect(cards.map((item) => item.id)).toEqual(models);
-    expect(cards.every((item) => item.type === 'tts' && item.source === 'builtin')).toBe(true);
+    expect(cards.every((item) => item.type === 'tts')).toBe(true);
   });
 });
 

@@ -47,12 +47,12 @@ exports[`settingsSelectors > currentSettings > should merge DEFAULT_SETTINGS and
 exports[`settingsSelectors > currentSystemAgent > should merge DEFAULT_SYSTEM_AGENT_CONFIG and s.settings.systemAgent correctly 1`] = `
 {
   "agentMeta": {
-    "model": "deepseek-v4-flash",
-    "provider": "deepseek",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "asr": {
     "model": "gpt-4o-mini-transcribe",
-    "provider": "openai",
+    "provider": "smai",
   },
   "channelRouting": {
     "enabled": false,
@@ -61,8 +61,8 @@ exports[`settingsSelectors > currentSystemAgent > should merge DEFAULT_SYSTEM_AG
   },
   "enableAutoReply": true,
   "expertise": {
-    "model": "deepseek-v4-flash",
-    "provider": "deepseek",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "fileEmbedding": {
     "model": "text-embedding-3-small",
@@ -70,68 +70,68 @@ exports[`settingsSelectors > currentSystemAgent > should merge DEFAULT_SYSTEM_AG
   },
   "followUpAction": {
     "enabled": false,
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "generationTopic": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "goal": {
-    "model": "deepseek-v4-flash",
-    "provider": "deepseek",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "inputCompletion": {
     "enabled": false,
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "memoryAnalysisAgentConfig": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "onboardingTaskRecommender": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "onboardingUnderstanding": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "promptRewrite": {
     "enabled": true,
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "replyMessage": "Custom auto reply",
   "thread": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "topic": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "topicAutoSummary": {
     "enabled": false,
-    "model": "deepseek-v4-flash",
-    "provider": "deepseek",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "translation": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "userMemoryEmbedding": {
     "model": "text-embedding-3-small",
-    "provider": "openai",
+    "provider": "smai",
   },
   "userMemoryPersonaWriter": {
-    "model": "gpt-5.6-luna",
-    "provider": "openai",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
   "verify": {
-    "model": "glm-5.3-flash",
-    "provider": "zhipu",
+    "model": "gpt-5.6-terra",
+    "provider": "smai",
   },
 }
 `;
@@ -158,8 +158,8 @@ exports[`settingsSelectors > defaultAgent > should merge DEFAULT_AGENT and s.set
       "historyCount": 20,
       "reasoningBudgetToken": 1024,
       "searchFCModel": {
-        "model": "deepseek-v4-flash",
-        "provider": "deepseek",
+        "model": "gpt-5.6-terra",
+        "provider": "smai",
       },
       "searchMode": "auto",
       "selfIteration": {
@@ -175,7 +175,7 @@ exports[`settingsSelectors > defaultAgent > should merge DEFAULT_AGENT and s.set
       "top_p": 1,
     },
     "plugins": [],
-    "provider": "deepseek",
+    "provider": "smai",
     "systemRole": "user",
     "tts": {
       "showAllLocaleVoice": false,
@@ -205,8 +205,8 @@ exports[`settingsSelectors > defaultAgentConfig > should merge DEFAULT_AGENT_CON
     "historyCount": 20,
     "reasoningBudgetToken": 1024,
     "searchFCModel": {
-      "model": "deepseek-v4-flash",
-      "provider": "deepseek",
+      "model": "gpt-5.6-terra",
+      "provider": "smai",
     },
     "searchMode": "auto",
     "selfIteration": {
@@ -222,7 +222,7 @@ exports[`settingsSelectors > defaultAgentConfig > should merge DEFAULT_AGENT_CON
     "top_p": 1,
   },
   "plugins": [],
-  "provider": "deepseek",
+  "provider": "smai",
   "systemRole": "custom role",
   "tts": {
     "showAllLocaleVoice": false,
