@@ -37,6 +37,7 @@ import { LobeInternLMAI } from './providers/internlm';
 import { LobeJinaAI } from './providers/jina';
 import { LobeKimiCodingPlanAI } from './providers/kimiCodingPlan';
 import { LobeLMStudioAI } from './providers/lmstudio';
+import { LobeLobeBaseAI } from './providers/lobebase';
 import { LobeHubAI } from './providers/lobehub';
 import { LobeMagpieAI } from './providers/magpie';
 import { LobeMetaAI } from './providers/meta';
@@ -129,6 +130,7 @@ export const providerRuntimeMap = {
   jina: LobeJinaAI,
   kimicodingplan: LobeKimiCodingPlanAI,
   lmstudio: LobeLMStudioAI,
+  lobebase: LobeLobeBaseAI,
   lobehub: LobeHubAI,
   magpie: LobeMagpieAI,
   meta: LobeMetaAI,

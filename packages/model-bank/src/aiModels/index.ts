@@ -123,6 +123,7 @@ export { default as internlm } from './internlm';
 export { default as jina } from './jina';
 export { default as kimicodingplan } from './kimiCodingPlan';
 export { default as lmstudio } from './lmstudio';
+export { default as lobebase } from './lobebase';
 export { default as longcat } from './longcat';
 export { default as magpie } from './magpie';
 export { default as meta } from './meta';
