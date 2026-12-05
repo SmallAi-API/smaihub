@@ -1,25 +1,55 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractDefaultValues, ModelParamsMetaSchema } from '../standard-parameters';
-import { gptImage25Schema, gptImage26Schema } from './imageParameters';
+import { allModels } from '../aiModels/google';
+import { extractDefaultValues } from '../standard-parameters';
+import {
+  nanoBanana2LiteParameters,
+  nanoBanana2Parameters,
+  nanoBananaParameters,
+  nanoBananaProParameters,
+} from './imageParameters';
 
-describe('GPT Image 2.6 parameters', () => {
-  it('reuses the existing static-image constraints without sharing its schema object', () => {
-    expect(gptImage26Schema).not.toBe(gptImage25Schema);
-    for (const key of ['imageUrls', 'prompt', 'quality', 'size'] as const) {
-      expect(gptImage26Schema[key]).toBe(gptImage25Schema[key]);
-    }
-    expect(() => ModelParamsMetaSchema.parse(gptImage26Schema)).not.toThrow();
+describe('thinkingLevel presets', () => {
+  it('offers minimal and high for Nano Banana 2', () => {
+    expect(nanoBanana2Parameters.thinkingLevel).toEqual({
+      default: 'minimal',
+      enum: ['minimal', 'high'],
+    });
   });
 
-  it('starts with PNG and exposes the GIF settings within the documented API limits', () => {
-    expect(extractDefaultValues(gptImage26Schema)).toMatchObject({
-      frameCount: 9,
-      frameDurationMs: 200,
-      outputFormat: 'png',
+  it('offers minimal and high for Nano Banana 2 Lite', () => {
+    expect(nanoBanana2LiteParameters.thinkingLevel).toEqual({
+      default: 'minimal',
+      enum: ['minimal', 'high'],
     });
-    expect(gptImage26Schema.outputFormat?.enum).toEqual(['png', 'gif']);
-    expect(gptImage26Schema.frameCount).toMatchObject({ max: 16, min: 2, step: 1 });
-    expect(gptImage26Schema.frameDurationMs).toMatchObject({ max: 2000, min: 20, step: 10 });
+  });
+
+  it('offers the documented levels and resolutions for Nano Banana 2.1', () => {
+    const model = allModels.find(({ id }) => id === 'gemini-nano-banana-2.1:image');
+    if (model?.type !== 'image' || !model.parameters) {
+      throw new Error('Nano Banana 2.1 image card is missing');
+    }
+
+    expect(model.parameters.thinkingLevel).toEqual({
+      default: 'medium',
+      enum: ['minimal', 'medium', 'high'],
+    });
+    expect(model.parameters.resolution).toEqual({
+      default: '1K',
+      enum: ['1K', '2K', '4K'],
+    });
+    expect(extractDefaultValues(model.parameters)).toMatchObject({
+      resolution: '1K',
+      thinkingLevel: 'medium',
+    });
+  });
+
+  it('uses the provider default for Nano Banana Pro', () => {
+    expect(nanoBananaProParameters.thinkingLevel).toBeUndefined();
+    expect(extractDefaultValues(nanoBananaProParameters)).not.toHaveProperty('thinkingLevel');
+  });
+
+  it('leaves Nano Banana on the provider default', () => {
+    expect(nanoBananaParameters.thinkingLevel).toBeUndefined();
   });
 });
