@@ -13,7 +13,7 @@ export default {
   'error.private.desc':
     'Sign in if you are the owner, or ask for access from the person who shared the page.',
   'error.private.title': 'Page is private',
-  'popover.copyLink': 'Copy Link',
+  'popover.copyLink': 'Copy link',
   'popover.copyLinkSuccess': 'Link copied',
   'popover.linkHint': 'Anyone with the link can view this page',
   'popover.permissionLink': 'Anyone with the link',
@@ -22,7 +22,7 @@ export default {
   'popover.privateHint': 'Only you can access this page',
   'popover.sectionViews_one': '{{count}} view',
   'popover.sectionViews_other': '{{count}} views',
-  'popover.title': 'Share Page',
+  'popover.title': 'Share page',
   'popover.updateError': 'Failed to update sharing settings',
   'popover.visibility': 'Visibility',
   'popover.visibilityUpdated': 'Visibility updated',
