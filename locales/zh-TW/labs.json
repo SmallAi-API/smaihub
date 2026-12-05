@@ -28,8 +28,6 @@
   "features.imessage.title": "iMessage 通道",
   "features.inAppBrowser.desc": "在對話側邊面板中顯示瀏覽器標籤：一個嵌入式瀏覽器，可以在此處打開搜索結果，並讓代理可見地瀏覽。",
   "features.inAppBrowser.title": "應用內瀏覽器",
-  "features.messageTextSelectionActions.desc": "選取聊天訊息中的文字時，顯示「引用」和「複製」操作。「引用」會將選取的文字以引文形式加入您的訊息。",
-  "features.messageTextSelectionActions.title": "訊息文字選取操作",
   "features.oauthApps.desc": "在個人和工作區設置中顯示 OAuth 應用程式管理。此功能預設為隱藏。",
   "features.oauthApps.title": "OAuth 應用程式",
   "features.pageCollab.desc": "即時共同編輯工作區頁面，並查看還有誰正在瀏覽頁面。關閉後，頁面仍會正常儲存，重新整理後即可看到團隊成員的變更。",

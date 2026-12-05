@@ -46,6 +46,8 @@
   "blocked.device_required": "選擇執行此代理程式的裝置",
   "blocked.directory_locked": "等待釋放此目錄",
   "blocked.member_busy": "等待前一個回覆",
+  "blocked.topic_awaiting_human": "目前的任務正在等待有人回覆",
+  "blocked.topic_busy": "將在目前的任務完成後回覆",
   "blocked.unavailable": "代理人不可用",
   "blocked.workspace_changed": "工作區已更改",
   "browse.empty": "目前沒有可加入的公開頻道。",
