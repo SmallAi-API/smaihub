@@ -531,6 +531,8 @@
   "floatingChatPanel.collapse": "收起聊天",
   "floatingChatPanel.expand": "展开聊天",
   "followUpPlaceholder": "继续跟进。",
+  "followUpPlaceholderAlternate.queue": "继续跟进。按 <key/> 改为排队发送",
+  "followUpPlaceholderAlternate.steer": "继续跟进。按 <key/> 改为插入当前运行",
   "followUpPlaceholderHeterogeneous": "继续跟进。",
   "gatewayMode.cardTitle": "Agent Gateway 模式",
   "gatewayMode.desc": "通过smai.ai的代理网关在云中运行代理。即使您关闭页面，任务仍会继续运行。",
