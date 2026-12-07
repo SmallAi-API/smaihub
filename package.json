@@ -160,29 +160,29 @@
   "lint-staged": {
     "*.md": [
       "remark --silent --silently-ignore --output --",
-      "prettier --write --no-error-on-unmatched-pattern"
+      "pnpm exec prettier --write --no-error-on-unmatched-pattern"
     ],
     "*.mdx": [
       "remark -r ./.remarkrc.mdx.mjs --silent --output --"
     ],
     "*.json": [
-      "prettier --write --no-error-on-unmatched-pattern"
+      "pnpm exec prettier --write --no-error-on-unmatched-pattern"
     ],
     "*.{mjs,cjs}": [
-      "oxlint --fix --no-error-on-unmatched-pattern",
-      "prettier --write"
+      "pnpm exec oxlint --fix --no-error-on-unmatched-pattern",
+      "pnpm exec prettier --write"
     ],
     "*.{js,jsx}": [
-      "oxlint --fix --no-error-on-unmatched-pattern",
-      "prettier --write"
+      "pnpm exec oxlint --fix --no-error-on-unmatched-pattern",
+      "pnpm exec prettier --write"
     ],
     "*.{ts,tsx}": [
-      "oxlint --fix --no-error-on-unmatched-pattern",
-      "prettier --parser=typescript --write"
+      "pnpm exec oxlint --fix --no-error-on-unmatched-pattern",
+      "pnpm exec prettier --parser=typescript --write"
     ],
     "*.{css,less}": [
       "stylelint --fix",
-      "prettier --write"
+      "pnpm exec prettier --write"
     ]
   },
   "overrides": {
