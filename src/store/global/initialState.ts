@@ -104,6 +104,7 @@ export enum SettingsTabs {
   Labels = 'labels',
   Labs = 'labs',
   LLM = 'llm',
+  Mcp = 'mcp',
   Memory = 'memory',
   Notification = 'notification',
   OAuthApps = 'oauth-apps',
