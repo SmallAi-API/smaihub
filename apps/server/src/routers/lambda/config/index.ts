@@ -6,6 +6,7 @@ import { publicProcedure, router } from '@/libs/trpc/lambda';
 import { getServerFeatureFlagsStateFromRuntimeConfig } from '@/server/featureFlags';
 import { getServerDefaultAgentConfig, getServerGlobalConfig } from '@/server/globalConfig';
 import { getBillboard, getInitialBillboard } from '@/server/services/billboard';
+import { EdgeConfig } from '@/server/services/edgeConfig';
 import { type GlobalRuntimeConfig } from '@/types/serverConfig';
 
 const log = debug('config-router');
