@@ -73,7 +73,7 @@
   "linear.sync.filter.allProjects": "所有專案",
   "linear.sync.filter.noProject": "無專案",
   "linear.sync.filter.project": "線性專案",
-  "linear.sync.filter.projectHint": "保持所有專案以包含團隊中的每個問題。",
+  "linear.sync.filter.projectHint": "保留「所有專案」以包含團隊中的每個問題，或選擇「無專案」以包含不屬於任何專案的問題。",
   "linear.sync.filter.states": "要同步的問題狀態",
   "linear.sync.filter.statesHint": "已完成和已取消的問題預設不包括在內。",
   "linear.sync.filter.statesSummary": "{{count}} 狀態",

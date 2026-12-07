@@ -41,5 +41,5 @@
   "codes.USER_BANNED": "该账号已被封禁，如有疑问，请联系支持",
   "codes.USER_EMAIL_NOT_FOUND": "没有找到对应邮箱，请检查输入或注册新账号",
   "codes.USER_NOT_FOUND": "没有找到该用户，请检查登录信息或注册新账号",
-  "title": "登录遇到问题"
+  "title": "身份验证错误"
 }

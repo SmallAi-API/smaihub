@@ -194,7 +194,7 @@
   "messenger.wechat.runtime.failedTitle": "微信連接需要注意",
   "messenger.wechat.runtime.sessionExpiredDescription": "微信結束了此登錄會話。重新掃描以重新連接而不更改當前代理。",
   "messenger.wechat.runtime.sessionExpiredTitle": "微信會話已過期",
-  "messenger.wechat.selectAgentHint": "微信已連接。選擇一個代理以接收新消息。",
+  "messenger.wechat.selectAgentHint": "微信已連接。請選擇一位代理人來接收新消息。",
   "messenger.wechat.setupTitle": "連接微信",
   "messenger.wechat.upgradeCta": "查看計劃",
   "verify.confirm.conflict.description": "此 {{platform}} 帳戶已連結到 smai.ai 帳戶 {{email}}。請登錄該帳戶以管理連結，或在重試之前先在那裡解除連結。",

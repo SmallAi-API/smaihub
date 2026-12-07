@@ -26,7 +26,7 @@
   "codemirror.selectLanguage": "选择语言",
   "codemirror.selectTheme": "选择主题",
   "codemirror.showLineNumbers": "显示行号",
-  "codemirror.tabSize": "制表符大小",
+  "codemirror.tabSize": "制表符宽度",
   "codemirror.theme": "主题",
   "codemirror.useTabs": "使用制表符",
   "confirm": "确认",

@@ -41,5 +41,5 @@
   "codes.USER_BANNED": "該使用者已被封鎖",
   "codes.USER_EMAIL_NOT_FOUND": "找不到對應的電子郵件",
   "codes.USER_NOT_FOUND": "找不到使用者",
-  "title": "身份驗證錯誤"
+  "title": "驗證錯誤"
 }

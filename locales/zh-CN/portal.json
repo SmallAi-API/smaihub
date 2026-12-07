@@ -51,7 +51,7 @@
   "document.saveConflict": "文档已在别处更新，正在刷新为最新版本",
   "document.todos.allCompleted": "所有任务已完成",
   "document.todos.title": "任务",
-  "emptyArtifactList": "暂无 Artifact。在对话中使用工具后，再回到这里。",
+  "emptyArtifactList": "暂时还没有 Artifact。请在对话中使用工具，然后返回这里。",
   "emptyKnowledgeList": "当前知识列表为空",
   "files": "文件",
   "messageDetail": "消息详情",
@@ -66,10 +66,10 @@
   "moreMenu.refresh": "刷新",
   "moreMenu.rename": "重命名",
   "moreMenu.trigger": "更多操作",
-  "notebook.confirmDelete": "确定要删除这个文档吗？",
+  "notebook.confirmDelete": "确定要删除此页面吗？",
   "notebook.delete": "删除",
-  "notebook.empty": "暂无文档，当前话题关联的文档将会显示在这里",
+  "notebook.empty": "暂时还没有页面。与此主题关联的页面会显示在这里。",
   "notebook.title": "Notebook",
-  "openInPageEditor": "在文稿中编辑",
+  "openInPageEditor": "在页面中编辑",
   "title": "工作区"
 }

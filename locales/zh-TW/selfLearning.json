@@ -4,7 +4,7 @@
   "anchor.noLayers": "無層級 — 課程未按級別分組",
   "anchor.outOfScope": "不計算",
   "anchor.subtitle": "學習的標準，於創建方向時設定",
-  "anchor.title": "其錨點",
+  "anchor.title": "方向錨點",
   "charts.count": "{{count}} 課程",
   "charts.early": "開始於 {{rate}}%",
   "charts.learned": "目前已學習",

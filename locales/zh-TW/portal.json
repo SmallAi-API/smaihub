@@ -54,7 +54,7 @@
   "emptyArtifactList": "尚無工件。請先在對話中使用工具，再回到這裡。",
   "emptyKnowledgeList": "當前知識列表為空，請在會話中按需開啟知識庫後再查看",
   "files": "檔案",
-  "messageDetail": "消息詳情",
+  "messageDetail": "訊息詳細資訊",
   "moreMenu.copyId": "複製 ID",
   "moreMenu.copyIdSuccess": "ID 已複製",
   "moreMenu.copyLink": "複製連結",
@@ -66,10 +66,10 @@
   "moreMenu.refresh": "刷新",
   "moreMenu.rename": "重新命名",
   "moreMenu.trigger": "更多操作",
-  "notebook.confirmDelete": "確定要刪除這份文件嗎？",
+  "notebook.confirmDelete": "要刪除此頁面嗎？",
   "notebook.delete": "刪除",
-  "notebook.empty": "暫無文件，當前主題關聯的文件將會顯示在這裡",
+  "notebook.empty": "尚無頁面。與此主題連結的頁面會顯示在這裡。",
   "notebook.title": "筆記本",
-  "openInPageEditor": "在文稿中編輯",
+  "openInPageEditor": "在頁面中編輯",
   "title": "擴展視窗"
 }

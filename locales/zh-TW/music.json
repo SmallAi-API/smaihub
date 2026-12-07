@@ -44,7 +44,7 @@
   "generation.status.failed": "生成失敗",
   "generation.status.generating": "生成中…",
   "generation.status.generatingHint": "生成一首歌曲通常需要 1–3 分鐘",
-  "generation.status.invalidApiKey": "{{name}} API 金鑰無效或未設定",
+  "generation.status.invalidApiKey": "{{name}} API 金鑰無效或遺失",
   "generation.status.invalidApiKeyHint": "請檢查供應商設定中的金鑰，然後重試。",
   "generation.status.queued": "排隊中…",
   "generation.submitFailed": "無法開始生成：{{message}}",

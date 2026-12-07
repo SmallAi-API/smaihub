@@ -45,7 +45,7 @@
   "sideNav.demoFeaturesTitle": "功能",
   "sideNav.demoHint": "尝试拖动面板边缘并使用切换按钮 ->",
   "sideNav.demoSubtitle": "一个可拖动调整大小的工作区风格侧面面板",
-  "sideNav.demoTitle": "可拖动侧边导航演示",
+  "sideNav.demoTitle": "DraggableSideNav 演示",
   "sideNav.expand": "展开侧边栏",
   "tokenTag.overload": "超载",
   "tokenTag.remained": "剩余",
