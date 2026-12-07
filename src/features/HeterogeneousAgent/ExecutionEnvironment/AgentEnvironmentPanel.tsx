@@ -3,6 +3,7 @@
 import { isDesktop } from '@lobechat/const';
 import { HETEROGENEOUS_TYPE_LABELS } from '@lobechat/heterogeneous-agents';
 import {
+  agentDisplayName,
   type DeviceExecutionTarget,
   type DeviceListItem,
   isManagedCloudDevice,
@@ -25,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import ManagedDeviceCreateEntry from '@/business/client/features/ManagedDeviceCreateEntry';
 import AsyncError from '@/components/AsyncError';
 import { useSelectExecutionTarget } from '@/features/ChatInput/hooks/useSelectExecutionTarget';
+import { resolveAgentManagedDeviceVisibility } from '@/features/DeviceManager/BindAgent';
 import {
   isCurrentMachineDevice,
   splitPickerDevices,
@@ -217,11 +219,18 @@ const AgentEnvironmentPanel = ({
   const scope = isWorkspaceAgent ? 'workspace' : 'personal';
   const { canManageAgent } = useAgentManagementAccess(agentId);
   const selectExecutionTarget = useSelectExecutionTarget(agentId);
+  const agentDefaultDeviceName = agent ? agentDisplayName(agent, '') || undefined : undefined;
+  const createVisibility = resolveAgentManagedDeviceVisibility({
+    agentVisibility: agent?.visibility,
+    canManageAgent,
+    isWorkspaceAgent,
+  });
   const supportsSandbox = isHeterogeneousSandboxExecutionAvailable(providerType);
   const builtin = !providerType;
   const showManagedDeviceCreate = useServerConfigStore(
     serverConfigSelectors.enableManagedCloudDevice,
   );
+  const canCreateAndBindCloudDevice = showManagedDeviceCreate && isSelectable && !isPending;
 
   const { data: devices, error, isConfirmed, mutate } = useDeviceList();
   const pool = devicePoolForAgent(devices, isWorkspaceAgent);
@@ -474,17 +483,23 @@ const AgentEnvironmentPanel = ({
         <CloudMachineSummaryCard
           device={selectedCloudDevice}
           devices={cloudDevices}
+          isDeviceDisabled={(d) => isPending || !isSelectable || !isConfirmed || isDeviceBlocked(d)}
           createAction={
-            showManagedDeviceCreate ? (
+            canCreateAndBindCloudDevice ? (
               <ManagedDeviceCreateEntry
+                defaultName={agentDefaultDeviceName}
                 placement={'toolbar'}
                 scope={scope}
                 size={'small'}
-                visibility={isWorkspaceAgent ? 'private' : undefined}
+                surface={'agent_env'}
+                visibility={createVisibility}
+                onCreated={(created) => {
+                  setPreviewMode(null);
+                  void selectExecutionTarget('device', created.deviceId);
+                }}
               />
             ) : null
           }
-          isDeviceDisabled={(d) => isPending || !isSelectable || !isConfirmed || isDeviceBlocked(d)}
           onSelectDevice={(nextDeviceId) => {
             setPreviewMode(null);
             void selectExecutionTarget('device', nextDeviceId);
