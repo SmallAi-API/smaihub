@@ -113,10 +113,13 @@ export const formatPlaceholderValues = (values: PlaceholderValueMap): Record<str
  * the SKILL.md body, and that body references `{{agent_id}}` / `{{topic_id}}`.
  */
 export const HYDRATED_TOOL_RESULTS: Readonly<Record<string, readonly string[]>> = {
-  // Literal copies of `LobeActivatorIdentifier` / `SkillsIdentifier` — same
-  // rationale as ActivationResultTrimProcessor: both are frozen wire values,
-  // and importing the tool packages here would invert the dependency.
+  // Literal copies of `LobeActivatorIdentifier` / `SkillsIdentifier` /
+  // `LegacySkillsIdentifier` — same rationale as ActivationResultTrimProcessor:
+  // they are persisted wire values, and importing the tool packages here would
+  // invert the dependency. Results written before the skills tool's rename
+  // carry `lobe-skills`.
   'lobe-activator': ['activateTools', 'activateSkill'],
+  'builtin-skills': ['activateSkill'],
   'lobe-skills': ['activateSkill'],
 };
 

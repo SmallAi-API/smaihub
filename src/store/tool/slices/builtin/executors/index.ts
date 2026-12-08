@@ -8,6 +8,7 @@
 
 import { DashboardIdentifier, LegacyDashboardIdentifier } from '@lobechat/builtin-tool-dashboard';
 import { GoalIdentifier, LegacyGoalIdentifier } from '@lobechat/builtin-tool-goal';
+import { LegacySkillsIdentifier, SkillsIdentifier } from '@lobechat/builtin-tool-skills';
 import { isToolEnabledByFeatureFlags } from '@lobechat/builtin-tools/featureGates';
 
 import { getServerConfigStoreState } from '@/store/serverConfig';
@@ -141,6 +142,9 @@ const registerExecutors = (executors: IBuiltinToolExecutor[]): void => {
   // Same for dashboard calls approved after the rename from `lobe-dashboard`.
   const dashboardExecutor = executorRegistry.get(DashboardIdentifier);
   if (dashboardExecutor) executorRegistry.set(LegacyDashboardIdentifier, dashboardExecutor);
+  // And skills calls persisted before the rename from `lobe-skills`.
+  const skillsExecutor = executorRegistry.get(SkillsIdentifier);
+  if (skillsExecutor) executorRegistry.set(LegacySkillsIdentifier, skillsExecutor);
 };
 
 export const registerBuiltinToolExecutors = async (): Promise<void> => {
