@@ -11,6 +11,7 @@ import isEqual from 'fast-deep-equal';
 import { memo, useCallback, useMemo } from 'react';
 
 import PluginAvatar from '@/components/Plugins/PluginAvatar';
+import { ICON_SIZE } from '@/const/iconSize';
 import { applyToolNameMaxLength } from '@/helpers/applyToolNameMaxLength';
 import { globalAgentContextManager } from '@/helpers/GlobalAgentContextManager';
 import { usePermission } from '@/hooks/usePermission';
@@ -36,8 +37,8 @@ const ComposioIcon = memo<Pick<ComposioAppType, 'icon' | 'label'>>(({ icon, labe
     return <Image alt={label} height={20} src={icon} style={{ flex: 'none' }} width={20} />;
   }
 
-  // 使用主题色填充，在深色模式下自动适应
-  return <Icon fill={cssVar.colorText} icon={icon} size={20} />;
+  // Fill with theme color, automatically adapts in dark mode
+  return <Icon fill={cssVar.colorText} icon={icon} size={ICON_SIZE.xl} />;
 });
 
 const toolNameResolver = new ToolNameResolver();

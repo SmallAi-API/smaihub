@@ -5,6 +5,7 @@ import { Center, cx, Divider, Flexbox, Text } from '@lobehub/ui';
 import { type FC, type PropsWithChildren } from 'react';
 
 import { ProductLogo } from '@/components/Branding';
+import { ICON_DISPLAY_SIZE } from '@/const/iconSize';
 import LangButton from '@/features/User/UserPanel/LangButton';
 import ThemeButton from '@/features/User/UserPanel/ThemeButton';
 import { useIsDark } from '@/hooks/useIsDark';
@@ -31,7 +32,7 @@ const DownloadContainer: FC<PropsWithChildren> = ({ children }) => {
         >
           <Link href="/" style={{ textDecoration: 'none' }}>
             <Flexbox horizontal align={'center'} gap={8} style={{ cursor: 'pointer' }}>
-              <ProductLogo size={40} />
+              <ProductLogo size={ICON_DISPLAY_SIZE.md} />
               <Text style={{ fontSize: 20 }} weight={'bold'}>
                 smai.ai
               </Text>

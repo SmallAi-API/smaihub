@@ -124,7 +124,7 @@ const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
       {/* 安装信息 */}
       <Block className={styles.configSection} variant={'outlined'}>
         <div className={styles.configTitle}>
-          <LinkIcon size={14} />
+          <LinkIcon size="1em" />
           {t('protocolInstall.install.title')}
         </div>
 
@@ -171,7 +171,7 @@ const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
       {/* 配置信息 - 直接使用 KeyValueEditor */}
       <Block className={styles.configSection} variant={'outlined'}>
         <div className={styles.configTitle}>
-          <Settings2Icon size={14} />
+          <Settings2Icon size="1em" />
           {schema.config.type === 'stdio'
             ? t('protocolInstall.config.env')
             : t('protocolInstall.config.headers')}

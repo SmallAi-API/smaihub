@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Flexbox, Text } from '@lobehub/ui';
-import { createModal, cssVar, type ModalInstance, useModalContext } from '@lobehub/ui';
+import { Button, createModal, cssVar, Flexbox, type ModalInstance, Text, useModalContext } from '@lobehub/ui';
 import { Apple } from 'lucide-react';
 import { memo } from 'react';
+
+import { ICON_SIZE } from '@/const/iconSize';
 
 interface MacGuideContentProps {
   confirmText: string;
@@ -83,7 +84,7 @@ export const createMacGuideModal = ({
     maskClosable: true,
     title: (
       <Flexbox horizontal align={'center'} gap={8}>
-        <Apple size={20} />
+        <Apple size={ICON_SIZE.xl} />
         {title}
       </Flexbox>
     ),

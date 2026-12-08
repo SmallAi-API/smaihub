@@ -78,8 +78,14 @@ const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) =>
   if (executionTarget.target === 'sandbox') {
     return (
       <div {...stylex.props(styles.banner, styles.bannerNeutral)}>
-        <Flexbox horizontal align={'center'} flex={1} gap={10} style={{ minWidth: 200 }}>
-          <Icon icon={BoxIcon} size={16} {...stylex.props(styles.iconNeutral)} />
+        <Flexbox
+          horizontal
+          align={'center'}
+          flex={1}
+          gap={10}
+          style={{ fontSize: 13, minWidth: 200 }}
+        >
+          <Icon icon={BoxIcon} {...stylex.props(styles.iconNeutral)} />
           <Flexbox gap={2} style={{ minWidth: 0 }}>
             <Text fontSize={13} weight={500}>
               {t('settingAgent.readiness.sandboxTitle')}
@@ -102,8 +108,14 @@ const ExecutionReadinessBanner = ({ agentId }: ExecutionReadinessBannerProps) =>
 
   return (
     <div {...stylex.props(styles.banner, styles.bannerWarning)}>
-      <Flexbox horizontal align={'center'} flex={1} gap={10} style={{ minWidth: 200 }}>
-        <Icon icon={AlertTriangleIcon} size={16} {...stylex.props(styles.iconWarning)} />
+      <Flexbox
+        horizontal
+        align={'center'}
+        flex={1}
+        gap={10}
+        style={{ fontSize: 13, minWidth: 200 }}
+      >
+        <Icon icon={AlertTriangleIcon} {...stylex.props(styles.iconWarning)} />
         <Flexbox gap={2} style={{ minWidth: 0 }}>
           <Text fontSize={13} weight={500}>
             {t('settingAgent.readiness.localTitle', { name: deviceName })}

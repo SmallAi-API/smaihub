@@ -7,6 +7,7 @@ import { BriefcaseIcon } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ICON_SIZE } from '@/const/iconSize';
 import { INTEREST_AREAS } from '@/features/Onboarding/config';
 import { useUserStore } from '@/store/user';
 import { userProfileSelectors } from '@/store/user/selectors';
@@ -103,7 +104,7 @@ const InterestsRow = () => {
                 }
                 onClick={() => toggleInterest(item.key)}
               >
-                <Icon color={cssVar.colorTextSecondary} icon={item.icon} size={14} />
+                <Icon color={cssVar.colorTextSecondary} icon={item.icon} size={ICON_SIZE.xs} />
                 <Text fontSize={13} weight={500}>
                   {item.label}
                 </Text>
@@ -142,7 +143,7 @@ const InterestsRow = () => {
             }
             onClick={() => setShowCustomInput(!showCustomInput)}
           >
-            <Icon color={cssVar.colorTextSecondary} icon={BriefcaseIcon} size={14} />
+            <Icon color={cssVar.colorTextSecondary} icon={BriefcaseIcon} size={ICON_SIZE.xs} />
             <Text fontSize={13} weight={500}>
               {tOnboarding('interests.area.other')}
             </Text>

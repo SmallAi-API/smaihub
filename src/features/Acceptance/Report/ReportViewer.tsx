@@ -42,6 +42,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
 import Loading from '@/components/Loading/BrandTextLoading';
+import { ICON_SIZE } from '@/const/iconSize';
 import type { VerifyEvidenceWithUrl } from '@/services/verify';
 import { sx } from '@/styles/sx';
 import { isPageVisible } from '@/utils/client/pageVisibility';
@@ -178,6 +179,7 @@ const styles = stylex.create({
     alignItems: 'center',
     minWidth: '0',
     maxWidth: 'min(360px, 100%)',
+    fontSize: '12px',
     color: cssVar.colorTextTertiary,
   },
   commitChip: {
@@ -187,6 +189,7 @@ const styles = stylex.create({
     flexBasis: 'auto',
     gap: '6px',
     alignItems: 'center',
+    fontSize: '12px',
     color: cssVar.colorTextTertiary,
   },
   /* Resting: number secondary, title tertiary, icon quaternary — a quiet chip.
@@ -329,6 +332,7 @@ const styles = stylex.create({
     paddingBlock: { 'default': '11px', '@media (width <= 767px)': '12px' },
     paddingInline: { 'default': '16px', '@media (width <= 767px)': '12px' },
     borderStyle: 'none',
+    fontSize: '14px',
     textAlign: 'start',
     backgroundColor: { 'default': 'transparent', ':hover': cssVar.colorFillQuaternary },
     backgroundImage: 'none',
@@ -447,6 +451,7 @@ const styles = stylex.create({
     borderStyle: 'solid',
     borderColor: { 'default': cssVar.colorBorderSecondary, ':hover': cssVar.colorLink },
     borderRadius: cssVar.borderRadius,
+    fontSize: '13px',
     color: { 'default': null, ':hover': cssVar.colorLink },
     textAlign: 'start',
     backgroundColor: cssVar.colorFillQuaternary,
@@ -563,7 +568,7 @@ const EvidenceFileButton = memo<{
       onClick={onClick}
     >
       <span {...stylex.props(styles.evidenceFileIcon)}>
-        <Icon icon={CATEGORY_ICON[evidenceCategory(evidence.type)]} size={13} />
+        <Icon icon={CATEGORY_ICON[evidenceCategory(evidence.type)]} />
       </span>
       <span {...stylex.props(styles.evidenceFileBody)}>
         <span {...stylex.props(styles.evidenceFileName)}>{name}</span>
@@ -680,7 +685,7 @@ const CheckRow = memo<{ defaultOpen: boolean; row: CheckRowData }>(({ defaultOpe
         onClick={() => hasBody && setOpen((o) => !o)}
       >
         <span style={{ color: meta.dot, display: 'flex' }}>
-          <Icon icon={meta.icon} size={16} />
+          <Icon icon={meta.icon} />
         </span>
         <span
           {...stylex.props(styles.rowTitle, state === 'failed' && styles.rowTitleFailed)}
@@ -696,7 +701,7 @@ const CheckRow = memo<{ defaultOpen: boolean; row: CheckRowData }>(({ defaultOpe
                 key={cat}
                 title={`${t(`report.evidence.category.${cat}`)} × ${categoryCounts[cat]}`}
               >
-                <Icon icon={CATEGORY_ICON[cat]} size={12} />
+                <Icon icon={CATEGORY_ICON[cat]} />
                 {categoryCounts[cat]}
               </span>
             ) : null,
@@ -710,7 +715,6 @@ const CheckRow = memo<{ defaultOpen: boolean; row: CheckRowData }>(({ defaultOpe
               className={stylex.props(styles.chev, open && styles.chevOpen).className}
               data-open={open}
               icon={ChevronRight}
-              size={14}
             />
           )}
         </span>
@@ -745,7 +749,6 @@ const CheckRow = memo<{ defaultOpen: boolean; row: CheckRowData }>(({ defaultOpe
                         <Icon
                           className={stylex.props(styles.surfaceIcon).className}
                           icon={CATEGORY_ICON[evidenceCategory(spec.type)]}
-                          size={12}
                         />
                         {t(`report.evidence.medium.${spec.type}`)}
                         {/* Says why an authored example or a bare log leaves it uncovered. */}
@@ -881,10 +884,10 @@ const CodingScopeCard = memo<{
   const pullRequestContent =
     hasPullRequest && pullRequest ? (
       <>
-        <Icon className={stylex.props(styles.prIcon).className} icon={GitPullRequest} size={15} />
+        <Icon className={stylex.props(styles.prIcon).className} icon={GitPullRequest} />
         <span {...stylex.props(styles.prNumber)}>{pullRequestLabel(pullRequest, t)}</span>
         {pullRequest.title && <span {...stylex.props(styles.prTitle)}>{pullRequest.title}</span>}
-        {pullRequestUrl && <Icon icon={ExternalLink} size={13} />}
+        {pullRequestUrl && <Icon icon={ExternalLink} />}
       </>
     ) : null;
   const shortCommit = commit && commit.length > 12 ? commit.slice(0, 10) : commit;
@@ -915,23 +918,19 @@ const CodingScopeCard = memo<{
       <div {...stylex.props(styles.scopeMetaLine)}>
         {branch && (
           <span {...stylex.props(styles.branchChip)} title={branch}>
-            <Icon className={stylex.props(styles.chipIcon).className} icon={GitBranch} size={15} />
+            <Icon className={stylex.props(styles.chipIcon).className} icon={GitBranch} />
             <code {...stylex.props(styles.chipCode)}>{branch}</code>
           </span>
         )}
         {commit && (
           <span {...stylex.props(styles.commitChip)} title={commit}>
-            <Icon className={stylex.props(styles.chipIcon).className} icon={GitCommit} size={14} />
+            <Icon className={stylex.props(styles.chipIcon).className} icon={GitCommit} />
             <code {...stylex.props(styles.commitCode)}>{shortCommit}</code>
           </span>
         )}
         {date && (
           <span {...stylex.props(styles.scopeMetaItem)}>
-            <Icon
-              className={stylex.props(styles.chipIcon).className}
-              icon={CalendarClock}
-              size={13}
-            />
+            <Icon className={stylex.props(styles.chipIcon).className} icon={CalendarClock} />
             <span>{date}</span>
           </span>
         )}
@@ -942,7 +941,6 @@ const CodingScopeCard = memo<{
                 <Icon
                   className={stylex.props(styles.surfaceIcon).className}
                   icon={SURFACE_ICON[surface]}
-                  size={12}
                 />
                 {t(`report.surface.${surface}`)}
               </span>
@@ -951,7 +949,7 @@ const CodingScopeCard = memo<{
         )}
         {entry && (
           <span {...stylex.props(styles.scopeMetaItem, styles.scopeEntry)} title={entry}>
-            <Icon className={stylex.props(styles.chipIcon).className} icon={Terminal} size={13} />
+            <Icon className={stylex.props(styles.chipIcon).className} icon={Terminal} />
             <code {...stylex.props(styles.chipCode)}>{entry}</code>
           </span>
         )}
@@ -968,12 +966,12 @@ const CodingScopeCard = memo<{
             <Icon
               className={stylex.props(styles.originLinkIcon).className}
               icon={MessagesSquare}
-              size={13}
+              size={ICON_SIZE.xs}
             />
             <Icon
               className={stylex.props(styles.originLinkIcon).className}
               icon={ExternalLink}
-              size={11}
+              size={ICON_SIZE.xxs}
             />
           </a>
         )}
@@ -1033,7 +1031,7 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
         icon={X}
         title={t('report.error.title')}
         action={
-          <Button icon={<RefreshCw size={16} />} onClick={() => void mutate()}>
+          <Button icon={<RefreshCw size="1em" />} onClick={() => void mutate()}>
             {t('report.actions.retry')}
           </Button>
         }
@@ -1084,7 +1082,7 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
                     color: VERDICT_META[verdict].color,
                   })}
                 >
-                  <Icon icon={VERDICT_META[verdict].icon} size={15} />
+                  <Icon icon={VERDICT_META[verdict].icon} />
                   {t(`report.verdict.${verdict}`)}
                 </span>
               </div>
@@ -1109,7 +1107,7 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
 
             {liveStatus && (
               <div {...stylex.props(styles.liveBanner)}>
-                <Icon icon={Clock3} size={14} />
+                <Icon icon={Clock3} />
                 {t(liveStatusLabelKey[liveStatus])}
               </div>
             )}
@@ -1133,7 +1131,7 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
           {report?.content && (
             <details {...stylex.props(styles.narrative, narrativeMarker)}>
               <summary {...stylex.props(styles.narrativeSummary)}>
-                <Icon icon={ChevronRight} size={13} />
+                <Icon icon={ChevronRight} />
                 {t('report.sections.details')}
               </summary>
               <div {...stylex.props(styles.narrativeBody, styles.narrativeContent)}>
@@ -1145,7 +1143,7 @@ const ReportViewer = memo<ReportViewerProps>(({ runId: explicitRunId }) => {
           {interactionCost && (
             <details {...stylex.props(styles.narrative, narrativeMarker)}>
               <summary {...stylex.props(styles.narrativeSummary)}>
-                <Icon icon={ChevronRight} size={13} />
+                <Icon icon={ChevronRight} />
                 {t('report.interaction.title')}
               </summary>
               <div {...stylex.props(styles.interactionCostBody, styles.narrativeContent)}>

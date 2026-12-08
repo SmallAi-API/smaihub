@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { ProductLogo } from '@/components/Branding/ProductLogo';
+import { ICON_SIZE } from '@/const/iconSize';
 import { resolveInboxAgentRouteId } from '@/features/AgentRoute/useResolvedAgentRouteId';
 import { useAgentStore } from '@/store/agent';
 import { builtinAgentSelectors } from '@/store/agent/selectors';
@@ -58,7 +59,7 @@ const AppsPage = () => {
                 <div style={{ alignItems: 'center', display: 'flex', gap: 10 }}>
                   <h2 className={styles.cardTitle}>{t('apps.desktop.title')}</h2>
                   {isDesktop && (
-                    <Tag icon={<Check size={12} />} size="small">
+                    <Tag icon={<Check size="1em" />} size="small">
                       {t('apps.desktop.inUse')}
                     </Tag>
                   )}
@@ -90,7 +91,7 @@ const AppsPage = () => {
           <article className={styles.card}>
             <div className={styles.cardBody}>
               <div className={styles.cardIcon}>
-                <ProductLogo size={24} />
+                <ProductLogo size={ICON_SIZE.xxl} />
               </div>
               <h2 className={styles.cardTitle}>{t('apps.apiKey.title')}</h2>
               <Text style={{ marginTop: 8 }} type="secondary">

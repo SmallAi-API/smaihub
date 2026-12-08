@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useBusinessModelModeConfig } from '@/business/client/hooks/useBusinessAgentMode';
 import { ModelIcon } from '@/components/LobeIcons';
+import { ICON_SIZE } from '@/const/iconSize';
 import { useResolvedHomeAgentId } from '@/features/Home/AgentSelect/useResolvedHomeAgentId';
 import { useStarterModelDefaults } from '@/features/Home/NewModelShortcuts/useStarterModelDefaults';
 import { usePermission } from '@/hooks/usePermission';
@@ -114,7 +115,7 @@ const HomePromoBanner = memo(() => {
 
   return (
     <span {...stylex.props(styles.promo)} data-testid={'home-promo-banner'}>
-      <ModelIcon {...stylex.props(styles.icon)} model={model.model} size={22} />
+      <ModelIcon {...stylex.props(styles.icon)} model={model.model} size={ICON_SIZE.xl} />
       <span {...stylex.props(styles.label)}>
         {t('homePromoBanner.label', { model: model.title })}
       </span>

@@ -6,6 +6,7 @@ import { ArrowUpRightIcon, RefreshCwIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { ICON_SIZE } from '@/const/iconSize';
 import DataStatistics from '@/features/User/DataStatistics';
 import type { SmaiUsageData } from '@/types/smaiUsage';
 
@@ -87,7 +88,12 @@ export const UsageCard = ({ data }: UsageCardProps) => {
             }
           >
             {data.unlimitedQuota ? (
-              <FluentEmoji aria-label={t('usage.unlimited')} emoji={'♾️'} role={'img'} size={22} />
+              <FluentEmoji
+                aria-label={t('usage.unlimited')}
+                emoji={'♾️'}
+                role={'img'}
+                size={ICON_SIZE.xl}
+              />
             ) : (
               <Flexbox horizontal align={'center'} gap={4}>
                 <span {...stylex.props(styles.number)}>{remaining.text}</span>
@@ -117,7 +123,7 @@ export const UsageCard = ({ data }: UsageCardProps) => {
           <Link {...stylex.props(styles.stats)} to={'/settings/stats'}>
             <Flexbox horizontal align={'center'} gap={2}>
               {t('usage.details')}
-              <Icon aria-hidden icon={ArrowUpRightIcon} size={12} />
+              <Icon aria-hidden icon={ArrowUpRightIcon} size={ICON_SIZE.xs} />
             </Flexbox>
           </Link>
         </Flexbox>

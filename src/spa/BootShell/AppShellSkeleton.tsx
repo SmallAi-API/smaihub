@@ -6,7 +6,6 @@ import {
   createStaticStyles,
   Flexbox,
 } from '@lobehub/ui';
-import { LobeHub } from '@lobehub/ui/brand';
 import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { memo, useLayoutEffect } from 'react';
@@ -14,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ProductLogo } from '@/components/Branding';
 import { retainSkeleton } from '@/components/Skeleton/skeletonHandover';
+import { ICON_DISPLAY_SIZE } from '@/const/iconSize';
 import { isDesktop } from '@/const/version';
 import {
   getInnerCssVariables,
@@ -137,7 +137,7 @@ const AppShellSkeleton = memo<AppShellSkeletonProps>(({ id }) => {
   const brand = (
     <div {...stylex.props(styles.contentBrand)}>
       <div {...stylex.props(styles.brand)}>
-        <ProductLogo size={40} type={'text'} />
+        <ProductLogo size={ICON_DISPLAY_SIZE.md} type={'text'} />
         {hint && <LoadingHint enter={hint === 'enter'} />}
       </div>
     </div>
