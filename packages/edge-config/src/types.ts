@@ -90,11 +90,6 @@ export interface EdgeConfigData extends BusinessEdgeConfigData {
    * dev 部署指向 dev store，prod 部署指向 prod store，LobeHub 侧无感知。
    */
   billboards?: BillboardSnapshot;
-
-  /**
-   * Feature flags configuration
-   */
-  feature_flags?: Record<string, boolean | string[]>;
 }
 
 export type EdgeConfigKeys = keyof EdgeConfigData;
