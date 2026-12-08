@@ -112,7 +112,8 @@ describe('githubSetup', () => {
   it('bounces to sign-in when neither state nor session identifies a user', async () => {
     const res = await setup({ code: 'c', installation_id: '777' });
     expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toContain('/signin?callbackUrl=');
+    // Relative, so a self-hosted server behind a proxy never sends its bind address.
+    expect(res.headers.get('location')).toMatch(/^\/signin\?callbackUrl=/);
   });
 
   it('binds the installation and identity on the code leg using the state user', async () => {
@@ -238,11 +239,7 @@ describe('githubSetup', () => {
     });
 
     const res = await setup({ code: 'c', installation_id: '777', state: 's' });
-    const location = new URL(res.headers.get('location')!, 'http://localhost');
-    expect(location.origin).toBe('http://localhost');
-    expect(res.headers.get('location')!.startsWith('//')).toBe(false);
-    if (returnTo !== '/.//evil.example/phish')
-      expect(location.pathname).toBe('/settings/integrations/github');
+    expect(res.headers.get('location')).toMatch(/^\/settings\/integrations\/github(\?|$)/);
   });
 
   it('refuses an installation the authorizing GitHub user cannot see', async () => {
