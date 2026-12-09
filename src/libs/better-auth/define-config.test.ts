@@ -1,3 +1,4 @@
+import type * as BusinessConst from '@lobechat/business-const';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -171,7 +172,10 @@ describe('defineConfig', () => {
   });
 
   it('uses the shared brand constant in the native passkey prompt', async () => {
-    vi.doMock('@lobechat/business-const', () => ({ BRANDING_NAME: 'Acme AI' }));
+    vi.doMock('@lobechat/business-const', async (importOriginal) => ({
+      ...(await importOriginal<typeof BusinessConst>()),
+      BRANDING_NAME: 'Acme AI',
+    }));
     await import('@lobechat/business-const');
     const { defineConfig } = await import('./define-config');
 
@@ -225,6 +229,62 @@ describe('defineConfig', () => {
       '[Better Auth] Failed to clear a stale OIDC session:',
       cleanupError,
     );
+  });
+
+  describe('sign-up verification email', () => {
+    beforeEach(async () => {
+      vi.doMock('@lobechat/business-const', async (importOriginal) => ({
+        ...(await importOriginal<typeof BusinessConst>()),
+        BUSINESS_OIDC_APP_SIGN_INS: [
+          {
+            appName: 'Example',
+            clientIds: ['example-desktop'],
+            logoUrl: 'https://cdn.example.com/example.png',
+            signInPath: '/signin/example',
+            signUpPath: '/signup/example',
+          },
+        ],
+      }));
+      await import('@lobechat/business-const');
+    });
+
+    const sendVerificationEmail = async (callbackURL: string) => {
+      const { EmailService } = await import('@/server/services/email');
+      vi.mocked(EmailService).mockImplementation(function () {
+        return { sendMail: vi.fn() } as any;
+      });
+      const { getVerificationEmailTemplate } = await import('@/libs/better-auth/email-templates');
+      const { defineConfig } = await import('./define-config');
+
+      defineConfig({ plugins: [] });
+      const [options] = mocks.betterAuth.mock.lastCall!;
+      await options.emailVerification.sendVerificationEmail(
+        {
+          url: `https://example.com/api/auth/verify-email?token=t&callbackURL=${encodeURIComponent(callbackURL)}`,
+          user: { email: 'a@example.com', name: 'A' },
+        },
+        new Request('https://example.com/api/auth/sign-up/email'),
+      );
+
+      return vi.mocked(getVerificationEmailTemplate).mock.lastCall![0];
+    };
+
+    it("brands a sign-up that continues an app's authorization as that app", async () => {
+      const params = await sendVerificationEmail(
+        'https://example.com/oidc/auth?client_id=example-desktop&state=s',
+      );
+
+      expect(params.app).toEqual({
+        logoUrl: 'https://cdn.example.com/example.png',
+        name: 'Example',
+      });
+    });
+
+    it('keeps the product brand for other sign-ups', async () => {
+      const params = await sendVerificationEmail('https://example.com/onboarding');
+
+      expect(params.app).toBeUndefined();
+    });
   });
 
   it('should respect NO_PROXY when configuring the development proxy dispatcher', async () => {

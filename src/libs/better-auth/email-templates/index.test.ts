@@ -1,6 +1,10 @@
 import type * as BusinessConst from '@lobechat/business-const';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const appConfig = vi.hoisted(() => ({ APP_URL: 'https://deployment.example.com' }));
+
+vi.mock('@/envs/app', () => ({ appEnv: appConfig }));
+
 const renderTemplates = async () => {
   const templates = await import('./index');
   const url = 'https://example.com/verify?token=test&callback=%2Fsettings';
@@ -35,6 +39,7 @@ const renderTemplates = async () => {
 };
 
 afterEach(() => {
+  appConfig.APP_URL = 'https://deployment.example.com';
   vi.doUnmock('@lobechat/business-const');
   vi.resetModules();
 });
@@ -68,13 +73,27 @@ describe('email template branding', () => {
     },
   );
 
-  it('uses the deployment brand and organization copyright by default', async () => {
+  it('uses the deployment brand, logo, and organization copyright by default', async () => {
     const { BRANDING_NAME, COPYRIGHT } = await import('@lobechat/business-const');
 
     for (const { html, subject } of await renderTemplates()) {
-      expect(html).toContain(BRANDING_NAME);
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      expect(document.querySelector('img')?.getAttribute('src')).toBe(
+        'https://deployment.example.com/logo.png',
+      );
+      expect(document.body.textContent).toContain(BRANDING_NAME);
+      expect(html).not.toContain('🤯');
       expect(html).toContain(COPYRIGHT);
       expect(subject).toContain(BRANDING_NAME);
+    }
+  });
+  it('shows the brand name when the deployment logo cannot resolve to HTTPS', async () => {
+    appConfig.APP_URL = 'http://localhost:3210';
+
+    for (const { html } of await renderTemplates()) {
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      expect(document.querySelector('img')).toBeNull();
+      expect(document.body.textContent).toContain('smai.ai');
     }
   });
 });
@@ -158,5 +177,25 @@ describe('email template content', () => {
       expect(email.html).toContain('测试工作区');
       expect(email.text).toContain('个人数据和个人工作区不受影响');
     }
+  });
+});
+
+describe('verification email for an app with its own sign-in', () => {
+  it("uses the app's name and logo in the Chinese verification email", async () => {
+    const { getVerificationEmailTemplate } = await import('./index');
+    const logoUrl = 'https://cdn.example.com/app-icon.png';
+    const url = 'https://example.com/verify-email';
+    const { html, subject, text } = getVerificationEmailTemplate({
+      app: { logoUrl, name: '示例应用' },
+      expiresInSeconds: 3600,
+      url,
+    });
+    const document = new DOMParser().parseFromString(html, 'text/html');
+
+    expect(subject).toBe('验证您的邮箱 - 示例应用');
+    expect(document.querySelector('img')?.getAttribute('src')).toBe(logoUrl);
+    expect(document.body.textContent).toContain('感谢您在 示例应用 创建账户');
+    expect(text).toContain(url);
+    expect(text).toContain('1 小时');
   });
 });

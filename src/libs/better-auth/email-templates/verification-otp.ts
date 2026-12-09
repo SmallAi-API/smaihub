@@ -2,6 +2,8 @@
 // lobe-design-ignore-file LOBE-CJK-LATIN-SPACE: Plain-text emails contain literal newline escapes, not adjacent Latin words.
 import { BRANDING_NAME, COPYRIGHT } from '@lobechat/business-const';
 
+import { getEmailBrandMarkHtml } from './brand';
+
 /**
  * Email OTP verification template for mobile
  * Sent to users when they need to verify their email using OTP code
@@ -34,6 +36,7 @@ export const getVerificationOTPEmailTemplate = (params: {
     <!-- Logo -->
     <div style="text-align: center; margin-bottom: 32px;">
       <div style="display: inline-flex; align-items: center; justify-content: center; background-color: #ffffff; border-radius: 12px; padding: 8px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        ${getEmailBrandMarkHtml()}
         <span style="font-size: 18px; font-weight: 700; color: #000000; letter-spacing: -0.5px;">${BRANDING_NAME}</span>
       </div>
     </div>
