@@ -81,9 +81,6 @@ export async function POST(request: NextRequest) {
       } else {
         log(`Handling 'consent' prompt`);
 
-        // 1. 获取必要的 ID
-        const clientId = details.params.client_id as string;
-
         if (reviewTarget?.allowed === false) {
           const denied = await oidcService.getInteractionResult(uid, {
             error: 'access_denied',
@@ -96,41 +93,8 @@ export async function POST(request: NextRequest) {
           });
         }
 
-        // 2. Find or create Grant object
-        const grant = await oidcService.findOrCreateGrants(userId!, clientId, details.grantId);
-
-        // 3. 将用户同意的 scopes 和 claims 添加到 Grant 对象
-        //    这些信息通常在 details.prompt.details 中
-        const missingOIDCScope = (prompt.details.missingOIDCScope as string[]) || [];
-        if (missingOIDCScope) {
-          grant.addOIDCScope(missingOIDCScope.join(' '));
-          log('Added OIDC scopes to grant: %s', missingOIDCScope.join(' '));
-        }
-        const missingOIDCClaims = (prompt.details.missingOIDCClaims as string[]) || [];
-        if (missingOIDCClaims) {
-          grant.addOIDCClaims(missingOIDCClaims);
-          log('Added OIDC claims to grant: %s', missingOIDCClaims.join(' '));
-        }
-
-        const missingResourceScopes =
-          (prompt.details.missingResourceScopes as Record<string, string[]>) || {};
-        if (missingResourceScopes) {
-          for (const [indicator, scopes] of Object.entries(missingResourceScopes)) {
-            grant.addResourceScope(indicator, scopes.join(' '));
-            log('Added resource scopes for %s to grant: %s', indicator, scopes.join(' '));
-          }
-        }
-        // 如果使用了 RAR (Rich Authorization Requests)，也需要添加到 grant
-        // if (prompt.details.rar) {
-        //   prompt.details.rar.forEach(detail => grant.addRar(detail));
-        // }
-
-        // 4. 保存 Grant 对象以获取其 jti (grantId)
-        const newGrantId = await grant.save();
-        log('Saved grant with ID: %s', newGrantId);
-
-        // 5. 准备包含 grantId 的 result
-        result = { consent: { grantId: newGrantId } };
+        const grantId = await oidcService.grantConsentPrompt(userId!, details);
+        result = { consent: { grantId } };
 
         log('Consent result prepared with grantId');
       }

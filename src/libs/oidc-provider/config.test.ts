@@ -49,7 +49,7 @@ describe('OIDC default clients', () => {
       'https://smaihub-1301925107.cos.ap-guangzhou.myqcloud.com/logo/smai.ai.png',
     );
     expect(lobot).toMatchObject({
-      client_name: 'Lobot',
+      client_name: 'Lobot Desktop',
       logo_uri: 'https://hub-apac-1.lobeobjects.space/lobot-desktop-icon.png',
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],
