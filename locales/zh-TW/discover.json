@@ -292,6 +292,7 @@
   "marketplaceAgents.featured": "精選",
   "marketplaceAgents.installed": "已將 {{name}} 新增至你的代理",
   "marketplaceAgents.noDescription": "沒有描述",
+  "marketplaceAgents.platform.title": "來自平台",
   "marketplaceAgents.skillCount": "{{count}} 項技能",
   "marketplaceAgents.tabs.all": "全部",
   "marketplaceAgents.tabs.public": "公開",
