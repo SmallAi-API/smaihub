@@ -75,7 +75,7 @@ const COMPACT_PORTRAIT_FRAME = getHomePortraitFrame(COMPACT_PORTRAIT_WIDTH);
 /** Compact density uses the smaller portrait at every width. */
 const DENSE_ROW_GAP = 16;
 const DENSE_PORTRAIT_FRAME = getHomePortraitFrame(COMPACT_PORTRAIT_WIDTH, DENSE_ROW_GAP);
-const MINIMAL_STACK_GAP = 24;
+const MINIMAL_STACK_GAP = HOME_PORTRAIT_CARD_GAP;
 /**
  * The minimal header stacks the agent switcher (24px avatar + 2px paddings,
  * from AgentSelect) over the greeting line (22px × 1.4, from HomeHeader) with
@@ -89,20 +89,15 @@ const MINIMAL_HEADER_GAP = 8;
 const MINIMAL_HEADER_HEIGHT = MINIMAL_SWITCHER_ROW + MINIMAL_HEADER_GAP + MINIMAL_GREETING_LINE;
 const MINIMAL_LIFT = MINIMAL_HEADER_HEIGHT + MINIMAL_STACK_GAP;
 /** The same stack in compact density: 20px greeting, 20px avatar switcher, 16px gap. */
-const DENSE_MINIMAL_LIFT = Math.round(20 * 1.4) + MINIMAL_HEADER_GAP + 24 + 16;
-const DENSE_MINIMAL_STACK_GAP = 16;
+const DENSE_MINIMAL_STACK_GAP = DENSE_ROW_GAP;
+const DENSE_MINIMAL_LIFT = Math.round(20 * 1.4) + MINIMAL_HEADER_GAP + 24 + DENSE_MINIMAL_STACK_GAP;
 /**
  * With the portrait, the row above the composer is as tall as the artwork's
  * visible part (the rest hangs behind the composer), so the lift grows to that
  * row's height and the composer keeps the center of the lane.
  */
-const MINIMAL_PORTRAIT_OVERLAP = getHomePortraitOverlap(HOME_PORTRAIT_HEIGHT, MINIMAL_STACK_GAP);
-const MINIMAL_PORTRAIT_ROW = HOME_PORTRAIT_HEIGHT - MINIMAL_PORTRAIT_OVERLAP;
-const DENSE_MINIMAL_PORTRAIT_OVERLAP = getHomePortraitOverlap(
-  COMPACT_PORTRAIT_HEIGHT,
-  DENSE_MINIMAL_STACK_GAP,
-);
-const DENSE_MINIMAL_PORTRAIT_ROW = COMPACT_PORTRAIT_HEIGHT - DENSE_MINIMAL_PORTRAIT_OVERLAP;
+const MINIMAL_PORTRAIT_ROW = PORTRAIT_FRAME.height - PORTRAIT_FRAME.overlap;
+const DENSE_MINIMAL_PORTRAIT_ROW = DENSE_PORTRAIT_FRAME.height - DENSE_PORTRAIT_FRAME.overlap;
 
 const styles = createStaticStyles(({ css }) => ({
   // Both rows size to their content and the page scrolls around the whole grid
@@ -320,8 +315,8 @@ const styles = createStaticStyles(({ css }) => ({
   `,
   minimalSpeech: css`
     --home-portrait-width: ${HOME_PORTRAIT_WIDTH}px;
-    --home-portrait-height: ${HOME_PORTRAIT_HEIGHT}px;
-    --home-portrait-overlap: -${MINIMAL_PORTRAIT_OVERLAP}px;
+    --home-portrait-scale: ${PORTRAIT_FRAME.scale};
+    --home-portrait-overlap: -${PORTRAIT_FRAME.overlap}px;
 
     display: flex;
     gap: ${densityVars.sectionGap};
@@ -333,8 +328,8 @@ const styles = createStaticStyles(({ css }) => ({
 
     html[data-density='compact'] & {
       --home-portrait-width: ${COMPACT_PORTRAIT_WIDTH}px;
-      --home-portrait-height: ${COMPACT_PORTRAIT_HEIGHT}px;
-      --home-portrait-overlap: -${DENSE_MINIMAL_PORTRAIT_OVERLAP}px;
+      --home-portrait-scale: ${DENSE_PORTRAIT_FRAME.scale};
+      --home-portrait-overlap: -${DENSE_PORTRAIT_FRAME.overlap}px;
 
       min-height: ${DENSE_MINIMAL_PORTRAIT_ROW}px;
     }
