@@ -163,6 +163,7 @@ export class ContextReplayCoordinator {
     private sessionKey: string,
     private variables: Record<string, () => string> = {},
     private tools: UniformTool[] = [],
+    private omittedContextKeys?: ReadonlySet<string>,
   ) {
     if (input.runtimeContext)
       this.candidates.set('runtime_configuration', {
@@ -332,6 +333,8 @@ export class ContextReplayCoordinator {
   };
 
   private render(change: ContextReplaySegment): Message[] {
+    if (this.omittedContextKeys?.has(change.key)) return [];
+
     if (!change.messages.length)
       return [
         {

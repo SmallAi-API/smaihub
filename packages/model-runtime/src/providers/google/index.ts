@@ -230,7 +230,7 @@ export class LobeGoogleAI implements LobeRuntimeAI {
         maxOutputTokens: isGemini4Argon(requestModel)
           ? Math.min(payload.max_tokens ?? 65_536, 65_536)
           : payload.max_tokens,
-        responseModalities: isImageResponseModel ? ['Text', 'Image'] : undefined,
+        responseModalities: isImageResponseModel ? ['TEXT', 'IMAGE'] : undefined,
         // avoid wide sensitive words
         // refs: https://github.com/lobehub/lobe-chat/pull/1418
         safetySettings: [
@@ -711,7 +711,7 @@ export class LobeGoogleAI implements LobeRuntimeAI {
 
     if (isImageResponseModel) {
       // Keep only the prebuilt googleSearch tool for image-response models that support it.
-      // In `responseModalities: ['Text', 'Image']` requests, Vertex AI rejects
+      // In `responseModalities: ['TEXT', 'IMAGE']` requests, Vertex AI rejects
       // function declarations and urlContext with INVALID_ARGUMENT:
       // "Only google search tool and maps imagery grounding tool is supported for image response."
       return googleSearchTool ? [googleSearchTool] : undefined;

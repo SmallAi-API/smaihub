@@ -101,6 +101,48 @@ describe('SMAI Nano Banana image generation', () => {
     );
   });
 
+  it.each([
+    ['1K', '16:9'],
+    ['2K', '16:9'],
+    ['4K', '16:9'],
+    ['8K', '16:9'],
+    ['8K', 'auto'],
+  ] as const)(
+    'sends %s and %s in the Nano Banana 3 chat request',
+    async (imageSize, aspectRatio) => {
+      const chunk = { candidates: [{ content: { parts: [{ text: 'Done' }], role: 'model' } }] };
+      mockFetch.mockResolvedValueOnce(
+        new Response(`data: ${JSON.stringify(chunk)}\n\n`, {
+          headers: { 'Content-Type': 'text/event-stream' },
+        }),
+      );
+      const runtime = new LobeSMAIAI({
+        apiKey: 'test-key',
+        baseURL: 'https://gateway.example.com/v1',
+      });
+
+      const response = await runtime.chat({
+        imageAspectRatio: aspectRatio,
+        imageResolution: imageSize,
+        messages: [{ content: 'Draw an apple', role: 'user' }],
+        model: 'gemini-nano-banana-3',
+        temperature: 1,
+      });
+      await response.text();
+
+      expect(mockFetch).toHaveBeenCalledOnce();
+      const [url, init] = mockFetch.mock.calls[0];
+      expect(String(url)).toBe(
+        'https://gateway.example.com/v1beta/models/gemini-nano-banana-3:streamGenerateContent?alt=sse',
+      );
+      const { generationConfig } = JSON.parse(init.body);
+      expect(generationConfig.imageConfig).toEqual(
+        aspectRatio === 'auto' ? { imageSize } : { aspectRatio, imageSize },
+      );
+      expect(generationConfig.responseModalities).toEqual(['TEXT', 'IMAGE']);
+    },
+  );
+
   it('forwards the Nano Banana 3 image card controls to Gemini v1beta', async () => {
     const runtime = new LobeSMAIAI({
       apiKey: 'test-key',

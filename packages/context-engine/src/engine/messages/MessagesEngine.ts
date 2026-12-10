@@ -105,6 +105,16 @@ const AGENT_DOCUMENTS_TOOL_ID = 'lobe-agent-documents';
 /** `SkillsIdentifier` from `@lobechat/builtin-tool-skills`, inlined for the same reason */
 const SKILLS_TOOL_ID = 'builtin-skills';
 
+const SMAI_NANO_BANANA_3_OMITTED_CONTEXT = new Set([
+  'runtime_configuration',
+  'SystemDateProvider',
+  'WorkspaceContextInjector',
+  'SkillContextProvider',
+  'ToolSystemRoleProvider',
+  'ToolDiscoveryProvider',
+  'AgentManagementContextInjector',
+]);
+
 /**
  * MessagesEngine - High-level message processing engine
  *
@@ -168,12 +178,15 @@ export class MessagesEngine {
   private buildPipeline(): ContextEngine {
     let processors = this.buildProcessors();
     if (this.params.contextReplay) {
+      const isSmaiNanoBanana3 =
+        this.params.provider === 'smai' && this.params.model === 'gemini-nano-banana-3';
       const replay = new ContextReplayCoordinator(
         this.params.contextReplay,
         this.params.contextReplay.sessionKey ??
           `${this.params.provider}:${this.params.model}:${this.params.contextReplay.actorId ?? this.params.agentGroup?.currentAgentId ?? 'default'}:${this.params.agentGroup?.currentAgentRole ?? 'agent'}`,
         this.params.variableGenerators,
         (this.params.toolsConfig?.manifests ?? []).flatMap(generateToolsFromManifest),
+        isSmaiNanoBanana3 ? SMAI_NANO_BANANA_3_OMITTED_CONTEXT : undefined,
       );
       processors = processors.map((processor) => replay.wrap(processor));
       processors.splice(

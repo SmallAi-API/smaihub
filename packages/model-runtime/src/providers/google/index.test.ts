@@ -1335,7 +1335,7 @@ describe('buildGoogleToolsWithSearch', () => {
 
     const callArgs = (instance['client'].models.generateContentStream as any).mock.calls[0];
     const config = callArgs[0].config as any;
-    expect(config.responseModalities).toEqual(['Text', 'Image']);
+    expect(config.responseModalities).toEqual(['TEXT', 'IMAGE']);
     expect(config.imageConfig).toEqual({ aspectRatio: '1:1', imageSize: '1K' });
     expect(config.temperature).toBe(1);
     expect(config.tools).toEqual([{ googleSearch: {} }]);
@@ -1374,7 +1374,7 @@ describe('buildGoogleToolsWithSearch', () => {
 
     const config = (instance['client'].models.generateContentStream as any).mock.calls[0][0].config;
     // Without the Image modality, Vertex AI answers with IMAGE_RECITATION and no image.
-    expect(config.responseModalities).toEqual(['Text', 'Image']);
+    expect(config.responseModalities).toEqual(['TEXT', 'IMAGE']);
     expect(config.imageConfig).toEqual({ imageSize: '2K' });
     expect(config.tools).toEqual([
       { googleSearch: { searchTypes: { imageSearch: {}, webSearch: {} } } },

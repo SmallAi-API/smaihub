@@ -1,4 +1,4 @@
-import type { UIChatMessage } from '@lobechat/types';
+import type { ContextReplaySnapshot, UIChatMessage } from '@lobechat/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MessagesEngine } from './MessagesEngine';
@@ -23,6 +23,60 @@ const process = (
 afterEach(() => vi.useRealTimers());
 
 describe('durable context replay', () => {
+  it.each([
+    { model: 'gemini-nano-banana-3', provider: 'smai', skip: true },
+    { model: 'gemini-nano-banana-3', provider: 'google', skip: false },
+    { model: 'gemini-nano-banana-2.1', provider: 'smai', skip: false },
+  ])('renders the expected context for $provider/$model', async ({ model, provider, skip }) => {
+    const sources = [
+      'runtime_configuration',
+      'SystemDateProvider',
+      'WorkspaceContextInjector',
+      'SkillContextProvider',
+      'ToolSystemRoleProvider',
+      'ToolDiscoveryProvider',
+      'AgentManagementContextInjector',
+    ];
+    const snapshot = (invocationId: string): ContextReplaySnapshot => ({
+      changes: sources.map((key) => ({
+        key,
+        messages: [{ content: key, role: 'user' }],
+        sourceIds: [],
+      })),
+      invocationId,
+      sessionKey: `${provider}:${model}:default:agent`,
+      sourceIds: [],
+      toolDefinitions: {},
+      version: 1,
+    });
+    const image = 'data:image/png;base64,aGVsbG8=';
+    const previous = {
+      content: JSON.stringify([{ image, type: 'image' }]),
+      id: 'a1',
+      metadata: { contextReplay: snapshot('a1'), isMultimodal: true },
+      role: 'assistant',
+    } as UIChatMessage;
+    const result = await process('a2', [user('u1'), previous, user('u2')], {
+      capabilities: { isCanUseVision: () => true },
+      contextReplay: { committedSnapshot: snapshot('a2'), invocationId: 'a2' },
+      model,
+      provider,
+    });
+    expect(
+      result.messages
+        .filter(({ content }) => /^u[12]$/.test(String(content)))
+        .map((m) => m.content),
+    ).toEqual(['u1', 'u2']);
+    expect(result.messages.find(({ role }) => role === 'assistant')?.content).toMatchObject([
+      { image_url: { url: image }, type: 'image_url' },
+    ]);
+    expect(
+      result.messages.filter(({ content }) => String(content).startsWith('<runtime_context')),
+    ).toHaveLength(skip ? 0 : 14);
+    if (skip) expect(result.messages.at(-1)).toMatchObject({ content: 'u2', role: 'user' });
+    expect(result.metadata.contextReplaySnapshot?.changes).toHaveLength(7);
+  });
+
   it('returns a snapshot owned by the logical invocation', async () => {
     const result = await process('a1');
     expect(result.metadata.contextReplaySnapshot).toMatchObject({ invocationId: 'a1', version: 1 });

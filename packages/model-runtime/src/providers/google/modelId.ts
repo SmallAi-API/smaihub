@@ -262,7 +262,7 @@ export const isGoogleImageResponseModel = (model: string): boolean => {
   if (!parsed) return false;
 
   // Every Nano Banana model is a native image-output model and needs
-  // `responseModalities: ['Text', 'Image']`. Without it Vertex/Gemini returns
+  // `responseModalities: ['TEXT', 'IMAGE']`. Without it Vertex/Gemini returns
   // the generated image as base64 *text* instead of an inlineData part, which
   // bypasses the upload pipeline and blows up the context. The family check
   // below only matches `gemini-*-image` ids, so nanoBanana-family aliases
