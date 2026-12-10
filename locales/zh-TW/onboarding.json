@@ -126,6 +126,11 @@
   "responseLanguage.title": "我們要用哪種語言交流？",
   "responseLanguage.title2": "從語言開始，建立真正的理解。",
   "responseLanguage.title3": "讓我說得清楚、聽得明白～",
+  "scenario.personal.desc": "僅供我自己使用 — 設定專屬助手",
+  "scenario.personal.title": "個人",
+  "scenario.team.desc": "建立工作空間，讓團隊一起開始使用",
+  "scenario.team.title": "團隊或公司",
+  "scenario.title": "您主要會如何使用？",
   "telemetry.agreement": "所有收集的資料皆為匿名，僅用於優化產品體驗，點選開始即表示你已理解並同意<terms>服務條款</terms>與<privacy>隱私政策</privacy>。",
   "telemetry.desc": "我是您的代理人管家，協助您思考、創作，以及管理代理人與群組。",
   "telemetry.next": "開始吧",
@@ -146,5 +151,12 @@
   "username.placeholder": "請輸入你的稱呼...",
   "username.title": "對了，我該怎麼稱呼你？",
   "username.title2": "讓我們先認識一下吧！",
-  "username.title3": "以後我們就能更熟悉地聊天啦～"
+  "username.title3": "以後我們就能更熟悉地聊天啦～",
+  "workspaceCreate.addDescription": "新增描述",
+  "workspaceCreate.customized.description": "描述",
+  "workspaceCreate.desc": "工作空間是團隊共享代理人、檔案與知識的地方。您可以稍後變更名稱。",
+  "workspaceCreate.hint": "免費開始使用。您可以在接下來的步驟中邀請團隊成員並選擇方案。",
+  "workspaceCreate.limitReached": "您已達到免費工作空間的數量上限。請升級或移除現有的工作空間，以建立新的工作空間。",
+  "workspaceCreate.placeholder": "例如：Acme 設計團隊",
+  "workspaceCreate.title": "您的團隊要叫什麼名字？"
 }
