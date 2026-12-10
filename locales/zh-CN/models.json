@@ -63,6 +63,8 @@
   "gemini-4-hydrogen.description": "Gemini 4 Hydrogen 为日常编码、代理工作流程和多模态推理带来快速高效的智能，并提供四个可配置的思考级别。",
   "gemini-4-neon.description": "Gemini 4 Neon 定位介于 Hydrogen 和 Carbon 之间，以更快的速度和更低的成本，为复杂软件工程、知识工作和科学工作流程提供接近 Carbon 的质量。",
   "gemini-nano-banana-2.1.description": "Nano Banana 2.1 支持 1K、2K 和 4K 图像生成与编辑，提升了文字渲染和角色一致性，最多支持 14 张参考图。",
+  "gemini-nano-banana-3.description": "Nano Banana 3 是 Google 最精准的图像模型，可在保持场景其余部分不变的同时编辑单个对象，支持透明背景、图层分解，并具备更强的多轮一致性。",
+  "gemini-nano-banana-3:image.description": "Nano Banana 3 是 Google 最精准的图像模型，可在保持场景其余部分不变的同时编辑单个对象，支持透明背景、图层分解和最高 8K 输出。",
   "gemini-omni-1.1-flash.description": "Gemini Omni Flash 是一个原生的多模态模型，用于文本到视频、图像到视频、参考到视频和对话视频编辑。",
   "glm-5.2.description": "GLM-5.2是Z.ai最新的旗舰模型，专为长时间任务场景设计，相较于GLM-5.1在长时间任务能力上有显著提升。该753B MoE模型支持稳定的1M-token上下文窗口，具备更强的编程能力，并支持多种思维努力水平，以实现性能与延迟之间的灵活平衡。",
   "glm-5.3-flash.description": "智谱最新的旗舰模型。基于 GLM-5.2 的相同基础，经过后期训练，能够扩展到数十倍的长期任务环境和显著更长的训练周期。编码体验比上一代提高了约 50%，在 Terminal Bench 3.0 上排名开源模型第一。它还展现出强大的网络安全能力，在白盒代码审查和漏洞发现方面接近 Mythos 5。",
