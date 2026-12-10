@@ -75,7 +75,7 @@ const HomePromoBanner = memo(() => {
   const applyBusinessModelModeConfig = useBusinessModelModeConfig();
   const [loading, setLoading] = useState(false);
 
-  const model = defaultHomeNewModels.find((item) => item.model === 'claude-fable-5-2');
+  const model = defaultHomeNewModels.find((item) => item.model === 'gemini-nano-banana-3');
   const provider = model?.provider ?? fallbackChatProvider;
 
   const handleTryNow = useCallback(async () => {
