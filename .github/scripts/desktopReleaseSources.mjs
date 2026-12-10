@@ -47,7 +47,9 @@ export function validateSources(value) {
   if (!value || value.schemaVersion !== 1 || value.channel !== 'stable')
     throw new Error('Unsupported stable source record schema/channel');
   if (
-    !['latest', 'inherit', 'historical-import', 'recovery', 'repository'].includes(value.selection)
+    !['latest', 'paired', 'inherit', 'historical-import', 'recovery', 'repository'].includes(
+      value.selection,
+    )
   )
     throw new Error('Invalid source selection');
   const record = {
@@ -163,7 +165,7 @@ export async function resolveSources(input, dependencies) {
     throw new Error(`Missing source record for v${version}; use an explicit historical import`);
 
   const evidence = validateEvidence(input.evidence);
-  if (!repositoryOnly && input.mode !== 'import' && evidence.runAttempt !== 1)
+  if (!['import', 'initialize', 'repository'].includes(input.mode) && evidence.runAttempt !== 1)
     throw new Error(
       'Missing source record: only the first attempt may initialize; use an explicit historical import',
     );
@@ -178,14 +180,16 @@ export async function resolveSources(input, dependencies) {
     cloudSha = ossSha;
     selection = 'repository';
   } else if (input.mode === 'initialize') {
-    if (input.firstRelease !== true || evidence.runAttempt !== 1)
-      throw new Error('Missing record: only the initial release attempt may initialize sources');
+    if (input.firstRelease !== true)
+      throw new Error('Missing record: only the initial release may initialize sources');
     if (input.cloudSha || input.baseVersion)
       throw new Error(
-        'Ordinary initialization selects Cloud HEAD; explicit sources require import/hotfix',
+        'Ordinary initialization pairs Cloud with the release; explicit sources require import/hotfix',
       );
-    cloudSha = await dependencies.latestCloud();
-    selection = 'latest';
+    // Cloud HEAD can already use OSS APIs that landed after the release was cut (v2.3.8 failed
+    // the overlay type check that way), so pick the newest Cloud whose OSS gitlink the release contains.
+    cloudSha = await dependencies.pairedCloud(assertSha(input.pairingSha || ossSha, 'Pairing OSS'));
+    selection = 'paired';
   } else if (input.mode === 'hotfix') {
     const baseline = await deliveredBaseline(
       dependencies.store,
@@ -230,19 +234,23 @@ export async function resolveSources(input, dependencies) {
     ...(recoveryBaseSha && { recoveryBaseSha }),
   });
   if (!input.write) return { sources: candidate, hash: sourcesHash(candidate), persisted: false };
-  await dependencies.store.createSources(version, candidate);
-  const winner = await dependencies.store.readSources(version);
+  return persistSources(candidate, dependencies.store);
+}
+
+/**
+ * Write a resolved record with create-only semantics and return the stored winner.
+ */
+export async function persistSources(value, store) {
+  const candidate = validateSources(value);
+  await store.createSources(candidate.version, candidate);
+  const winner = await store.readSources(candidate.version);
   if (!winner) throw new Error('Source record was not persisted');
   const sources = validateSources(winner);
-  assertIdentity(sources, {
-    version,
-    ossSha,
-    cloudSha,
-    baseVersion,
-    baseSourcesHash,
-    recoveryBaseSha,
-  });
-  if (sources.selection !== selection || sources.overrideReason !== candidate.overrideReason)
+  assertIdentity(sources, candidate);
+  if (
+    sources.selection !== candidate.selection ||
+    sources.overrideReason !== candidate.overrideReason
+  )
     throw new Error('Concurrent source initialization conflict');
   return { sources, hash: sourcesHash(sources), persisted: true };
 }
