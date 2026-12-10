@@ -15,10 +15,8 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', '&quot;');
 
 /**
- * Replace the hardcoded LobeHub wordmark in the static loading screen with the
- * custom brand name, so white-label deployments (BRANDING_NAME !== 'LobeHub')
- * never flash the LobeHub logo before the SPA boots. No-op for the default
- * branding.
+ * Show the custom brand name in the static loading screen. The smai.ai
+ * deployment keeps the spinner.
  */
 export const customBrandingLoadingScreen = (): Plugin => ({
   name: 'custom-branding-loading-screen',
