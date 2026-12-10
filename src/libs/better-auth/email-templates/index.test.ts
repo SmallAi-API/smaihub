@@ -35,6 +35,11 @@ const renderTemplates = async () => {
       reason: 'downgrade',
       workspaceName: '测试工作区',
     }),
+    templates.getExistingAccountEmailTemplate({
+      emailVerified: true,
+      locale: 'zh-CN',
+      signInUrl: url,
+    }),
   ];
 };
 
@@ -116,6 +121,25 @@ describe('email template content', () => {
     expect(rendered[4].html).toContain('123456');
     expect(rendered[4].text).toContain('123456');
   });
+
+  it.each(['en-US', 'zh-CN'] as const)(
+    'omits support links from the %s existing-account notice',
+    async (locale) => {
+      const { BRANDING_EMAIL, SOCIAL_URL } = await import('@lobechat/business-const');
+      const { getExistingAccountEmailTemplate } = await import('./index');
+      const { html, text } = getExistingAccountEmailTemplate({
+        emailVerified: true,
+        locale,
+        signInUrl: 'https://example.com/signin',
+      });
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      const links = [...document.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+
+      expect(links).toEqual(['https://example.com/signin', 'https://example.com/signin']);
+      expect(text).not.toContain(BRANDING_EMAIL.support);
+      expect(text).not.toContain(SOCIAL_URL.discord);
+    },
+  );
 
   it('formats link and code expiry and omits missing greetings', async () => {
     const templates = await import('./index');
