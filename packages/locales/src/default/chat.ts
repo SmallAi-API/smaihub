@@ -1474,7 +1474,6 @@ export default {
   'minimap.previousMessage': 'Previous message',
   'minimap.senderAssistant': 'Agent',
   'minimap.senderUser': 'You',
-  'modelSelector.model': 'Model',
   'privateAgentLink.desc':
     "This is your private agent, so other members can't open the link. Publish it to the workspace to share it.",
   'privateAgentLink.title': 'Link copied, but only you can open it',
