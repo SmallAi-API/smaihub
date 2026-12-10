@@ -1,6 +1,7 @@
 import type { GenerateContentResponse, Part } from '@google/genai';
 import type { GroundingSearch } from '@lobechat/types';
 
+import { isGoogleImageResponseModel } from '../../../providers/google/modelId';
 import type { ChatStreamCallbacks } from '../../../types';
 import { AgentRuntimeErrorType } from '../../../types/error';
 import { serializeScopedSignature } from '../../../utils/signatureScope';
@@ -20,8 +21,12 @@ import type {
 } from '../protocol';
 import { createTokenSpeedCalculator, generateToolCallId } from '../protocol';
 import { GOOGLE_AI_BLOCK_REASON } from './const';
+import { createMarkdownImageTransformer } from './markdownImage';
 
 export const LOBE_ERROR_KEY = '__lobe_error';
+
+const usesMarkdownImageFallback = (payload?: ChatPayloadForTransformStream) =>
+  payload?.provider === 'smai' && !!payload.model && isGoogleImageResponseModel(payload.model);
 
 const getBlockReasonMessage = (blockReason: string): string => {
   const blockReasonMessages = GOOGLE_AI_BLOCK_REASON;
@@ -380,7 +385,7 @@ const transformGoogleGenerativeAIStream = (
       }
       // When there is finishReason but no text content, send an empty text chunk to stop the loading animation
       return [
-        { data: '', id: context?.id, type: 'text' },
+        { data: usesMarkdownImageFallback(payload) ? text : '', id: context?.id, type: 'text' },
         { data: candidate.finishReason, id: context?.id, type: 'stop' },
       ];
     }
@@ -411,14 +416,18 @@ export const GoogleGenerativeAIStream = (
   const transformWithPayload: typeof transformGoogleGenerativeAIStream = (chunk, ctx) =>
     transformGoogleGenerativeAIStream(chunk, ctx, payload);
 
-  return rawStream
-    .pipeThrough(
-      createTokenSpeedCalculator(transformWithPayload, {
-        enableStreaming,
-        inputStartAt,
-        streamStack,
-      }),
-    )
+  const protocolStream = rawStream.pipeThrough(
+    createTokenSpeedCalculator(transformWithPayload, {
+      enableStreaming,
+      inputStartAt,
+      streamStack,
+    }),
+  );
+  const imageStream = usesMarkdownImageFallback(payload)
+    ? protocolStream.pipeThrough(createMarkdownImageTransformer())
+    : protocolStream;
+
+  return imageStream
     .pipeThrough(createModelEventTransformer((c) => c, streamStack, { requireTerminalEvent: true }))
     .pipeThrough(createEventCallbacksTransformer(callbacks, { streamStack }))
     .pipeThrough(createSSEEncoder());

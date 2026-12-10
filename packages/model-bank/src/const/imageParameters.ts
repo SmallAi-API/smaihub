@@ -144,11 +144,14 @@ export const nanoBanana21Parameters: ModelParamsSchema = {
   thinkingLevel: { default: 'medium', enum: ['minimal', 'medium', 'high'] },
 };
 
+export const NANO_BANANA_3_MAX_REFERENCE_IMAGES = 14;
+
 /**
  * Nano Banana 3 adds 8K output on top of Nano Banana 2.1.
  * @see https://aistudio.google.com/docs/models/gemini-nano-banana-3
  */
 export const nanoBanana3Parameters: ModelParamsSchema = {
   ...nanoBanana21Parameters,
+  imageUrls: { default: [], maxCount: NANO_BANANA_3_MAX_REFERENCE_IMAGES },
   resolution: { default: '1K', enum: ['1K', '2K', '4K', '8K'] },
 };

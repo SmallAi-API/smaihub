@@ -1,3 +1,4 @@
+import { nanoBanana3Parameters } from '../../const/imageParameters';
 import type { AIChatModelCard, AIImageModelCard } from '../../types/aiModel';
 import { nanoBanana21Parameters } from './parameters';
 
@@ -157,6 +158,37 @@ export const geminiChatModels: AIChatModelCard[] = [
     },
     type: 'chat',
   },
+  {
+    abilities: {
+      // no functionCall: the model does not support function calling
+      imageOutput: true,
+      reasoning: true,
+      search: true,
+      vision: true,
+    },
+    contextWindowTokens: 131_072 + 65_536,
+    description:
+      'Nano Banana 3 is Google’s most precise image model, editing a single object while keeping the rest of the scene intact, with transparent backgrounds, layer decomposition and stronger multi-turn consistency.',
+    displayName: 'Nano Banana 3',
+    enabled: true,
+    family: 'gemini',
+    id: 'gemini-nano-banana-3',
+    isOfficial: true,
+    maxOutput: 65_536,
+    // The chat `imageResolution` control offers the image page's 1K–8K from this list.
+    parameters: { resolution: nanoBanana3Parameters.resolution },
+    // https://aistudio.google.com/docs/models/gemini-nano-banana-3 ($0.0336 per 1K image).
+    // The per-image estimate adds ~550 thinking tokens measured at the default `medium` level.
+    releasedAt: '2026-12-08',
+    settings: {
+      // `imageResolution`, not `imageResolution2`: the API rejects `512` ("Image size 512 is not supported").
+      extendParams: ['imageAspectRatio2', 'imageResolution'],
+      reasoningEffort: { default: 'medium', levels: ['minimal', 'medium', 'high'] },
+      searchImpl: 'params',
+      searchProvider: 'google',
+    },
+    type: 'chat',
+  },
 ];
 
 export const geminiImageModels: AIImageModelCard[] = [
@@ -169,5 +201,16 @@ export const geminiImageModels: AIImageModelCard[] = [
     parameters: nanoBanana21Parameters,
     releasedAt: '2026-10-09',
     type: 'image',
+  },
+  {
+    displayName: 'Nano Banana 3',
+    id: 'gemini-nano-banana-3:image',
+    isOfficial: true,
+    type: 'image',
+    enabled: true,
+    description:
+      'Nano Banana 3 is Google’s most precise image model, editing a single object while keeping the rest of the scene intact, with transparent backgrounds, layer decomposition and output up to 8K.',
+    releasedAt: '2026-12-08',
+    parameters: nanoBanana3Parameters,
   },
 ];

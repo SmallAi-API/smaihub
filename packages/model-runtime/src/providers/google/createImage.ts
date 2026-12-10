@@ -6,6 +6,7 @@ import type {
   Part,
   ThinkingLevel,
 } from '@google/genai';
+import { NANO_BANANA_3_MAX_REFERENCE_IMAGES } from 'model-bank/imageParameters';
 
 import { convertGoogleAIUsage } from '../../core/usageConverters/google-ai';
 import { AgentRuntimeErrorType } from '../../types/error';
@@ -233,10 +234,19 @@ function extractImageFromResponse(response: GenerateContentResponse): CreateImag
     throw createGoogleImageNoImageError('No image generated', response);
   }
 
-  // Thinking image models (e.g. Nano Banana 2.1 on Vertex AI) return interim draft images as
-  // `thought` parts before the final image, so prefer the final one and fall back to a draft.
   const imageParts = candidate.content.parts.filter((part) => part.inlineData?.data);
-  const imagePart = imageParts.find((part) => !part.thought) ?? imageParts.at(-1);
+  const finalImage = imageParts.find((part) => !part.thought);
+  if (!finalImage) {
+    // Some Gemini-compatible gateways wrap the final image in Markdown text.
+    const markdownImage = /!\[[^\]\r\n]*\]\(\s*(data:image\/[\w.+-]+;base64,[A-Za-z0-9+/]+=*)\s*\)/;
+    for (const part of candidate.content.parts) {
+      if (part.thought || !part.text) continue;
+      const imageUrl = markdownImage.exec(part.text)?.[1];
+      if (imageUrl) return { imageUrl };
+    }
+  }
+
+  const imagePart = finalImage ?? imageParts.at(-1);
   if (imagePart?.inlineData) {
     const imageUrl = `data:${imagePart.inlineData.mimeType || 'image/png'};base64,${imagePart.inlineData.data}`;
     return { imageUrl };
@@ -322,12 +332,14 @@ async function generateImageByChatModel(
   // Add multiple images for editing if provided
   if (params.imageUrls && Array.isArray(params.imageUrls) && params.imageUrls.length > 0) {
     const parsedModel = parseGoogleModelId(actualModel);
-    const maxImageCount =
+    const isNanoBanana21 =
       parsedModel?.family === 'nanoBanana' &&
       parsedModel.majorVersion === 2 &&
-      parsedModel.minorVersion === 1
-        ? 14
-        : MAX_IMAGE_COUNT;
+      parsedModel.minorVersion === 1;
+    const isNanoBanana3 = parsedModel?.family === 'nanoBanana' && parsedModel.majorVersion === 3;
+    let maxImageCount = MAX_IMAGE_COUNT;
+    if (isNanoBanana21) maxImageCount = 14;
+    if (isNanoBanana3) maxImageCount = NANO_BANANA_3_MAX_REFERENCE_IMAGES;
     if (params.imageUrls.length > maxImageCount) {
       throw new TypeError(`Too many images provided. Maximum ${maxImageCount} images allowed`);
     }

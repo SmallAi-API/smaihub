@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { allModels } from '../aiModels/google';
+import { geminiImageModels } from '../aiModels/smai/gemini';
 import { extractDefaultValues } from '../standard-parameters';
 import {
   nanoBanana2LiteParameters,
@@ -44,21 +45,28 @@ describe('thinkingLevel presets', () => {
     });
   });
 
-  it('adds 8K output for Nano Banana 3 and keeps the 2.1 thinking levels', () => {
-    const model = allModels.find(({ id }) => id === 'gemini-nano-banana-3:image');
-    if (model?.type !== 'image' || !model.parameters) {
-      throw new Error('Nano Banana 3 image card is missing');
-    }
+  it.each([
+    { models: allModels, provider: 'Google' },
+    { models: geminiImageModels, provider: 'SMai' },
+  ])(
+    'offers 8K, selectable thinking, and 14 references for Nano Banana 3 on $provider',
+    ({ models }) => {
+      const model = models.find(({ id }) => id === 'gemini-nano-banana-3:image');
+      if (model?.type !== 'image' || !model.parameters) {
+        throw new Error('Nano Banana 3 image card is missing');
+      }
 
-    expect(model.parameters.resolution).toEqual({
-      default: '1K',
-      enum: ['1K', '2K', '4K', '8K'],
-    });
-    expect(model.parameters.thinkingLevel).toEqual({
-      default: 'medium',
-      enum: ['minimal', 'medium', 'high'],
-    });
-  });
+      expect(model.parameters.resolution).toEqual({
+        default: '1K',
+        enum: ['1K', '2K', '4K', '8K'],
+      });
+      expect(model.parameters.thinkingLevel).toEqual({
+        default: 'medium',
+        enum: ['minimal', 'medium', 'high'],
+      });
+      expect(model.parameters.imageUrls).toEqual({ default: [], maxCount: 14 });
+    },
+  );
 
   it('uses the provider default for Nano Banana Pro', () => {
     expect(nanoBananaProParameters.thinkingLevel).toBeUndefined();

@@ -188,7 +188,7 @@ export const params = {
           'google',
           LOBE_DEFAULT_MODEL_LIST,
           runtimeContext?.model,
-        ).filter((id) => !id.endsWith(':image')),
+        ).filter((id) => id === 'gemini-nano-banana-3:image' || !id.endsWith(':image')),
         options: {
           ...options,
           baseURL: userBaseURL,

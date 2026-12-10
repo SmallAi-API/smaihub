@@ -9,7 +9,7 @@ vi.mock('../../utils/getModelPricing', () => ({ getModelPricing: vi.fn() }));
 
 const referenceImage = 'data:image/png;base64,aW1hZ2U=';
 
-describe('SMAI Nano Banana 2.1 image generation', () => {
+describe('SMAI Nano Banana image generation', () => {
   const mockFetch = vi.fn();
 
   beforeEach(() => {
@@ -69,7 +69,7 @@ describe('SMAI Nano Banana 2.1 image generation', () => {
     },
   );
 
-  it.each(['nanobanana-2.1', 'gemini-nano-banana-2.1'])(
+  it.each(['nanobanana-2.1', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3:image'])(
     'edits %s with all 14 reference images through generateContent',
     async (model) => {
       const runtime = new LobeSMAIAI({ apiKey: 'test-key' });
@@ -81,7 +81,7 @@ describe('SMAI Nano Banana 2.1 image generation', () => {
 
       expect(result?.imageUrl).toBe('data:image/png;base64,final');
       const [url, init] = mockFetch.mock.calls[0];
-      expect(String(url)).toContain(`/models/${model}:generateContent`);
+      expect(String(url)).toContain(`/models/${model.replace(/:image$/, '')}:generateContent`);
       const parts = JSON.parse(init.body).contents[0].parts;
       expect(parts.filter((part: { inlineData?: unknown }) => part.inlineData)).toHaveLength(14);
     },
@@ -101,7 +101,36 @@ describe('SMAI Nano Banana 2.1 image generation', () => {
     );
   });
 
-  it.each(['nanobanana-2.1', 'gemini-nano-banana-2.1'])(
+  it('forwards the Nano Banana 3 image card controls to Gemini v1beta', async () => {
+    const runtime = new LobeSMAIAI({
+      apiKey: 'test-key',
+      baseURL: 'https://gateway.example.com/v1',
+    });
+
+    const result = await runtime.createImage({
+      model: 'gemini-nano-banana-3:image',
+      params: {
+        aspectRatio: '16:9',
+        prompt: 'Draw an apple',
+        resolution: '8K',
+        thinkingLevel: 'high',
+      },
+    });
+
+    expect(result?.imageUrl).toBe('data:image/png;base64,final');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [url, init] = mockFetch.mock.calls[0];
+    expect(String(url)).toBe(
+      'https://gateway.example.com/v1beta/models/gemini-nano-banana-3:generateContent',
+    );
+    expect(JSON.parse(init.body).generationConfig).toMatchObject({
+      imageConfig: { aspectRatio: '16:9', imageSize: '8K' },
+      responseModalities: ['TEXT', 'IMAGE'],
+      thinkingConfig: { thinkingLevel: 'high' },
+    });
+  });
+
+  it.each(['nanobanana-2.1', 'gemini-nano-banana-2.1', 'gemini-nano-banana-3:image'])(
     'rejects %s with more than 14 reference images before calling the gateway',
     async (model) => {
       const runtime = new LobeSMAIAI({ apiKey: 'test-key' });
@@ -118,6 +147,29 @@ describe('SMAI Nano Banana 2.1 image generation', () => {
         error: { message: expect.stringContaining('Maximum 14 images allowed') },
       });
       expect(mockFetch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])(
+    'returns a Markdown-embedded JPEG from Gemini (with draft: %s)',
+    async (withDraft) => {
+      const imageUrl = 'data:image/jpeg;base64,/9j/2Q==';
+      const parts = [
+        ...(withDraft
+          ? [{ inlineData: { data: 'draft', mimeType: 'image/png' }, thought: true }]
+          : []),
+        { text: `![image](${imageUrl})` },
+      ];
+      mockFetch.mockResolvedValueOnce(Response.json({ candidates: [{ content: { parts } }] }));
+
+      const runtime = new LobeSMAIAI({ apiKey: 'test-key' });
+      const result = await runtime.createImage({
+        model: 'gemini-nano-banana-3:image',
+        params: { prompt: 'Draw a ragdoll cat', resolution: '8K' },
+      });
+
+      expect(result?.imageUrl).toBe(imageUrl);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     },
   );
 
