@@ -1,5 +1,10 @@
-export const OFFICIAL_AGENT_GATEWAY_URL = 'https://agent-gateway.smai.ai';
-export { OFFICIAL_AGENT_GATEWAY_URL, OFFICIAL_DEVICE_GATEWAY_URL } from '@lobechat/const';
+import {
+  OFFICIAL_AGENT_GATEWAY_URL,
+  OFFICIAL_DEVICE_GATEWAY_URL,
+  OFFICIAL_URL,
+} from '@lobechat/const';
+
+export { OFFICIAL_AGENT_GATEWAY_URL, OFFICIAL_DEVICE_GATEWAY_URL };
 
 /** API origin of LobeHub Cloud: every request the CLI sends goes here. */
 export const OFFICIAL_SERVER_URL = 'https://api.smai.ai';
