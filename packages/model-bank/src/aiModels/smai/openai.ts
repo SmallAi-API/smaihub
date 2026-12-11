@@ -19,6 +19,34 @@ export const openAIChatModels: AIChatModelCard[] = [
     },
     contextWindowTokens: 1_050_000,
     description:
+      'GPT-6.3 Astra is a flagship reasoning model for complex coding, visual design, and research. It follows project conventions, checks its own work, and tries a different approach when a check fails.',
+    displayName: 'GPT-6.3 Astra',
+    enabled: true,
+    family: 'gpt',
+    generation: 'gpt-6.3',
+    id: 'gpt-6.3-astra',
+    isOfficial: true,
+    knowledgeCutoff: '2026-05',
+    maxOutput: 128_000,
+    /** @see https://developers.openai.com/api/docs/models/gpt-6.3-astra */
+    releasedAt: '2026-12-11',
+    settings: {
+      extendParams: ['textVerbosity'],
+      reasoningEffort: { default: 'medium', levels: ['low', 'medium', 'high', 'xhigh', 'max'] },
+      searchImpl: 'params',
+    },
+    type: 'chat',
+  },
+  {
+    abilities: {
+      functionCall: true,
+      reasoning: true,
+      search: true,
+      structuredOutput: true,
+      vision: true,
+    },
+    contextWindowTokens: 1_050_000,
+    description:
       'GPT-6.2 Astra is built for demanding projects in software development, computer use, and professional documents.',
     displayName: 'GPT-6.2 Astra',
     enabled: true,
