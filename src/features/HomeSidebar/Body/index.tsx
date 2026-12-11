@@ -2,7 +2,12 @@
 
 import type { DropdownItem } from '@lobehub/ui';
 import { AccordionRoot, ActionIcon, DropdownMenu, Flexbox, Icon, Popover } from '@lobehub/ui';
-import { EyeOffIcon, MoreHorizontalIcon, SlidersHorizontalIcon } from 'lucide-react';
+import {
+  CircleEllipsisIcon,
+  EyeOffIcon,
+  MoreHorizontalIcon,
+  SlidersHorizontalIcon,
+} from 'lucide-react';
 import type { Key, ReactElement } from 'react';
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +36,7 @@ import Agent from './Agent';
 import Channels from './Channels';
 import { openCustomizeSidebarModal } from './CustomizeSidebarModal';
 import Favorites from './Favorites';
+import MoreNavItem, { isNavItemActive } from './MoreNavItem';
 import { useSyncWorkspaceSidebarPreference } from './useSyncWorkspaceSidebarPreference';
 
 export enum GroupKey {
@@ -109,14 +115,14 @@ const Body = memo(() => {
   );
 
   const getContextMenuItems = useCallback(
-    (key: string): DropdownItem[] => {
+    (key: string, canMoveToMore: boolean): DropdownItem[] => {
       const items: NativeContextMenuItem[] = [
         {
-          icon: <Icon icon={EyeOffIcon} />,
-          key: 'hideSection',
-          label: t('navPanel.hideSection'),
+          icon: <Icon icon={canMoveToMore ? CircleEllipsisIcon : EyeOffIcon} />,
+          key: canMoveToMore ? 'moveToMore' : 'hideSection',
+          label: t(canMoveToMore ? 'navPanel.moveToMore' : 'navPanel.hideSection'),
           onClick: () => hideSection(key),
-          sfSymbol: 'eye.slash',
+          sfSymbol: canMoveToMore ? 'ellipsis.circle' : 'eye.slash',
         },
         { type: 'divider' as const },
         {
@@ -155,6 +161,17 @@ const Body = memo(() => {
     [sidebarItems, isVisible],
   );
 
+  // Hidden nav links stay reachable from the "More" row instead of disappearing.
+  const moreItems = useMemo(
+    () =>
+      sidebarItems.flatMap((key) => {
+        if (HEADER_KEYS.has(key) || isVisible(key)) return [];
+        const navItem = navLinkItems.get(key);
+        return navItem && !navItem.hidden && navItem.url ? [navItem] : [];
+      }),
+    [sidebarItems, isVisible, navLinkItems],
+  );
+
   const handleExternalLink = useCallback((url: string) => {
     if (isDesktop) {
       void electronSystemService.openExternalLink(url);
@@ -164,11 +181,22 @@ const Body = memo(() => {
     window.open(url, '_blank', 'noopener,noreferrer');
   }, []);
 
+  const navigateFromMore = useCallback(
+    (url: string) => {
+      if (url.startsWith('http') || moreItems.some((item) => item.url === url && item.external)) {
+        handleExternalLink(url);
+      } else {
+        navigate(url);
+      }
+    },
+    [handleExternalLink, moreItems, navigate],
+  );
+
   const renderSidebarItem = useCallback(
     (key: string) => {
       const navItem = navLinkItems.get(key);
       if (!navItem || navItem.hidden) return null;
-      const menuItems = getContextMenuItems(key);
+      const menuItems = getContextMenuItems(key, !!navItem.url);
       const isExternal = navItem.external || navItem.url?.startsWith('http');
       const itemClick =
         isExternal && navItem.url ? () => handleExternalLink(navItem.url!) : navItem.onClick;
@@ -222,16 +250,14 @@ const Body = memo(() => {
           }}
         >
           <NavItem
-            contextMenuItems={getContextMenuItems(key)}
+            active={isNavItemActive(navItem, tab)}
+            contextMenuItems={menuItems}
             icon={navItem.icon}
             title={navItem.title}
             actions={
-              <DropdownMenu items={getContextMenuItems(key)}>
+              <DropdownMenu items={menuItems}>
                 <ActionIcon icon={MoreHorizontalIcon} size={'small'} style={{ flex: 'none' }} />
               </DropdownMenu>
-            }
-            active={
-              tab === (navItem.activeTab ?? key) || navItem.additionalActiveTabs?.includes(tab)
             }
           />
         </WorkspaceLink>
@@ -258,11 +284,16 @@ const Body = memo(() => {
   // (`sectionItemClassName`), so the group itself sets no gap.
   const content = useMemo(() => {
     const elements: ReactElement[] = [];
+    const generation = navLinkItems.get(SidebarTabKey.Image);
     const billboardAnchor =
-      visibleKeys.find((key) => key === SidebarTabKey.Image && !navLinkItems.get(key)?.hidden) ??
+      (generation && !generation.hidden && visibleKeys.includes(generation.key)
+        ? generation.key
+        : undefined) ??
       visibleKeys.find((key) => bottomMenuItems.some((item) => item.key === key && !item.hidden));
     let accGroup: { element: ReactElement; key: string }[] = [];
     let sectionGroup: ReactElement[] = [];
+    // "More" follows the last visible nav link (or leads the list when none is visible).
+    let moreIndex = 0;
 
     const flushAccordion = () => {
       if (accGroup.length > 0) {
@@ -303,13 +334,19 @@ const Body = memo(() => {
         const link = renderSidebarItem(key);
         if (link) {
           flushSections();
+          if (key === billboardAnchor) elements.push(<Billboard key="billboard" />);
           elements.push(link);
+          moreIndex = elements.length;
         }
       }
     }
     flushSections();
-    // Keep announcements reachable even when all bottom navigation entries are hidden.
     if (!billboardAnchor) elements.push(<Billboard key="billboard" />);
+    elements.splice(
+      moreIndex,
+      0,
+      <MoreNavItem items={moreItems} key="more" tab={tab} onNavigate={navigateFromMore} />,
+    );
 
     return elements;
   }, [
@@ -319,6 +356,9 @@ const Body = memo(() => {
     renderSidebarItem,
     sidebarExpandedKeys,
     handleAccordionExpandedChange,
+    moreItems,
+    tab,
+    navigateFromMore,
   ]);
 
   return (
