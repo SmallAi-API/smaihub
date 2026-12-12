@@ -72,12 +72,12 @@ import {
   selectActivatedSkills,
   SelectedSkillInjector,
   selectToolPromptManifests,
+  SentAtInjector,
   SKILL_STORE_TOOL_ID,
   SkillChangesInjector,
   SkillContextProvider,
   SkillImportRouteInjector,
   SourceDeviceInjector,
-  SystemDateProvider,
   SystemRoleInjector,
   TaskManagerContextInjector,
   TodoInjector,
@@ -253,8 +253,7 @@ export class MessagesEngine {
       topicReferences,
       documentReferences,
       enableModelInfo,
-      enableSystemDate,
-      timezone,
+      enableSentAt,
     } = this.params;
 
     const isAgentBuilderEnabled = !!agentBuilderContext;
@@ -302,12 +301,6 @@ export class MessagesEngine {
     const isTodoEnabled = effectiveTodos !== undefined;
 
     const toolIds = toolsConfig?.tools || [];
-    // Keep SystemDateProvider independent of dynamically activated tools:
-    // toggling it off when web-browsing or user-memory is activated mid-run
-    // mutates the leading system message and invalidates the prompt-cache prefix.
-    const isSystemDateEnabled = enableSystemDate !== false;
-    // An eval attempt renders "today" from its case clock, never the wall clock.
-    const evalClock = evalContext?.sessionDate ? new Date(evalContext.sessionDate) : undefined;
     const currentUserMessage = [...messages]
       .reverse()
       .find((m) => m.role === 'user' && typeof m.content === 'string')?.content as
@@ -418,8 +411,6 @@ export class MessagesEngine {
         context: botPlatformContext,
         enabled: !!botPlatformContext,
       }),
-      // System date
-      new SystemDateProvider({ enabled: isSystemDateEnabled, now: evalClock, timezone }),
       // Model info (name / id / knowledge cutoff)
       new ModelInfoProvider({
         displayName: modelDisplayName,
@@ -578,6 +569,8 @@ export class MessagesEngine {
         enabled: true,
         mcpAppsEnabled: this.params.enableMcpAppContext,
       }),
+      // When each user message was sent (`metadata.sentAt`)
+      new SentAtInjector({ enabled: enableSentAt !== false }),
       // The machine each user message was sent from (`metadata.sourceDevice`)
       new SourceDeviceInjector({ enabled: true }),
       // Local-system file snapshots (replay send-time @file reads as real tool results)
