@@ -19,5 +19,6 @@
   "whatsNew.eyebrow": "最新消息",
   "whatsNew.eyebrowStep": "最新消息 · {{current}} / {{total}}",
   "whatsNew.next": "下一步",
+  "whatsNew.prev": "上一步",
   "whatsNew.skip": "略過"
 }

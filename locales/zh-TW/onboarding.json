@@ -158,5 +158,6 @@
   "workspaceCreate.hint": "免費開始使用。您可以在接下來的步驟中邀請團隊成員並選擇方案。",
   "workspaceCreate.limitReached": "您已達到免費工作空間的數量上限。請升級或移除現有的工作空間，以建立新的工作空間。",
   "workspaceCreate.placeholder": "例如：Acme 設計團隊",
+  "workspaceCreate.submit": "建立工作空間",
   "workspaceCreate.title": "您的團隊要叫什麼名字？"
 }
