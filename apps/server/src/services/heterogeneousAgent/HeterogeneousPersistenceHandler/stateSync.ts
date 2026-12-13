@@ -177,6 +177,7 @@ export async function loadOrCreateState(
     notifiedInterventionTransitions: new Set(),
     processedKeys: new Set(),
     publishedKeys: new Set(),
+    skippedInterventionReviews: new Set(),
     steerMessages: new Map(),
     streamStartAssistantIds: new Map(),
     streamStartParentMessages: new Map(),
@@ -329,6 +330,9 @@ export async function refreshToolMessageIndex(
             state.notifiedInterventionTransitions.add(
               `${state.operationId}:${plugin.toolCallId}:${transition}`,
             );
+          }
+          if (metadata.reviewSkipped === true) {
+            state.skippedInterventionReviews.add(`${state.operationId}:${plugin.toolCallId}`);
           }
         }
       }
