@@ -16,7 +16,7 @@ export const useHomePromoLine = (): ReactNode | undefined => {
   if (
     !allowed ||
     !agentId ||
-    !defaultHomeNewModels.some((item) => item.model === 'gpt-6.2-astra')
+    !defaultHomeNewModels.some((item) => item.model === 'gpt-6.3-astra')
   ) {
     return undefined;
   }
