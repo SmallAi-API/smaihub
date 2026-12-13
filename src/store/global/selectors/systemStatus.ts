@@ -318,6 +318,7 @@ export const DEFAULT_SIDEBAR_ITEMS: string[] = [
   'community',
   'favorites',
   'api',
+  'support',
   'recents',
   'agent',
   'channels',

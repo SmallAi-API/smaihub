@@ -280,6 +280,21 @@ describe('systemStatusSelectors', () => {
       expect(systemStatusSelectors.sidebarItems(null)(initialState)).toEqual(DEFAULT_SIDEBAR_ITEMS);
     });
 
+    it('shows support after API in the default sidebar', () => {
+      const items = systemStatusSelectors.sidebarItems(null)(initialState);
+      const apiIndex = items.indexOf('api');
+
+      expect(items.slice(apiIndex, apiIndex + 2)).toEqual(['api', 'support']);
+    });
+
+    it('backfills support in a saved sidebar layout without it', () => {
+      const state = merge(initialState, {
+        status: { sidebarItems: DEFAULT_SIDEBAR_ITEMS.filter((item) => item !== 'support') },
+      });
+
+      expect(systemStatusSelectors.sidebarItems(null)(state)).toContain('support');
+    });
+
     it('should re-anchor the spacer immediately after the accordion block', () => {
       // Stored order has pages/tasks between the accordion and the first default-bottom item.
       // The invariant moves them into the bottom group (after the spacer).

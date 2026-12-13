@@ -129,9 +129,39 @@ export const openAIChatModels: AIChatModelCard[] = [
     },
     contextWindowTokens: 1_050_000,
     description:
+      'GPT-6.1 Terra is a fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.',
+    displayName: 'GPT-6.1 Terra',
+    enabled: true,
+    family: 'gpt',
+    generation: 'gpt-6.1',
+    id: 'gpt-6.1-terra',
+    isOfficial: true,
+    knowledgeCutoff: '2026-06',
+    maxOutput: 128_000,
+    /** @see https://developers.openai.com/api/docs/models/gpt-6.1-terra */
+    releasedAt: '2026-10-26',
+    settings: {
+      extendParams: ['textVerbosity'],
+      reasoningEffort: {
+        default: 'medium',
+        levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      },
+      searchImpl: 'params',
+    },
+    type: 'chat',
+  },
+  {
+    abilities: {
+      functionCall: true,
+      reasoning: true,
+      search: true,
+      structuredOutput: true,
+      vision: true,
+    },
+    contextWindowTokens: 1_050_000,
+    description:
       "OpenAI's most intelligent and aligned model, state of the art on computer use and 3D work.",
     displayName: 'GPT-6 Astra',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-6-astra',
     id: 'gpt-6-astra',
@@ -156,7 +186,6 @@ export const openAIChatModels: AIChatModelCard[] = [
     contextWindowTokens: 1_050_000,
     description: 'GPT-6 Sol is built for complex coding and agentic workflows.',
     displayName: 'GPT-6 Sol',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-6',
     id: 'gpt-6-sol',
@@ -184,7 +213,6 @@ export const openAIChatModels: AIChatModelCard[] = [
     contextWindowTokens: 1_050_000,
     description: 'GPT-6 Luna is OpenAI’s most efficient model for focused, high-volume tasks.',
     displayName: 'GPT-6 Luna',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-6',
     id: 'gpt-6-luna',
@@ -214,7 +242,6 @@ export const openAIChatModels: AIChatModelCard[] = [
     description:
       "GPT-5.6 Sol is OpenAI's frontier model for complex reasoning, coding, and long-horizon agentic work. The gpt-5.6 alias routes to Sol.",
     displayName: 'GPT-5.6 Sol',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-5.6',
     id: 'gpt-5.6-sol',
@@ -243,7 +270,6 @@ export const openAIChatModels: AIChatModelCard[] = [
     description:
       'GPT-5.6 Terra balances intelligence and cost for everyday professional work, competitive with GPT-5.5 at about half the price.',
     displayName: 'GPT-5.6 Terra',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-5.6',
     id: 'gpt-5.6-terra',
@@ -272,7 +298,6 @@ export const openAIChatModels: AIChatModelCard[] = [
     description:
       'GPT-5.6 Luna is optimized for cost-sensitive, high-volume workloads with the lowest price in the GPT-5.6 family.',
     displayName: 'GPT-5.6 Luna',
-    enabled: true,
     family: 'gpt',
     generation: 'gpt-5.6',
     id: 'gpt-5.6-luna',
