@@ -12,14 +12,7 @@ import {
 import { Alert, Button, Flexbox, Icon, Tag, Text } from '@lobehub/ui';
 import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
 import * as stylex from '@stylexjs/stylex';
-import {
-  BoxIcon,
-  CheckIcon,
-  LaptopIcon,
-  MonitorOffIcon,
-  MonitorSmartphoneIcon,
-  SettingsIcon,
-} from 'lucide-react';
+import { BoxIcon, CheckIcon, LaptopIcon, MonitorSmartphoneIcon, SettingsIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -193,14 +186,17 @@ const resolveInitialMode = ({
 }): EnvironmentMode | 'cloud' => {
   if (target === 'device' && boundDevice && isManagedCloudDevice(boundDevice)) return 'cloud';
   if (target === 'sandbox') return 'sandbox';
+  // Only a heterogeneous device-only provider still resolves `none`: its
+  // pending selection, where no card is active until the user picks a device.
   if (target === 'none') return 'none';
   return 'device';
 };
 
 /**
  * Full-page visual execution-environment selector for an Agent:
- * lays out Cloud Sandbox, My Devices, and Chat Only as decision cards
- * alongside contextual configuration for the selected execution target.
+ * lays out Cloud Machine, Cloud Sandbox, and My Devices as scannable
+ * decision cards, followed by the contextual configuration / summary panel for
+ * the selected mode.
  */
 const AgentEnvironmentPanel = ({
   agentId,
@@ -290,13 +286,6 @@ const AgentEnvironmentPanel = ({
       return;
     }
 
-    if (mode === 'none') {
-      if (!builtin) return;
-      setPreviewMode(null);
-      void selectExecutionTarget('none');
-      return;
-    }
-
     // mode === 'device'
     setPreviewMode('device');
     if (target !== 'local' && target !== 'auto' && !(target === 'device' && !selectedCloudDevice)) {
@@ -345,16 +334,6 @@ const AgentEnvironmentPanel = ({
       key: 'device',
       title: t('settingAgent.envPage.modes.device.title'),
     },
-    ...(builtin
-      ? [
-          {
-            desc: t('settingAgent.envPage.modes.none.desc'),
-            icon: <Icon icon={MonitorOffIcon} size={ICON_SIZE.md} />,
-            key: 'none' as const,
-            title: t('settingAgent.envPage.modes.none.title'),
-          },
-        ]
-      : []),
   ];
 
   const renderDeviceRow = (device: DeviceListItem) => {
