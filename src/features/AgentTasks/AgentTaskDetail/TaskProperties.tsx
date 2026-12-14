@@ -19,6 +19,7 @@ import AssigneeUserAvatar from '../features/AssigneeUserAvatar';
 import ProjectSelector from '../features/ProjectSelector';
 import TaskPriorityTag from '../features/TaskPriorityTag';
 import TaskProjectValue from '../features/TaskProjectValue';
+import { getTaskStatusMeta } from '../features/taskStatusMeta';
 import TaskStatusTag from '../features/TaskStatusTag';
 import TaskTriggerTag from '../features/TaskTriggerTag';
 import { UnassignedAssigneeIcon } from '../features/UnassignedAssigneeIcon';
@@ -30,20 +31,6 @@ import TaskExecutionConfig from './TaskExecutionConfig';
 import TaskModelConfig from './TaskModelConfig';
 import TaskScheduleConfig from './TaskScheduleConfig';
 import { useTaskAcceptanceWait } from './useTaskAcceptanceWait';
-
-interface StatusMeta {
-  labelKey: string;
-}
-
-const STATUS_META: Record<TaskStatus, StatusMeta> = {
-  backlog: { labelKey: 'status.backlog' },
-  canceled: { labelKey: 'status.canceled' },
-  completed: { labelKey: 'status.completed' },
-  failed: { labelKey: 'status.failed' },
-  paused: { labelKey: 'status.paused' },
-  running: { labelKey: 'status.running' },
-  scheduled: { labelKey: 'status.scheduled' },
-};
 
 interface PriorityMeta {
   labelKey: string;
@@ -89,14 +76,15 @@ const TaskProperties = memo(() => {
 
   if (!taskId) return null;
 
-  const statusMeta = status ? STATUS_META[status] : STATUS_META.backlog;
+  const scheduled = !!automationMode;
+  const statusMeta = getTaskStatusMeta(status ?? 'backlog', scheduled);
   const priorityMeta = PRIORITY_META[priority as TaskPriority] ?? PRIORITY_META[0];
 
   return (
     <div className={styles.properties}>
       <section className={styles.propertyGroup}>
         <div className={styles.propertyGroupTitle}>{t('taskDetail.properties')}</div>
-        <TaskStatusTag status={status} taskIdentifier={taskId}>
+        <TaskStatusTag scheduled={scheduled} status={status} taskIdentifier={taskId}>
           <Block
             clickable
             horizontal
@@ -107,12 +95,20 @@ const TaskProperties = memo(() => {
           >
             {/* `running` covers both an executing agent and a stopped one whose
                 acceptance round has yet to settle; only the first is "in progress". */}
-            {acceptanceWait ? (
-              <Icon color={cssVar.colorWarning} icon={Stamp} size={ICON_SIZE.sm} />
-            ) : (
-              <TaskStatusTag disableDropdown size={ICON_SIZE.sm} status={status} taskIdentifier={taskId} />
-            )}
-            <Text weight={500}>
+            <span className={styles.propertyIcon}>
+              {acceptanceWait ? (
+                <Icon color={cssVar.colorWarning} icon={Stamp} size={ICON_SIZE.sm} />
+              ) : (
+                <TaskStatusTag
+                  disableDropdown
+                  scheduled={scheduled}
+                  size={ICON_SIZE.sm}
+                  status={status}
+                  taskIdentifier={taskId}
+                />
+              )}
+            </span>
+            <Text style={{ fontSize: 'inherit' }} weight={500}>
               {acceptanceWait
                 ? t('taskDetail.status.awaitingAcceptance')
                 : t(`taskDetail.${statusMeta.labelKey}` as never)}
