@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 
-import { useHomeUsageWidgetActive } from '@/business/client/features/HomeUsageWidget';
 import { useGlobalStore } from '@/store/global';
 import { systemStatusSelectors } from '@/store/global/selectors';
 
@@ -33,19 +32,15 @@ interface HomeCustomization {
   showPortrait: boolean;
   togglePortrait: () => void;
   toggleWidget: (key: HomeWidgetKey) => void;
-  /** Whether the business usage widget exists here — gates its switch. */
-  usageActive: boolean;
 }
 
 export const useHomeMinimalLayout = (): boolean => {
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
-  const usageActive = useHomeUsageWidgetActive();
 
-  return isHomeMinimalLayout(hiddenWidgets, usageActive);
+  return isHomeMinimalLayout(hiddenWidgets);
 };
 
 export const useHomeCustomization = (): HomeCustomization => {
-  const usageActive = useHomeUsageWidgetActive();
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
   const recentsCount = useGlobalStore(systemStatusSelectors.homeRecentsCount);
   const showPortrait = useGlobalStore(systemStatusSelectors.showHomePortrait);
@@ -106,13 +101,12 @@ export const useHomeCustomization = (): HomeCustomization => {
     applyPreset,
     hiddenWidgets,
     isWidgetHidden,
-    preset: resolveHomePreset({ hiddenWidgets, showPortrait }, usageActive),
+    preset: resolveHomePreset({ hiddenWidgets, showPortrait }),
     recentsCount,
     reset,
     setRecentsCount,
     showPortrait,
     toggleWidget,
     togglePortrait,
-    usageActive,
   };
 };

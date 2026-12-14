@@ -1,5 +1,5 @@
-import { Button, Flexbox } from '@lobehub/ui';
-import { ModelProvider } from 'model-bank/modelProvider';
+import { Avatar, Button, Flexbox } from '@lobehub/ui';
+import { isManagedProvider, ModelProvider } from 'model-bank/modelProvider';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import urlJoin from 'url-join';
@@ -8,29 +8,31 @@ import { ProviderIcon } from '@/components/LobeIcons';
 import { ICON_DISPLAY_SIZE } from '@/const/iconSize';
 import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwareNavigate';
 import { useProviderName } from '@/hooks/useProviderName';
-import { type GlobalLLMProviderKey } from '@/types/user/settings/modelProvider';
+import { getProviderLogoUrl } from '@/utils/providerLogo';
 
 import { useConversationStore } from '../store';
 import BaseErrorForm from './BaseErrorForm';
 import ProviderWebsiteButton from './ProviderWebsiteButton';
+import { useFailedMessage } from './useFailedMessage';
 
 interface ChatInvalidAPIKeyProps {
   id: string;
   provider?: string;
 }
-const ChatInvalidAPIKey = memo<ChatInvalidAPIKeyProps>(({ id, provider }) => {
+const ChatInvalidAPIKey = memo<ChatInvalidAPIKeyProps>(({ id, provider: errorProvider }) => {
   const { t } = useTranslation(['modelProvider', 'error']);
   const navigate = useWorkspaceAwareNavigate();
   const [deleteMessage] = useConversationStore((s) => [s.deleteMessage]);
-  const providerName = useProviderName(provider as GlobalLLMProviderKey);
+  const message = useFailedMessage(id);
+  const provider = message?.provider || errorProvider || '';
+  const providerName = useProviderName(provider);
+  const managed = isManagedProvider(provider);
 
   return (
     <BaseErrorForm
-      avatar={<ProviderIcon provider={provider} shape={'square'} size={ICON_DISPLAY_SIZE.md} />}
-      title={t(`unlock.apiKey.title`, { name: providerName, ns: 'error' })}
       action={
         <Flexbox horizontal gap={8}>
-          <ProviderWebsiteButton provider={provider} />
+          {provider === errorProvider && <ProviderWebsiteButton provider={provider} />}
           <Button
             variant={'primary'}
             onClick={() => {
@@ -42,14 +44,32 @@ const ChatInvalidAPIKey = memo<ChatInvalidAPIKeyProps>(({ id, provider }) => {
           </Button>
         </Flexbox>
       }
+      avatar={
+        managed ? (
+          <Avatar
+            alt={providerName}
+            avatar={getProviderLogoUrl(provider)}
+            shape="square"
+            size={ICON_DISPLAY_SIZE.md}
+          />
+        ) : (
+          <ProviderIcon provider={provider} shape="square" size={ICON_DISPLAY_SIZE.md} />
+        )
+      }
       desc={
         provider === ModelProvider.Bedrock
           ? t('bedrock.unlock.description')
-          : t(`unlock.apiKey.description`, {
-              name: providerName,
-              ns: 'error',
-            })
+          : managed
+            ? t('unlock.apiKey.chatDescription', { ns: 'error' })
+            : t('unlock.apiKey.description', {
+                name: providerName,
+                ns: 'error',
+              })
       }
+      title={t(managed ? 'unlock.apiKey.chatTitle' : 'unlock.apiKey.title', {
+        name: providerName,
+        ns: 'error',
+      })}
     />
   );
 });

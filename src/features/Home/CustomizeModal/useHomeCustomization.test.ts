@@ -83,46 +83,17 @@ describe('resolveHomePreset', () => {
     expect(resolveHomePreset({ hiddenWidgets: [], showPortrait: false })).toBeUndefined();
   });
 
-  // The usage widget is a business slot: where it doesn't exist, its key must
-  // not count, or shipping it would silently break every stored preset.
-  describe('usage availability', () => {
-    const legacyMinimal = HOME_WIDGET_KEYS.filter((key) => key !== 'usage');
-
-    it('keeps a pre-usage minimal selection minimal where the slot is empty', () => {
-      expect(resolveHomePreset({ hiddenWidgets: [...legacyMinimal], showPortrait: true })).toBe(
-        'minimal',
-      );
-    });
-
-    it('keeps an empty hidden set full where the slot is empty', () => {
-      expect(resolveHomePreset({ hiddenWidgets: [], showPortrait: true }, false)).toBe('full');
-    });
-
-    it('requires the usage switch too once the slot is active', () => {
-      expect(
-        resolveHomePreset({ hiddenWidgets: [...legacyMinimal], showPortrait: true }, true),
-      ).toBeUndefined();
-      expect(
-        resolveHomePreset({ hiddenWidgets: [...HOME_WIDGET_KEYS], showPortrait: true }, true),
-      ).toBe('minimal');
-    });
-
-    it('counts a visible usage widget toward full once the slot is active', () => {
-      expect(resolveHomePreset({ hiddenWidgets: [], showPortrait: true }, true)).toBe('full');
-    });
+  it('ignores retired switches in saved layouts', () => {
+    expect(
+      resolveHomePreset({ hiddenWidgets: [...HOME_WIDGET_KEYS, 'usage'], showPortrait: true }),
+    ).toBe('minimal');
+    expect(resolveHomePreset({ hiddenWidgets: ['usage'], showPortrait: true })).toBe('full');
   });
 });
 
 describe('isHomeMinimalLayout', () => {
   it('centers the page once every section is off', () => {
     expect(isHomeMinimalLayout([...HOME_WIDGET_KEYS])).toBe(true);
-  });
-
-  it('ignores the usage key where its slot is empty, but demands it where active', () => {
-    const legacyAllHidden = HOME_WIDGET_KEYS.filter((key) => key !== 'usage');
-
-    expect(isHomeMinimalLayout([...legacyAllHidden])).toBe(true);
-    expect(isHomeMinimalLayout([...legacyAllHidden], true)).toBe(false);
   });
 
   it('keeps the dashboard while one section still has something to stack', () => {
@@ -144,7 +115,7 @@ describe('HOME_WIDGET_GROUPS', () => {
   // panel now lies.
   it.each([
     ['agent', ['unread', 'needsYou', 'running', 'recents']],
-    ['rail', ['goals', 'news', 'usage', 'suggestions']],
+    ['rail', ['goals', 'news', 'suggestions']],
   ])('groups %s by where those sections render on Home', (key, widgets) => {
     expect(HOME_WIDGET_GROUPS.find((group) => group.key === key)?.widgets).toEqual(widgets);
   });
@@ -266,7 +237,7 @@ describe('isUntouchedHomeDefault', () => {
   it('reads a version 1 status by the portrait-less Minimal defaults, in any stored order', () => {
     expect(
       isUntouchedHomeDefault({
-        hiddenHomeWidgets: [...HOME_WIDGET_KEYS].reverse(),
+        hiddenHomeWidgets: [...HOME_WIDGET_KEYS, 'usage'].reverse(),
         homeDefaultsVersion: 1,
         homeRecentsCount: 5,
         showHomePortrait: false,

@@ -180,6 +180,8 @@
   "unknownError.traceIdLabel": "Trace ID:",
   "unknownError.troubleshoot": "Troubleshoot",
   "unlock.addProxyUrl": "Add OpenAI proxy URL (optional)",
+  "unlock.apiKey.chatDescription": "Enter your API key to start the session",
+  "unlock.apiKey.chatTitle": "Use your {{name}} API key",
   "unlock.apiKey.description": "Enter your {{name}} API key to start the session",
   "unlock.apiKey.imageGenerationDescription": "Enter your {{name}} API key to start generating",
   "unlock.apiKey.title": "Use custom {{name}} API key",

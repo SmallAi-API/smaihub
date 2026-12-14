@@ -946,7 +946,6 @@ export class StreamingExecutorActionImpl {
       context,
       parentMessageId,
       parentMessageType,
-      provider,
       runId: operationId,
       runScope,
       runtimeType: 'client',

@@ -14,7 +14,6 @@ import { useAiInfraStore } from '@/store/aiInfra/store';
 import { useInterfaceDensity } from '@/styles/density';
 
 import { PROVIDER_MENU_WIDTH } from '../const';
-import AddNew from './AddNew';
 import ProviderList from './List';
 import SearchResult from './SearchResult';
 
@@ -81,7 +80,6 @@ const Layout = memo(({ children, mobile }: ProviderMenuProps) => {
               useAiInfraStore.setState({ providerSearchKeyword: v });
             }}
           />
-          <AddNew />
         </Flexbox>
         {/* On mobile this list is the provider page itself; desktop renders the
             banner atop the content pane instead. */}

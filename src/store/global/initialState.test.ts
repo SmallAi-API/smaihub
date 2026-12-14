@@ -138,9 +138,31 @@ describe('createInitialSystemStatus', () => {
       expect(status.homeRecentsCount).toBe(5);
     });
 
+    it('migrates the previous Minimal defaults without keeping retired switches', () => {
+      seed({
+        hiddenHomeWidgets: [
+          'goals',
+          'needsYou',
+          'unread',
+          'running',
+          'news',
+          'usage',
+          'suggestions',
+          'recents',
+        ],
+        homeDefaultsVersion: 2,
+        homeRecentsCount: 5,
+        showHomePortrait: true,
+      });
+      const status = createInitialSystemStatus();
+      expect(status.hiddenHomeWidgets).toEqual(HOME_CUSTOMIZE_DEFAULTS.hiddenHomeWidgets);
+      expect(status.hiddenHomeWidgets).not.toContain('usage');
+      expect(presetOf(status)).toBe('minimal');
+    });
+
     it('turns the portrait back on for an untouched portrait-less Minimal', () => {
       seed({
-        hiddenHomeWidgets: [...HOME_CUSTOMIZE_DEFAULTS.hiddenHomeWidgets],
+        hiddenHomeWidgets: [...HOME_CUSTOMIZE_DEFAULTS.hiddenHomeWidgets, 'usage'],
         homeDefaultsVersion: 1,
         homeRecentsCount: 5,
         showHomePortrait: false,
@@ -155,7 +177,7 @@ describe('createInitialSystemStatus', () => {
 
     it('keeps the portrait off when it was switched off in the customize panel', () => {
       seed({
-        hiddenHomeWidgets: [...HOME_CUSTOMIZE_DEFAULTS.hiddenHomeWidgets],
+        hiddenHomeWidgets: [...HOME_CUSTOMIZE_DEFAULTS.hiddenHomeWidgets, 'usage'],
         homeCustomized: true,
         homeDefaultsVersion: 1,
         homeRecentsCount: 5,

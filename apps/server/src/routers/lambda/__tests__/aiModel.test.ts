@@ -1,4 +1,5 @@
 import { ssrfSafeFetch } from '@lobechat/ssrf-safe-fetch';
+import type * as ModelBank from 'model-bank';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AiModelModel } from '@/database/models/aiModel';
@@ -12,6 +13,15 @@ vi.mock('@/business/server/aiProvider', () => ({
   getHiddenBuiltinModelsForUser: mockGetHiddenBuiltinModelsForUser,
   getModelRedirects: vi.fn(async () => ({})),
 }));
+vi.mock('model-bank', async (importOriginal) => {
+  const actual = await importOriginal<typeof ModelBank>();
+  return {
+    ...actual,
+    providerCardDeclaresEffort: (provider: string, model: string) =>
+      (provider === 'newapi' && model === 'some-model') ||
+      actual.providerCardDeclaresEffort(provider, model),
+  };
+});
 vi.mock('@/database/models/aiModel');
 vi.mock('@/database/models/user');
 vi.mock('@/database/repositories/aiInfra');
@@ -40,6 +50,16 @@ describe('aiModelRouter', () => {
     mockGetHiddenBuiltinModelsForUser.mockResolvedValue([]);
   });
 
+  it('rejects model creation and batch writes for removed providers', async () => {
+    const caller = aiModelRouter.createCaller(mockCtx);
+    await expect(caller.createAiModel({ id: 'm', providerId: 'private' })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+    await expect(caller.batchUpdateAiModels({ id: 'openai', models: [] })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
+  });
+
   it('should create ai model', async () => {
     const mockCreate = vi.fn().mockResolvedValue({ id: 'model-1' });
     const mockFindByIdAndProvider = vi.fn().mockResolvedValue(null);
@@ -54,14 +74,14 @@ describe('aiModelRouter', () => {
 
     const result = await caller.createAiModel({
       id: 'test-model',
-      providerId: 'test-provider',
+      providerId: 'newapi',
     });
 
     expect(result).toBe('model-1');
-    expect(mockFindByIdAndProvider).toHaveBeenCalledWith('test-model', 'test-provider');
+    expect(mockFindByIdAndProvider).toHaveBeenCalledWith('test-model', 'newapi');
     expect(mockCreate).toHaveBeenCalledWith({
       id: 'test-model',
-      providerId: 'test-provider',
+      providerId: 'newapi',
     });
   });
 
@@ -80,7 +100,7 @@ describe('aiModelRouter', () => {
     await expect(
       caller.createAiModel({
         id: 'test-model',
-        providerId: 'test-provider',
+        providerId: 'newapi',
       }),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -110,7 +130,7 @@ describe('aiModelRouter', () => {
     await expect(
       caller.createAiModel({
         id: 'test-model',
-        providerId: 'test-provider',
+        providerId: 'newapi',
       }),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
@@ -120,6 +140,7 @@ describe('aiModelRouter', () => {
 
   it('should get ai model by id', async () => {
     const mockModel = {
+      providerId: 'newapi',
       id: 'model-1',
       name: 'Test Model',
     };
@@ -152,10 +173,10 @@ describe('aiModelRouter', () => {
 
     const caller = aiModelRouter.createCaller(mockCtx);
 
-    const result = await caller.getAiProviderModelList({ id: 'provider-1' });
+    const result = await caller.getAiProviderModelList({ id: 'newapi' });
 
     expect(result).toEqual(mockModelList);
-    expect(mockGetList).toHaveBeenCalledWith('provider-1', {
+    expect(mockGetList).toHaveBeenCalledWith('newapi', {
       enabled: undefined,
       limit: undefined,
       offset: undefined,
@@ -258,10 +279,10 @@ describe('aiModelRouter', () => {
 
     await caller.removeAiModel({
       id: 'model-1',
-      providerId: 'provider-1',
+      providerId: 'newapi',
     });
 
-    expect(mockDelete).toHaveBeenCalledWith('model-1', 'provider-1');
+    expect(mockDelete).toHaveBeenCalledWith('model-1', 'newapi');
   });
 
   it('should update ai model', async () => {
@@ -276,13 +297,13 @@ describe('aiModelRouter', () => {
 
     await caller.updateAiModel({
       id: 'model-1',
-      providerId: 'provider-1',
+      providerId: 'newapi',
       value: {
         displayName: 'Updated Model',
       },
     });
 
-    expect(mockUpdate).toHaveBeenCalledWith('model-1', 'provider-1', {
+    expect(mockUpdate).toHaveBeenCalledWith('model-1', 'newapi', {
       displayName: 'Updated Model',
     });
   });
@@ -299,14 +320,14 @@ describe('aiModelRouter', () => {
 
     await caller.toggleModelEnabled({
       id: 'model-1',
-      providerId: 'provider-1',
+      providerId: 'newapi',
       enabled: true,
       type: 'embedding',
     });
 
     expect(mockToggle).toHaveBeenCalledWith({
       id: 'model-1',
-      providerId: 'provider-1',
+      providerId: 'newapi',
       enabled: true,
       type: 'embedding',
     });
@@ -323,12 +344,12 @@ describe('aiModelRouter', () => {
     const caller = aiModelRouter.createCaller(mockCtx);
 
     await caller.batchToggleAiModels({
-      id: 'provider-1',
+      id: 'newapi',
       models: ['model-1', 'model-2'],
       enabled: true,
     });
 
-    expect(mockBatchToggle).toHaveBeenCalledWith('provider-1', ['model-1', 'model-2'], true);
+    expect(mockBatchToggle).toHaveBeenCalledWith('newapi', ['model-1', 'model-2'], true);
   });
 
   it('should batch update ai models', async () => {
@@ -342,14 +363,11 @@ describe('aiModelRouter', () => {
     const caller = aiModelRouter.createCaller(mockCtx);
 
     await caller.batchUpdateAiModels({
-      id: 'provider-1',
+      id: 'newapi',
       models: [{ id: 'model-1' }, { id: 'model-2' }],
     });
 
-    expect(mockBatchUpdate).toHaveBeenCalledWith('provider-1', [
-      { id: 'model-1' },
-      { id: 'model-2' },
-    ]);
+    expect(mockBatchUpdate).toHaveBeenCalledWith('newapi', [{ id: 'model-1' }, { id: 'model-2' }]);
   });
 
   it('should clear models by provider', async () => {
@@ -363,10 +381,10 @@ describe('aiModelRouter', () => {
     const caller = aiModelRouter.createCaller(mockCtx);
 
     await caller.clearModelsByProvider({
-      providerId: 'provider-1',
+      providerId: 'newapi',
     });
 
-    expect(mockClear).toHaveBeenCalledWith('provider-1');
+    expect(mockClear).toHaveBeenCalledWith('newapi');
   });
 
   it('should clear remote models', async () => {
@@ -380,10 +398,10 @@ describe('aiModelRouter', () => {
     const caller = aiModelRouter.createCaller(mockCtx);
 
     await caller.clearRemoteModels({
-      providerId: 'provider-1',
+      providerId: 'newapi',
     });
 
-    expect(mockClearRemote).toHaveBeenCalledWith('provider-1');
+    expect(mockClearRemote).toHaveBeenCalledWith('newapi');
   });
 
   it('should get model reasoning config', async () => {
@@ -398,10 +416,10 @@ describe('aiModelRouter', () => {
 
     const result = await caller.getAiModelReasoningConfig({
       id: 'gpt-5.6-sol',
-      providerId: 'openai',
+      providerId: 'newapi',
     });
 
-    expect(mockGet).toHaveBeenCalledWith('gpt-5.6-sol', 'openai');
+    expect(mockGet).toHaveBeenCalledWith('gpt-5.6-sol', 'newapi');
     expect(result).toEqual({ reasoningEffort: 'high' });
   });
 
@@ -417,11 +435,11 @@ describe('aiModelRouter', () => {
 
     await caller.updateAiModelReasoningConfig({
       id: 'gpt-5.6-sol',
-      providerId: 'openai',
+      providerId: 'newapi',
       value: { reasoningEffort: 'xhigh', reasoningMode: 'pro' },
     });
 
-    expect(mockUpdate).toHaveBeenCalledWith('gpt-5.6-sol', 'openai', {
+    expect(mockUpdate).toHaveBeenCalledWith('gpt-5.6-sol', 'newapi', {
       reasoningEffort: 'xhigh',
       reasoningMode: 'pro',
     });
@@ -440,7 +458,7 @@ describe('aiModelRouter', () => {
     await expect(
       caller.updateAiModelReasoningConfig({
         id: 'gpt-5.6-sol',
-        providerId: 'openai',
+        providerId: 'newapi',
         value: { reasoningEffort: 'ultra' } as any,
       }),
     ).rejects.toThrow();
@@ -458,11 +476,11 @@ describe('aiModelRouter', () => {
       const caller = aiModelRouter.createCaller(mockCtx);
       await caller.updateAiModelReasoningConfig({
         id: 'gpt-5.6-sol',
-        providerId: 'openai',
+        providerId: 'newapi',
         value: { gpt5_6ReasoningEffort: 'max' } as any,
       });
 
-      expect(mockUpdate).toHaveBeenCalledWith('gpt-5.6-sol', 'openai', { reasoningEffort: 'max' });
+      expect(mockUpdate).toHaveBeenCalledWith('gpt-5.6-sol', 'newapi', { reasoningEffort: 'max' });
     });
 
     it('declares the legacy levels on a custom model', async () => {
@@ -477,13 +495,13 @@ describe('aiModelRouter', () => {
       const caller = aiModelRouter.createCaller(mockCtx);
       await caller.createAiModel({
         id: 'my-model',
-        providerId: 'my-provider',
+        providerId: 'newapi',
         settings: { extendParams: ['deepseekV4ReasoningEffort'] } as any,
       });
 
       expect(mockCreate).toHaveBeenCalledWith({
         id: 'my-model',
-        providerId: 'my-provider',
+        providerId: 'newapi',
         settings: {
           reasoningEffort: { controlsThinking: true, levels: ['none', 'high', 'max'] },
         },
@@ -499,11 +517,11 @@ describe('aiModelRouter', () => {
       const caller = aiModelRouter.createCaller(mockCtx);
       await caller.updateAiModel({
         id: 'some-model',
-        providerId: 'lobehub',
+        providerId: 'newapi',
         value: { settings: { extendParams: ['gpt5ReasoningEffort', 'textVerbosity'] } as any },
       });
 
-      expect(mockUpdate).toHaveBeenCalledWith('some-model', 'lobehub', {
+      expect(mockUpdate).toHaveBeenCalledWith('some-model', 'newapi', {
         settings: { extendParams: ['textVerbosity'] },
       });
     });
@@ -516,11 +534,11 @@ describe('aiModelRouter', () => {
 
       const caller = aiModelRouter.createCaller(mockCtx);
       await caller.batchUpdateAiModels({
-        id: 'my-provider',
+        id: 'newapi',
         models: [{ id: 'remote-model', settings: { extendParams: ['thinkingLevel2'] } }],
       });
 
-      expect(mockBatchUpdate).toHaveBeenCalledWith('my-provider', [
+      expect(mockBatchUpdate).toHaveBeenCalledWith('newapi', [
         { id: 'remote-model', settings: { reasoningEffort: { levels: ['low', 'high'] } } },
       ]);
     });
@@ -533,11 +551,11 @@ describe('aiModelRouter', () => {
 
       const caller = aiModelRouter.createCaller(mockCtx);
       await caller.batchUpdateAiModels({
-        id: 'openrouter',
+        id: 'newapi',
         models: [{ id: 'openai/o3-mini', settings: { extendParams: ['reasoningEffort'] } }],
       });
 
-      expect(mockBatchUpdate).toHaveBeenCalledWith('openrouter', [
+      expect(mockBatchUpdate).toHaveBeenCalledWith('newapi', [
         {
           id: 'openai/o3-mini',
           settings: { reasoningEffort: { levels: ['low', 'medium', 'high'] } },

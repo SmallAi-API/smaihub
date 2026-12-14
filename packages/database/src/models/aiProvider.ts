@@ -142,6 +142,26 @@ export class AiProviderModel {
     const encrypt = encryptor ?? defaultSerialize;
     const decrypt = decryptor ?? JSON.parse;
 
+    // Metadata-only writes must never re-encrypt or overwrite a concurrently rotated key.
+    if (!value.keyVaults || Object.keys(value.keyVaults).length === 0) {
+      const { checkModel, config, fetchOnClient } = value;
+      const fields = { checkModel, config, fetchOnClient };
+      return this.db
+        .insert(aiProviders)
+        .values(
+          this.values({
+            ...fields,
+            id,
+            keyVaults: await encrypt('{}'),
+            source: this.getProviderSource(id),
+          }),
+        )
+        .onConflictDoUpdate({
+          set: { ...fields, updatedAt: new Date() },
+          ...this.conflictTarget(),
+        });
+    }
+
     // Merge keyVaults with existing values to preserve OAuth tokens
     // when updating from form values that don't include them.
     // The merge seeds from the workspace-scoped row on purpose: provider

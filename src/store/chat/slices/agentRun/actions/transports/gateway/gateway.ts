@@ -29,8 +29,6 @@ import { getLlmExecutorDeclarationFor, getLlmRelayClientId } from '@/services/ll
 import { messageService } from '@/services/message';
 import { shareChatService } from '@/services/shareChat';
 import { topicService } from '@/services/topic';
-import { getAgentStoreState } from '@/store/agent';
-import { agentSelectors } from '@/store/agent/selectors';
 import { consumePendingSandboxSelection } from '@/store/chat/pendingSandboxSelection';
 import { consumePendingTopicRepos } from '@/store/chat/pendingTopicRepos';
 import { topicSelectors } from '@/store/chat/selectors';
@@ -898,11 +896,6 @@ export class GatewayActionImpl {
       userMessage,
     } = params;
 
-    const usageProvider = executionContext.agentShareId
-      ? undefined
-      : agentSelectors.getAgentConfigById(executionContext.subAgentId || executionContext.agentId)(
-          getAgentStoreState(),
-        )?.provider;
     const agentGatewayUrl = getGatewayServerConfig()?.agentGatewayUrl;
     if (!agentGatewayUrl) {
       throw new Error('[Gateway] Cannot execute agent: serverConfig.agentGatewayUrl is missing');
@@ -1372,7 +1365,6 @@ export class GatewayActionImpl {
         context: resolvedMessageContext,
         parentMessageId: result.assistantMessageId,
         parentMessageType: 'assistant',
-        provider: usageProvider,
         runId: gatewayOpId,
         // A member's approval continuation is nested inside the supervisor's
         // run: top-level terminal effects (queue drain, unread, notification)
@@ -1760,10 +1752,6 @@ export class GatewayActionImpl {
         context,
         parentMessageId: assistantMessageId,
         parentMessageType: 'assistant',
-        provider:
-          this.#get().dbMessagesMap[messageMapKey(context)]?.find(
-            (message) => message.id === assistantMessageId,
-          )?.provider ?? undefined,
         runId: gatewayOpId,
         runScope: (context.scope === 'sub_agent' ? 'sub_agent' : 'top_level') as RunScope,
         runtimeType: 'gateway',

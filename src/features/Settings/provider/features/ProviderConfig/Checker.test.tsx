@@ -96,6 +96,21 @@ describe('Checker', () => {
     expect(screen.queryByText('render:ConnectionCheckFailed')).not.toBeInTheDocument();
   });
 
+  it('checks the managed provider and model on the server', async () => {
+    checkProviderConnectivity.mockResolvedValue({ ok: true });
+    render(
+      <CheckerHarness
+        model="test"
+        provider="smai"
+        onAfterCheck={async () => {}}
+        onBeforeCheck={async () => true}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button'));
+    expect(checkProviderConnectivity).toHaveBeenCalledWith('smai', 'test');
+    expect(fetchPresetTaskResult).not.toHaveBeenCalled();
+  });
+
   describe('credentials check mode', () => {
     const renderCredentialsChecker = (onBeforeCheck = async () => true) => {
       const checkErrorRender = vi.fn(({ error }) => (

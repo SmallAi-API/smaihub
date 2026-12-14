@@ -96,3 +96,9 @@ export enum ModelProvider {
 
 /** lowercase key union of the ModelProvider enum, e.g. 'openai' | 'anthropic' | … */
 export type ModelProviderKey = Lowercase<keyof typeof ModelProvider>;
+
+// Keep this list independent of the SDK enum, which includes historical providers.
+export const isManagedProvider = (id: string): boolean =>
+  id === ModelProvider.SMAI || id === ModelProvider.NewAPI;
+
+export const PROVIDER_RESET_VERSION = 'smai-provider-reset-v1';

@@ -7,7 +7,6 @@ export const HOME_INBOX_WIDGET_KEYS = [
   'unread',
   'running',
   'news',
-  'usage',
   'suggestions',
 ] as const;
 
@@ -17,7 +16,7 @@ export type HomeInboxWidgetKey = (typeof HOME_INBOX_WIDGET_KEYS)[number];
 export type HomeWidgetKey = (typeof HOME_WIDGET_KEYS)[number];
 
 /**
- * A flat list of nine switches makes the reader hold the whole page in their
+ * A flat list of switches makes the reader hold the whole page in their
  * head to find one section. The grouping that lets you find one without
  * reading them all is **where the section sits on Home** — you already know
  * which part of the page you want less of, so the panel is read by pointing at
@@ -34,7 +33,7 @@ export type HomeWidgetKey = (typeof HOME_WIDGET_KEYS)[number];
  */
 export const HOME_WIDGET_GROUPS = [
   { key: 'agent', widgets: ['unread', 'needsYou', 'running', 'recents'] },
-  { key: 'rail', widgets: ['goals', 'news', 'usage', 'suggestions'] },
+  { key: 'rail', widgets: ['goals', 'news', 'suggestions'] },
 ] as const satisfies ReadonlyArray<{ key: string; widgets: readonly HomeWidgetKey[] }>;
 
 export type HomeWidgetGroupKey = (typeof HOME_WIDGET_GROUPS)[number]['key'];
@@ -120,6 +119,12 @@ const HOME_DEFAULTS_HISTORY: readonly (typeof HOME_CUSTOMIZE_DEFAULTS)[] = [
       'suggestions',
       'recents',
     ],
+    homeRecentsCount: 5,
+    showHomePortrait: true,
+  },
+  // 3: Minimal with the current seven widgets.
+  {
+    hiddenHomeWidgets: ['goals', 'needsYou', 'unread', 'running', 'news', 'suggestions', 'recents'],
     homeRecentsCount: 5,
     showHomePortrait: true,
   },
@@ -210,16 +215,6 @@ interface HomeVisibilityState {
 }
 
 /**
- * `usage` is a business-slot widget (`useHomeUsageWidgetActive`): deployments
- * without it must not count the key anywhere — not in the customize panel, not
- * in preset/minimal math, not in "can the rail host anything". Otherwise a key
- * the viewer can neither see nor toggle breaks their stored minimal/full
- * preset the day it ships.
- */
-export const effectiveHomeWidgetKeys = (usageActive: boolean): readonly HomeWidgetKey[] =>
-  usageActive ? HOME_WIDGET_KEYS : HOME_WIDGET_KEYS.filter((key) => key !== 'usage');
-
-/**
  * Stored lists can carry keys of sections Home no longer has (the task blocks
  * left with Task mode); only the current keys are ever asked about, so those
  * leftovers are inert rather than counted.
@@ -227,21 +222,14 @@ export const effectiveHomeWidgetKeys = (usageActive: boolean): readonly HomeWidg
 export const isHomeWidgetHidden = (key: HomeWidgetKey, hiddenWidgets: string[]): boolean =>
   hiddenWidgets.includes(key);
 
-const hiddenKeySet = ({ hiddenWidgets }: HomeVisibilityState, usageActive: boolean): Set<string> =>
-  new Set(
-    effectiveHomeWidgetKeys(usageActive).filter((key) => isHomeWidgetHidden(key, hiddenWidgets)),
+export const resolveHomePreset = (state: HomeVisibilityState): HomePresetKey | undefined => {
+  const hidden = new Set(
+    HOME_WIDGET_KEYS.filter((key) => isHomeWidgetHidden(key, state.hiddenWidgets)),
   );
-
-export const resolveHomePreset = (
-  state: HomeVisibilityState,
-  usageActive = false,
-): HomePresetKey | undefined => {
-  const hidden = hiddenKeySet(state, usageActive);
-  const available = new Set<string>(effectiveHomeWidgetKeys(usageActive));
 
   return HOME_PRESET_KEYS.find((key) => {
     const preset = HOME_PRESETS[key];
-    const presetHidden = preset.hiddenWidgets.filter((widget) => available.has(widget));
+    const presetHidden = preset.hiddenWidgets;
 
     return (
       preset.showPortrait === state.showPortrait &&
@@ -256,8 +244,8 @@ export const resolveHomePreset = (
 // one vertically centered block. The portrait sits in that block's header row,
 // so it does not decide the layout. Derived from the switches rather than
 // stored, so it can never disagree with them.
-export const isHomeMinimalLayout = (hiddenWidgets: string[], usageActive = false): boolean =>
-  effectiveHomeWidgetKeys(usageActive).every((key) => isHomeWidgetHidden(key, hiddenWidgets));
+export const isHomeMinimalLayout = (hiddenWidgets: string[]): boolean =>
+  HOME_WIDGET_KEYS.every((key) => isHomeWidgetHidden(key, hiddenWidgets));
 
 // An error banner covers every widget whose content it reports on, not just the
 // one it is named after: the topic feed powers unread AND running, and the briefs

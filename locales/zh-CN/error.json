@@ -180,6 +180,8 @@
   "unknownError.traceIdLabel": "追踪 ID：",
   "unknownError.troubleshoot": "一键排查",
   "unlock.addProxyUrl": "添加 OpenAI 代理地址（可选）",
+  "unlock.apiKey.chatDescription": "输入你的 API 密钥以开始会话",
+  "unlock.apiKey.chatTitle": "使用 {{name}} API 密钥",
   "unlock.apiKey.description": "输入你的 {{name}} API 密钥以开始会话",
   "unlock.apiKey.imageGenerationDescription": "输入你的 {{name}} API 密钥以开始生成",
   "unlock.apiKey.title": "使用自定义 {{name}} API 密钥",

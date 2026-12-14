@@ -11,19 +11,16 @@ interface RailVisibilityInput {
   hiddenWidgets: string[];
   isLogin?: boolean | null;
   showHomeRail?: boolean;
-  usageActive?: boolean;
 }
 
-export const canHostRail = (hiddenWidgets: string[], usageActive?: boolean): boolean =>
-  hasVisibleRailWidget({ ...RAIL_INBOX_PROPS, hiddenWidgets, usageActive });
+export const canHostRail = (hiddenWidgets: string[]): boolean =>
+  hasVisibleRailWidget({ ...RAIL_INBOX_PROPS, hiddenWidgets });
 
 export const resolveRailVisibility = ({
   hiddenWidgets,
   isLogin,
   showHomeRail,
-  usageActive,
-}: RailVisibilityInput): boolean =>
-  Boolean(isLogin && showHomeRail && canHostRail(hiddenWidgets, usageActive));
+}: RailVisibilityInput): boolean => Boolean(isLogin && showHomeRail && canHostRail(hiddenWidgets));
 
 /**
  * The rail hands its space to the main column when it settled empty, and —

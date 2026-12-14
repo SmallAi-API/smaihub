@@ -8,6 +8,7 @@ import { AiProviderModel } from '@/database/models/aiProvider';
 import { router } from '@/libs/trpc/lambda';
 import { serverDatabase } from '@/libs/trpc/lambda/middleware';
 import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
+import { managedProviderId } from '@/server/services/managedProviders';
 import { parseJwtExpiry } from '@/server/services/oauthDeviceFlow';
 import {
   getOAuthService,
@@ -45,7 +46,7 @@ export const oauthDeviceFlowRouter = router({
    * Get current OAuth authentication status for a provider
    */
   getAuthStatus: oauthProcedure
-    .input(z.object({ providerId: z.string() }))
+    .input(z.object({ providerId: managedProviderId }))
     .query(async ({ input, ctx }) => {
       const providerDetail = await ctx.aiProviderModel.getAiProviderById(
         input.providerId,
@@ -75,7 +76,7 @@ export const oauthDeviceFlowRouter = router({
    * Initiate OAuth Device Flow - request a device code
    */
   initiateDeviceCode: oauthWriteProcedure
-    .input(z.object({ providerId: z.string() }))
+    .input(z.object({ providerId: managedProviderId }))
     .mutation(async ({ input }) => {
       const config = getOAuthConfig(input.providerId);
 
@@ -106,7 +107,7 @@ export const oauthDeviceFlowRouter = router({
     .input(
       z.object({
         deviceCode: z.string(),
-        providerId: z.string(),
+        providerId: managedProviderId,
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -189,7 +190,7 @@ export const oauthDeviceFlowRouter = router({
    * Revoke OAuth authorization for a provider
    */
   revokeAuth: oauthWriteProcedure
-    .input(z.object({ providerId: z.string() }))
+    .input(z.object({ providerId: managedProviderId }))
     .mutation(async ({ input, ctx }) => {
       // Clear OAuth tokens and user info from keyVaults
       await ctx.aiProviderModel.updateConfig(

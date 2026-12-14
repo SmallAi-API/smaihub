@@ -7,6 +7,7 @@ import { Alert, Button, Flexbox, Highlighter, Select, Spin } from '@lobehub/ui';
 import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { CircleCheckIcon } from 'lucide-react';
+import { isManagedProvider } from 'model-bank/modelProvider';
 import { type ReactNode } from 'react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -146,10 +147,12 @@ const Checker = memo<ConnectionCheckerProps>(
       setCheckModel(model);
     }, [model]);
 
-    const checkCredentials = async () => {
+    const checkOnServer = async (model?: string) => {
       setLoading(true);
       try {
-        const result = await aiProviderService.checkProviderConnectivity(provider);
+        const result = model
+          ? await aiProviderService.checkProviderConnectivity(provider, model)
+          : await aiProviderService.checkProviderConnectivity(provider);
         if (result.ok) {
           setPass(true);
           return;
@@ -179,7 +182,8 @@ const Checker = memo<ConnectionCheckerProps>(
       setPass(false);
       setError(undefined);
 
-      if (checkMode === 'credentials') return checkCredentials();
+      if (checkMode === 'credentials') return checkOnServer();
+      if (isManagedProvider(provider)) return checkOnServer(checkModel);
 
       let isError = false;
 

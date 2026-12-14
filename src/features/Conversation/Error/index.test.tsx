@@ -2,7 +2,9 @@ import type * as lobechatConstModule from '@lobechat/const';
 import { HeterogeneousAgentSessionErrorCode } from '@lobechat/electron-client-ipc';
 import type * as lobechatTypesModule from '@lobechat/types';
 import { AgentRuntimeErrorType, ChatErrorType } from '@lobechat/types';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MotionProvider } from '@lobehub/ui';
+import { act, fireEvent, render as renderUI, screen, waitFor } from '@testing-library/react';
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +12,7 @@ import { useChatStore } from '@/store/chat';
 
 import ErrorMessageExtra, { useErrorContent } from './index';
 
+const render = (ui: ReactNode) => renderUI(<MotionProvider motion={m}>{ui}</MotionProvider>);
 const navigateMock = vi.fn();
 const updateMessageErrorMock = vi.fn();
 const dynamicComponentPropsMock = vi.hoisted(() => vi.fn());
@@ -208,6 +211,7 @@ vi.mock('@/features/Conversation/store', () => ({
     topicId: (state: { context: typeof conversationContextMock }) => state.context.topicId,
   },
   dataSelectors: {
+    getDbMessageById: () => () => undefined,
     getDisplayMessageById: (id: string) => () => displayMessageMock.get(id),
   },
   useConversationStore: (selector: (state: unknown) => unknown) =>

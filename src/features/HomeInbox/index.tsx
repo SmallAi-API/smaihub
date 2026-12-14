@@ -4,10 +4,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Fragment, memo, type ReactNode, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  useHomeUsageWidget,
-  useHomeUsageWidgetActive,
-} from '@/business/client/features/HomeUsageWidget';
 import AsyncError from '@/components/AsyncError';
 import { BriefCardSkeleton } from '@/features/DailyBrief/BriefCardSkeleton';
 import GroupBlock from '@/features/Home/components/GroupBlock';
@@ -215,13 +211,6 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
   const topics = useHomeInboxTopics(isLogin);
   const recommendationsVisible = useRecommendationsVisible();
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
-
-  // Business-slot widget: `enabled` false while it's toggled off or its column
-  // isn't on the page, so the slot implementation can skip its fetches.
-  const usageActive = useHomeUsageWidgetActive();
-  const usageContent = useHomeUsageWidget(
-    isLogin === true && usageActive && showRailSections && !hiddenWidgets.includes('usage'),
-  );
 
   const { needsYou } = useMemo(() => splitBriefs(briefs), [briefs]);
   // Urgent briefs already waiting in "Needs you" leave the digest; the rest
@@ -479,21 +468,6 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
     });
   }
 
-  // The rail's LAST card, below even the suggestions: usage is passive
-  // reference data, glanceable but never urgent, so it sits under everything
-  // that reports actual work. Same shell as every other rail widget.
-  const usageCard =
-    usageContent &&
-    (isRail ? (
-      <RailCard action={usageContent.action} title={t('inbox.usage.title')}>
-        {usageContent.node}
-      </RailCard>
-    ) : (
-      <GroupBlock actionAlwaysVisible action={usageContent.action} title={t('inbox.usage.title')}>
-        {usageContent.node}
-      </GroupBlock>
-    ));
-
   const visibleSections = filterHiddenWidgetSections(sections, hiddenWidgets);
 
   // Still waiting on a feed that may yet fill the rail: keep its place with the
@@ -504,7 +478,7 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
     (!showRailSections || Boolean(dayNews) || Boolean(newsSync.error));
   const railState = resolveRailContentState({
     feedsSettled: railFeedsSettled,
-    hasCards: visibleSections.length > 0 || recommendationsVisible || Boolean(usageCard),
+    hasCards: visibleSections.length > 0 || recommendationsVisible,
   });
   // Rendered by every rail return path below, so the page always hears it.
   const railReporter =
@@ -516,11 +490,10 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
     if (isMain) return null;
 
     if (isRail) {
-      if (recommendationsVisible || usageCard)
+      if (recommendationsVisible)
         return (
           <Flexbox gap={contentGap}>
-            {recommendationsVisible && <Recommendations variant={'rail'} />}
-            {usageCard}
+            <Recommendations variant={'rail'} />
             {railReporter}
           </Flexbox>
         );
@@ -540,16 +513,11 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
     // With no titled block above it, the bare recommendations list doesn't need
     // the full section gap below the input area — offset the parent's gap so it
     // sits closer to the input.
-    return (
-      <>
-        {recommendationsVisible && (
-          <Flexbox style={{ marginBlockStart: -24 }}>
-            <Recommendations />
-          </Flexbox>
-        )}
-        {usageCard}
-      </>
-    );
+    return recommendationsVisible ? (
+      <Flexbox style={{ marginBlockStart: -24 }}>
+        <Recommendations />
+      </Flexbox>
+    ) : null;
   }
 
   return (
@@ -621,7 +589,6 @@ const HomeInbox = memo<HomeInboxProps>((props) => {
       )}
 
       {!isMain && <Recommendations variant={variant} />}
-      {usageCard}
       {railReporter}
     </Flexbox>
   );

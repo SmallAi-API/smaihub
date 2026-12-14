@@ -372,6 +372,7 @@ export interface AiProviderDetailItem {
   description?: string;
   enabled: boolean;
   fetchOnClient?: boolean;
+  hasApiKey?: boolean;
   /**
    * provider's website url
    */

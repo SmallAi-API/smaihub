@@ -4,8 +4,10 @@ import { BRANDING_PROVIDER } from '@lobechat/business-const';
 import { AES_GCM_URL, BASE_PROVIDER_DOC_URL, FORM_STYLE } from '@lobechat/const';
 import { type ChatMessageError } from '@lobechat/types';
 import {
+  ActionIcon,
   Avatar,
   Center,
+  confirmModal,
   cssVar,
   Flexbox,
   Icon,
@@ -13,6 +15,7 @@ import {
   Spin,
   stopPropagation,
   Switch,
+  toast,
   Tooltip,
 } from '@lobehub/ui';
 import {
@@ -28,8 +31,9 @@ import { media } from '@lobehub/ui/stylex/media.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { useDebounceFn } from 'ahooks';
 import { get, set } from 'es-toolkit/compat';
-import { InfoIcon, LockIcon } from 'lucide-react';
+import { InfoIcon, LockIcon, Trash2Icon } from 'lucide-react';
 import { AiProviderBaseURLSchema } from 'model-bank/aiProvider';
+import { isManagedProvider } from 'model-bank/modelProvider';
 import { type ReactNode } from 'react';
 import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -67,6 +71,9 @@ const styles = stylex.create({
     textAlign: 'center',
     opacity: { 'default': 0.66, ':hover': 1 },
     transition: `opacity 0.2s ${sxVar.motionEaseInOut}`,
+  },
+  apiKeyInput: {
+    display: { 'default': null, '::-ms-reveal': 'none' },
   },
   form: {
     width: { default: null, [media.sm]: '100%' },
@@ -137,6 +144,9 @@ const ProviderConfig = memo<ProviderConfigProps>(
     const { allowed: canManageProvider } = usePermission('manage_provider_key');
     const [checkError, setCheckError] = useState<ChatMessageError>();
 
+    const managed = isManagedProvider(id);
+    const [inputVersion, setInputVersion] = useState(0);
+    const pendingKeySave = useRef<Promise<void> | null>(null);
     const isOAuthProvider = authType === 'oauthDeviceFlow';
 
     // Query OAuth authentication status (only for OAuth providers)
@@ -210,10 +220,11 @@ const ProviderConfig = memo<ProviderConfigProps>(
       if (!shouldInitialize) return;
 
       // Merge data from both sources to ensure all fields are initialized correctly
-      // data: contains basic info like apiKey, baseURL, fetchOnClient
+      // A cached detail from an older client must not prefill a managed key.
       // providerRuntimeConfig: contains nested config like enableResponseApi
       const mergedData = {
         ...data,
+        ...(managed && { keyVaults: {} }),
         ...(providerRuntimeConfig?.config && { config: providerRuntimeConfig.config }),
       };
 
@@ -221,7 +232,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
       // leak old values when the next provider has empty credentials.
       form.reset(mergedData);
       lastInitializedIdRef.current = id;
-    }, [isLoading, id, data, providerRuntimeConfig, form]);
+    }, [isLoading, id, data, providerRuntimeConfig, form, managed]);
 
     // Flag to indicate if a connection test is in progress
     const isCheckingConnection = useRef(false);
@@ -257,6 +268,21 @@ const ProviderConfig = memo<ProviderConfigProps>(
       await useAiInfraStore.getState().refreshAiProviderRuntimeState();
     }, []);
 
+    const saveKey = async (apiKey: string | null) => {
+      if (!canManageProvider || pendingKeySave.current || (apiKey !== null && !apiKey?.trim()))
+        return;
+      const save = updateAiProviderConfig(id, { keyVaults: { apiKey } });
+      pendingKeySave.current = save;
+      try {
+        await save;
+        setInputVersion((version) => version + 1);
+      } catch {
+        toast.error(t('providerModels.config.apiKey.saveError'));
+      } finally {
+        pendingKeySave.current = null;
+      }
+    };
+
     const apiKeyItem: FormFieldProps[] =
       !showApiKey || isOAuthProvider
         ? []
@@ -267,13 +293,36 @@ const ProviderConfig = memo<ProviderConfigProps>(
               ) : (
                 <FormPassword
                   autoComplete={'new-password'}
-                  disabled={!canManageProvider}
-                  placeholder={t('providerModels.config.apiKey.placeholder', { name })}
-                  suffix={
-                    configUpdating && (
-                      <Spin size="small" style={{ color: cssVar.colorTextTertiary }} />
-                    )
+                  classNames={{ input: stylex.props(styles.apiKeyInput).className }}
+                  disabled={!canManageProvider || (managed && configUpdating)}
+                  key={id + ':' + inputVersion}
+                  visibilityToggle={false}
+                  placeholder={
+                    managed && data?.hasApiKey
+                      ? t('providerModels.config.apiKey.saved')
+                      : t('providerModels.config.apiKey.placeholder', { name })
                   }
+                  suffix={
+                    configUpdating ? (
+                      <Spin size="small" style={{ color: cssVar.colorTextTertiary }} />
+                    ) : managed && data?.hasApiKey && canManageProvider ? (
+                      <ActionIcon
+                        aria-label={t('providerModels.config.apiKey.remove')}
+                        icon={Trash2Icon}
+                        size="small"
+                        title={t('providerModels.config.apiKey.remove')}
+                        onClick={() =>
+                          confirmModal({
+                            content: t('providerModels.config.apiKey.removeConfirm', { name }),
+                            okButtonProps: { danger: true },
+                            okText: t('providerModels.config.apiKey.remove'),
+                            onOk: () => saveKey(null),
+                          })
+                        }
+                      />
+                    ) : undefined
+                  }
+                  {...(managed && { onChange: saveKey })}
                 />
               ),
               desc: apiKeyUrl ? (
@@ -292,7 +341,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
                 t(`providerModels.config.apiKey.desc`, { name })
               ),
               label: t(`providerModels.config.apiKey.title`),
-              name: `${KeyVaultsConfigKey}.${LLMProviderApiTokenKey}`,
+              name: managed ? undefined : `${KeyVaultsConfigKey}.${LLMProviderApiTokenKey}`,
             },
           ]);
 
@@ -356,6 +405,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
      * 4. There is an apikey provided by user
      */
     const showClientFetch =
+      !managed &&
       !disableBrowserRequest &&
       (defaultShowBrowserRequest ||
         (showEndpoint && isProviderEndpointNotEmpty) ||
@@ -413,14 +463,11 @@ const ProviderConfig = memo<ProviderConfigProps>(
                   const { valid } = await form.validate();
                   if (!valid) return false;
 
-                  // Set connection test state to prevent duplicate requests from onValuesChange
+                  if (managed && pendingKeySave.current) await pendingKeySave.current;
+                  cancelDebouncedHandleValueChange();
+                  const values = normalizeValues(pickFieldValues(form.getValues()));
+                  if (Object.keys(values).length > 0) await updateAiProviderConfig(id, values);
                   isCheckingConnection.current = true;
-                  // Proactively save the latest form values to ensure fetchAiProviderRuntimeState retrieves up-to-date data
-                  await updateAiProviderConfig(
-                    id,
-                    normalizeValues(pickFieldValues(form.getValues())),
-                  );
-
                   return true;
                 }}
               />

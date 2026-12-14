@@ -100,7 +100,6 @@
   "dashboard.customize.widget.running": "運行中",
   "dashboard.customize.widget.suggestions": "建議",
   "dashboard.customize.widget.unread": "未讀",
-  "dashboard.customize.widget.usage": "用量與配額",
   "dashboard.empty.plan.description": "將結果分解為明確的下一步",
   "dashboard.empty.plan.prompt": "幫我制定一個實用的計劃：",
   "dashboard.empty.plan.title": "制定計劃",
@@ -161,7 +160,6 @@
   "inbox.unread.followUpPlaceholder": "回覆以繼續此任務…",
   "inbox.unread.title": "未讀",
   "inbox.unread.viewChat": "查看聊天",
-  "inbox.usage.title": "使用量與配額",
   "project.create": "新增專案",
   "project.deleteConfirm": "此專案將被刪除且無法恢復。確認以繼續。",
   "recommendations.heteroAgent.cta": "新增代理人",
@@ -219,13 +217,5 @@
   "team.summary.needsHuman": "等待人員處理",
   "team.summary.running": "執行中",
   "team.window_one": "{{count}} 小時",
-  "team.window_other": "{{count}} 小時",
-  "usage.billingQuota": "計費點數",
-  "usage.details": "詳細資訊",
-  "usage.refresh": "重新整理配額",
-  "usage.remainingProgress": "金鑰剩餘配額",
-  "usage.topics": "主題",
-  "usage.unlimited": "無限制",
-  "usage.unlimitedHint": "此金鑰沒有配額限制。帳戶餘額和方案限制仍然適用。",
-  "usage.updatedAt": "更新於 {{time}}"
+  "team.window_other": "{{count}} 小時"
 }

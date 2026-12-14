@@ -1,5 +1,4 @@
 import { isOfficialProvider, OFFICIAL_PROVIDER_DISABLE_ERROR } from '@lobechat/business-const';
-import { isFullAccessApiKey } from '@lobechat/const/apiKeyScope';
 import {
   HETEROGENEOUS_PROVIDER_BINDING_AGENT_TYPES,
   type HeterogeneousProviderBindingRuntime,
@@ -7,6 +6,7 @@ import {
 } from '@lobechat/heterogeneous-agents';
 import { RequestTrigger } from '@lobechat/types';
 import { TRPCError } from '@trpc/server';
+import { isManagedProvider, PROVIDER_RESET_VERSION } from 'model-bank/modelProvider';
 import { getDefaultModelProviderList } from 'model-bank/modelProviders';
 import { z } from 'zod';
 
@@ -26,14 +26,18 @@ import { initModelRuntimeForRequest } from '@/server/modules/AgentRuntime/llmRel
 import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
 import { initModelRuntimeFromDB } from '@/server/modules/ModelRuntime';
 import { getUserScopedAiProviderRuntimeState } from '@/server/services/aiProviderAccess';
-import { smaiUsageService } from '@/server/services/smaiUsage';
+import {
+  managedEntries,
+  managedProviderId,
+  managedRuntime,
+  requireManagedProvider,
+} from '@/server/services/managedProviders';
 import { type AiProviderDetailItem, type AiProviderRuntimeState } from '@/types/aiProvider';
 import {
   CreateAiProviderSchema,
   UpdateAiProviderConfigSchema,
   UpdateAiProviderSchema,
 } from '@/types/aiProvider';
-import type { SmaiUsageResult } from '@/types/smaiUsage';
 import { type ProviderConfig } from '@/types/user/settings';
 
 const aiProviderProcedure = wsCompatProcedure.use(serverDatabase).use(async (opts) => {
@@ -53,10 +57,19 @@ const aiProviderProcedure = wsCompatProcedure.use(serverDatabase).use(async (opt
       aiModelModel: new AiModelModel(ctx.serverDB, ctx.userId, ctx.workspaceId ?? undefined),
       aiProviderModel: new AiProviderModel(ctx.serverDB, ctx.userId, ctx.workspaceId ?? undefined),
       gateKeeper,
-      personalAiProviderModel: new AiProviderModel(ctx.serverDB, ctx.userId),
       userModel: new UserModel(ctx.serverDB, ctx.userId),
     },
   });
+});
+
+const publicRuntimeConfig = ({
+  config,
+  settings,
+}: AiProviderRuntimeState['runtimeConfig'][string]) => ({
+  config,
+  fetchOnClient: false,
+  keyVaults: {},
+  settings,
 });
 
 const resolveProviderBindingAgentTypes = (
@@ -77,18 +90,13 @@ const resolveProviderBindingAgentTypes = (
     ]),
   );
 
-/**
- * A provider error keeps its reason under `error.message` (e.g. a device-only provider
- * checked from the CLI with no tab to run it); the type alone does not tell the user what to do.
- */
-const formatConnectivityError = (error: any): string => {
-  const errorType = error?.errorType || error?.type;
-  const reason = typeof error?.error?.message === 'string' ? error.error.message : undefined;
+// Metadata queries should never decrypt the vault, including old plaintext rows.
+const skipCredentials = async () => ({});
 
-  if (errorType) return reason ? `${errorType}: ${reason}` : errorType;
-  if (typeof error === 'string') return error;
-
-  return error?.message || (typeof error === 'object' ? JSON.stringify(error) : String(error));
+// Upstream exceptions can include request headers or the rejected credential.
+const connectivityError = (error: unknown) => {
+  const type = (error as { errorType?: unknown } | null)?.errorType;
+  return type === 'InvalidProviderAPIKey' ? 'InvalidProviderAPIKey' : 'ConnectionCheckFailed';
 };
 
 export const aiProviderRouter = router({
@@ -96,16 +104,12 @@ export const aiProviderRouter = router({
     .use(withScopedPermission('ai_provider:update'))
     .input(
       z.object({
-        id: z.string(),
+        id: managedProviderId,
         model: z.string().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      // Get the provider detail to find checkModel
-      const detail = await ctx.aiInfraRepos.getAiProviderDetail(
-        input.id,
-        KeyVaultsGateKeeper.getUserKeyVaults,
-      );
+      const detail = await ctx.aiInfraRepos.getAiProviderDetail(input.id, skipCredentials);
 
       // Providers without chat models verify the key through the runtime's
       // credential check instead of a chat round-trip, unless a model is asked for.
@@ -126,10 +130,13 @@ export const aiProviderRouter = router({
             return { error: 'This provider does not support a credential check.', ok: false };
           }
 
-          return { ok: true, ...result };
-        } catch (error: any) {
-          const errorType: string | undefined = error?.errorType || error?.type;
-          return { error: formatConnectivityError(error), errorType, ok: false };
+          return {
+            ok: true,
+            ...(typeof result.balance === 'number' && { balance: result.balance }),
+          };
+        } catch (error) {
+          const errorType = connectivityError(error);
+          return { error: errorType, errorType, ok: false };
         }
       }
 
@@ -163,39 +170,26 @@ export const aiProviderRouter = router({
         if (response.ok) {
           const body = await response.text();
           const relayedError = /^event: error\ndata: (.*)$/m.exec(body);
-          if (relayedError) return { error: relayedError[1], model, ok: false };
-
+          if (relayedError) return { error: 'ConnectionCheckFailed', model, ok: false };
           return { model, ok: true };
         }
 
-        const errorBody = await response.text();
-        return { error: errorBody, model, ok: false, status: response.status };
-      } catch (error: any) {
-        return { error: formatConnectivityError(error), model, ok: false };
+        return { error: 'ConnectionCheckFailed', model, ok: false, status: response.status };
+      } catch (error) {
+        const errorType = connectivityError(error);
+        return { error: errorType, errorType, model, ok: false };
       }
     }),
 
   createAiProvider: aiProviderProcedure
     .use(withScopedPermission('ai_provider:create'))
     .input(CreateAiProviderSchema)
-    .mutation(async ({ input, ctx }) => {
-      try {
-        const data = await ctx.aiProviderModel.create(input, ctx.gateKeeper.encrypt);
-        return data?.id;
-      } catch (error: any) {
-        const pgErrorCode = error?.cause?.cause?.code || error?.cause?.code || error?.code;
-        if (pgErrorCode === '23505') {
-          throw new TRPCError({
-            code: 'CONFLICT',
-            message: `Provider "${input.id}" already exists`,
-          });
-        }
-        throw error;
-      }
+    .mutation(async (): Promise<string | undefined> => {
+      throw new TRPCError({ code: 'FORBIDDEN' });
     }),
 
   getAiProviderById: aiProviderProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: managedProviderId }))
 
     .query(async ({ input, ctx }): Promise<AiProviderDetailItem | undefined> => {
       const detail = await ctx.aiInfraRepos.getAiProviderDetail(
@@ -203,16 +197,18 @@ export const aiProviderRouter = router({
         KeyVaultsGateKeeper.getUserKeyVaults,
       );
 
-      // restricted API keys must not exfiltrate decrypted provider credentials
-      if (detail && ctx.apiKeyScopes !== undefined && !isFullAccessApiKey(ctx.apiKeyScopes)) {
-        return { ...detail, keyVaults: undefined };
-      }
-
-      return detail;
+      if (!detail) return;
+      const { keyVaults, ...metadata } = detail;
+      const apiKey = keyVaults?.apiKey;
+      return {
+        ...metadata,
+        fetchOnClient: false,
+        hasApiKey: typeof apiKey === 'string' && apiKey.split(',').some((key) => key.trim()),
+      };
     }),
 
   getAiProviderList: aiProviderProcedure.query(async ({ ctx }) => {
-    return await ctx.aiInfraRepos.getAiProviderList();
+    return (await ctx.aiInfraRepos.getAiProviderList()).filter(({ id }) => isManagedProvider(id));
   }),
 
   getAiProviderRuntimeState: aiProviderProcedure
@@ -220,47 +216,35 @@ export const aiProviderRouter = router({
     .query(async ({ ctx }): Promise<AiProviderRuntimeState> => {
       const [scopedState, modelReasoningConfigs] = await Promise.all([
         getUserScopedAiProviderRuntimeState(ctx.userId, () =>
-          ctx.aiInfraRepos.getAiProviderRuntimeState(KeyVaultsGateKeeper.getUserKeyVaults),
+          ctx.aiInfraRepos.getAiProviderRuntimeState(skipCredentials).then(managedRuntime),
         ),
         // Loaded here rather than in the shared runtime-state loader: only the
         // client model list needs it, and server-side callers skip the query
         ctx.aiModelModel.getAllModelReasoningConfigs(),
       ]);
-      const state = { ...scopedState, modelReasoningConfigs };
-      const providerBindingAgentTypes = resolveProviderBindingAgentTypes(state);
-
-      // restricted API keys must not exfiltrate decrypted provider credentials
-      if (ctx.apiKeyScopes !== undefined && !isFullAccessApiKey(ctx.apiKeyScopes)) {
-        return {
-          ...state,
-          providerBindingAgentTypes,
-          runtimeConfig: Object.fromEntries(
-            Object.entries(state.runtimeConfig).map(([id, config]) => [
-              id,
-              { ...config, keyVaults: {} },
-            ]),
-          ),
-        };
-      }
-
-      return { ...state, providerBindingAgentTypes };
+      const state = {
+        ...scopedState,
+        modelReasoningConfigs: managedEntries(modelReasoningConfigs ?? {}),
+      };
+      const runtimeConfig = Object.fromEntries(
+        Object.entries(state.runtimeConfig).map(([id, config]) => [
+          id,
+          publicRuntimeConfig(config),
+        ]),
+      );
+      const publicState = { ...state, runtimeConfig };
+      return {
+        ...publicState,
+        providerBindingAgentTypes: resolveProviderBindingAgentTypes(publicState),
+      };
     }),
 
-  /**
-   * Narrow credential-bearing endpoint for Desktop-local heterogeneous-agent
-   * bindings. Desktop main calls this with the current OIDC identity and no
-   * workspace scope — provider binding is personal-agent/local-execution only
-   * (`selectRuntimeType` rejects API-mode runs for workspace agents, even for
-   * the author who can spawn them in-process) — and
-   * renderer IPC receives only the provider/model reference. `enabledModels`
-   * makes Desktop main the authority on model availability instead of the
-   * renderer's possibly stale store state.
-   */
+  // Desktop clients receive model metadata only. Saved credentials stay on the server.
   getProviderBindingRuntime: aiProviderProcedure
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: managedProviderId }))
     .mutation(async ({ input, ctx }): Promise<HeterogeneousProviderBindingRuntime> => {
       const state = await getUserScopedAiProviderRuntimeState(ctx.userId, () =>
-        ctx.aiInfraRepos.getAiProviderRuntimeState(KeyVaultsGateKeeper.getUserKeyVaults),
+        ctx.aiInfraRepos.getAiProviderRuntimeState(skipCredentials).then(managedRuntime),
       );
       const enabled = state.enabledAiProviders.some(({ id }) => id === input.id);
       const runtimeConfig = state.runtimeConfig[input.id];
@@ -281,38 +265,12 @@ export const aiProviderRouter = router({
           }),
         );
 
-      if (ctx.apiKeyScopes !== undefined && !isFullAccessApiKey(ctx.apiKeyScopes)) {
-        return {
-          enabled,
-          enabledModels,
-          runtimeConfig: runtimeConfig ? { ...runtimeConfig, keyVaults: {} } : undefined,
-        };
-      }
-
-      return { enabled, enabledModels, runtimeConfig };
+      return {
+        enabled,
+        enabledModels,
+        runtimeConfig: runtimeConfig ? publicRuntimeConfig(runtimeConfig) : undefined,
+      };
     }),
-
-  getSmaiUsage: aiProviderProcedure.query(async ({ ctx }): Promise<SmaiUsageResult> => {
-    if (ctx.apiKeyScopes !== undefined && !isFullAccessApiKey(ctx.apiKeyScopes)) {
-      return { available: false, reason: 'not_configured' };
-    }
-    try {
-      const provider = await ctx.personalAiProviderModel.getAiProviderById(
-        'smai',
-        KeyVaultsGateKeeper.getUserKeyVaults,
-      );
-      if (!provider?.enabled) return { available: false, reason: 'not_configured' };
-      return await smaiUsageService.getUsage({
-        apiKey:
-          typeof provider.keyVaults?.apiKey === 'string' ? provider.keyVaults.apiKey : undefined,
-        baseURL:
-          typeof provider.keyVaults?.baseURL === 'string' ? provider.keyVaults.baseURL : undefined,
-        userId: ctx.userId,
-      });
-    } catch {
-      return { available: false, reason: 'unavailable' };
-    }
-  }),
 
   // Provider rows carry workspace-shared credentials and the model-layer where is
   // workspace-wide, so destructive/config writes are Admin-or-higher in workspace mode
@@ -320,7 +278,7 @@ export const aiProviderRouter = router({
   removeAiProvider: aiProviderProcedure
     .use(withScopedPermission('ai_provider:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ id: z.string() }))
+    .input(z.object({ id: managedProviderId }))
     .mutation(async ({ input, ctx }) => {
       return ctx.aiProviderModel.delete(input.id);
     }),
@@ -341,6 +299,7 @@ export const aiProviderRouter = router({
         });
       }
 
+      requireManagedProvider(input.id);
       return ctx.aiProviderModel.toggleProviderEnabled(input.id, input.enabled);
     }),
 
@@ -349,7 +308,7 @@ export const aiProviderRouter = router({
     .use(requireWorkspaceRoleWhenScoped('admin'))
     .input(
       z.object({
-        id: z.string(),
+        id: managedProviderId,
         value: UpdateAiProviderSchema,
       }),
     )
@@ -362,14 +321,33 @@ export const aiProviderRouter = router({
     .use(requireWorkspaceRoleWhenScoped('admin'))
     .input(
       z.object({
-        id: z.string(),
+        id: managedProviderId,
+        resetVersion: z.string().optional(),
         value: UpdateAiProviderConfigSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      if (input.value.keyVaults && input.resetVersion !== PROVIDER_RESET_VERSION) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message: 'Reload provider settings before saving credentials.',
+        });
+      }
+      const { keyVaults, ...settings } = input.value;
+      const apiKey = keyVaults?.apiKey;
+      if (apiKey != null && typeof apiKey !== 'string') {
+        throw new TRPCError({ code: 'BAD_REQUEST' });
+      }
+
+      // An empty write-only field leaves the stored key untouched. Only null removes it.
+      const replaceKey = apiKey === null || apiKey?.split(',').some((key) => key.trim());
       return ctx.aiProviderModel.updateConfig(
         input.id,
-        input.value,
+        {
+          ...settings,
+          ...(settings.fetchOnClient != null && { fetchOnClient: false }),
+          ...(replaceKey && { keyVaults: { apiKey } }),
+        },
         ctx.gateKeeper.encrypt,
         KeyVaultsGateKeeper.getUserKeyVaults,
       );
@@ -381,7 +359,7 @@ export const aiProviderRouter = router({
       z.object({
         sortMap: z.array(
           z.object({
-            id: z.string(),
+            id: managedProviderId,
             sort: z.number(),
           }),
         ),

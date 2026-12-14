@@ -244,7 +244,11 @@ export function registerProviderCommand(program: Command) {
         if (options.checkModel !== undefined) input.checkModel = options.checkModel;
         if (options.fetchOnClient !== undefined) input.fetchOnClient = options.fetchOnClient;
 
-        await client.aiProvider.updateAiProviderConfig.mutate({ id, value: input as any });
+        await client.aiProvider.updateAiProviderConfig.mutate({
+          id,
+          resetVersion: 'smai-provider-reset-v1',
+          value: input as any,
+        });
         console.log(`${pc.green('✓')} Updated config for provider ${pc.bold(id)}`);
       },
     );

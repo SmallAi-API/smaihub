@@ -1,3 +1,5 @@
+import { PROVIDER_RESET_VERSION } from 'model-bank/modelProvider';
+
 import { lambdaClient } from '@/libs/trpc/client';
 import {
   type AiProviderDetailItem,
@@ -6,7 +8,6 @@ import {
   type CreateAiProviderParams,
   type UpdateAiProviderConfigParams,
 } from '@/types/aiProvider';
-import type { SmaiUsageResult } from '@/types/smaiUsage';
 
 export class AiProviderService {
   /**
@@ -30,10 +31,6 @@ export class AiProviderService {
     return lambdaClient.aiProvider.getAiProviderById.query({ id });
   };
 
-  getSmaiUsage = async (): Promise<SmaiUsageResult> => {
-    return lambdaClient.aiProvider.getSmaiUsage.query();
-  };
-
   toggleProviderEnabled = async (id: string, enabled: boolean) => {
     return lambdaClient.aiProvider.toggleProviderEnabled.mutate({ enabled, id });
   };
@@ -43,7 +40,11 @@ export class AiProviderService {
   };
 
   updateAiProviderConfig = async (id: string, value: UpdateAiProviderConfigParams) => {
-    return lambdaClient.aiProvider.updateAiProviderConfig.mutate({ id, value });
+    return lambdaClient.aiProvider.updateAiProviderConfig.mutate({
+      id,
+      resetVersion: PROVIDER_RESET_VERSION,
+      value,
+    });
   };
 
   updateAiProviderOrder = async (items: AiProviderSortMap[]) => {

@@ -32,7 +32,7 @@ import type {
  */
 
 /** The provider list is one per scope (`aiProviderList`). */
-export const AI_PROVIDER_LIST_KEY = 'all';
+export const AI_PROVIDER_LIST_KEY = 'managed-v1';
 
 /** The provider list of the active scope (`aiProviderList`). Secret-free. */
 export const aiProviderListResource = defineReplica<Record<string, never>, AiProviderListItem[]>({

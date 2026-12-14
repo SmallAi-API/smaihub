@@ -1,7 +1,6 @@
 import { createStaticStyles, Flexbox } from '@lobehub/ui';
 import { memo, type ReactNode } from 'react';
 
-import { useHomeUsageWidgetActive } from '@/business/client/features/HomeUsageWidget';
 import NavHeader from '@/features/NavHeader';
 import { useGlobalStore } from '@/store/global';
 import { systemStatusSelectors } from '@/store/global/selectors';
@@ -37,7 +36,6 @@ const HomeNavHeader = memo<HomeNavHeaderProps>(({ showControls = true, tabs }) =
     systemStatusSelectors.isStatusInit(s),
   ]);
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
-  const usageActive = useHomeUsageWidgetActive();
 
   return (
     <NavHeader
@@ -47,7 +45,7 @@ const HomeNavHeader = memo<HomeNavHeaderProps>(({ showControls = true, tabs }) =
         showControls && isLogin && isStatusInit ? (
           <Flexbox horizontal align={'center'} gap={4}>
             <CustomizeButton />
-            {canHostRail(hiddenWidgets, usageActive) && (
+            {canHostRail(hiddenWidgets) && (
               <RailToggle railVisible={showHomeRail} onToggle={toggleHomeRail} />
             )}
           </Flexbox>

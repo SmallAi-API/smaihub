@@ -8,7 +8,7 @@ export type RailContentState = 'empty' | 'filled' | 'pending';
 interface RailContentInput {
   /** Every feed that may fill the rail has answered (with data or an error). */
   feedsSettled: boolean;
-  /** A section, recommendation or usage card is on screen. */
+  /** A section or recommendation is on screen. */
   hasCards: boolean;
 }
 

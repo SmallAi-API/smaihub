@@ -100,7 +100,6 @@
   "dashboard.customize.widget.running": "进行中",
   "dashboard.customize.widget.suggestions": "推荐",
   "dashboard.customize.widget.unread": "未读",
-  "dashboard.customize.widget.usage": "用量与配额",
   "dashboard.empty.plan.description": "把目标拆解为清晰、可执行的下一步",
   "dashboard.empty.plan.prompt": "帮我为以下目标制定一份切实可行的计划：",
   "dashboard.empty.plan.title": "制定计划",
@@ -161,7 +160,6 @@
   "inbox.unread.followUpPlaceholder": "回复以继续这次运行…",
   "inbox.unread.title": "未读",
   "inbox.unread.viewChat": "查看聊天",
-  "inbox.usage.title": "用量与配额",
   "project.create": "新建项目",
   "project.deleteConfirm": "此项目将被删除且无法恢复。确认继续。",
   "recommendations.heteroAgent.cta": "添加智能体",
@@ -219,13 +217,5 @@
   "team.summary.needsHuman": "等待人工处理",
   "team.summary.running": "运行中",
   "team.window_one": "{{count}} 小时",
-  "team.window_other": "{{count}} 小时",
-  "usage.billingQuota": "计费额度",
-  "usage.details": "详情",
-  "usage.refresh": "刷新额度",
-  "usage.remainingProgress": "密钥剩余额度",
-  "usage.topics": "话题",
-  "usage.unlimited": "无限制",
-  "usage.unlimitedHint": "此密钥没有额度限制。账户余额和套餐限制仍然适用。",
-  "usage.updatedAt": "更新于 {{time}}"
+  "team.window_other": "{{count}} 小时"
 }

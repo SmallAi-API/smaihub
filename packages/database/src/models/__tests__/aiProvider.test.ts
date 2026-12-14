@@ -276,6 +276,18 @@ describe('AiProviderModel', () => {
   });
 
   describe('updateConfig', () => {
+    it('does not read or overwrite a saved vault for a model-only change', async () => {
+      const providerId = 'smai';
+      const row = customProviderRow(providerId, { apiKey: 'test-key' });
+      await serverDB.insert(aiProviders).values(row);
+      const decrypt = vi.fn();
+      await aiProviderModel.updateConfig(providerId, { checkModel: 'model' }, undefined, decrypt);
+      const updated = await aiProviderModel.findById(providerId);
+      expect(decrypt).not.toHaveBeenCalled();
+      expect(updated?.keyVaults).toBe(row.keyVaults);
+      expect(updated?.checkModel).toBe('model');
+    });
+
     it('should update provider config with encryption and merge keyVaults', async () => {
       const providerId = 'aihubmix';
       await serverDB.insert(aiProviders).values({

@@ -10,7 +10,6 @@ import { AiInfraRepos } from '@/database/repositories/aiInfra';
 import { getServerGlobalConfig } from '@/server/globalConfig';
 import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
 import { initModelRuntimeFromDB } from '@/server/modules/ModelRuntime';
-import { smaiUsageService } from '@/server/services/smaiUsage';
 import { type AiProviderDetailItem, type AiProviderRuntimeState } from '@/types/aiProvider';
 
 import { aiProviderRouter } from '../aiProvider';
@@ -27,7 +26,6 @@ vi.mock('@/database/repositories/aiInfra');
 vi.mock('@/database/models/aiModel');
 vi.mock('@/database/models/aiProvider');
 vi.mock('@/database/models/user');
-vi.mock('@/server/services/smaiUsage', () => ({ smaiUsageService: { getUsage: vi.fn() } }));
 vi.mock('@/server/modules/ModelRuntime', () => ({
   initModelRuntimeFromDB: vi.fn(),
 }));
@@ -56,7 +54,7 @@ vi.mock('@lobechat/business-const', async () => {
 
 describe('aiProviderRouter', () => {
   const mockUserId = 'test-user-id';
-  const mockProviderId = 'test-provider-id';
+  const mockProviderId = 'newapi';
   const mockEncrypt = vi.fn();
   const mockDecrypt = vi.fn();
 
@@ -142,7 +140,7 @@ describe('aiProviderRouter', () => {
       const result = await caller.checkProviderConnectivity({ id: mockProviderId });
 
       expect(result).toEqual({
-        error: '{"errorType":"OllamaServiceUnavailable"}',
+        error: 'ConnectionCheckFailed',
         model: 'gpt-4',
         ok: false,
       });
@@ -155,16 +153,28 @@ describe('aiProviderRouter', () => {
         .mockResolvedValue({ ...mockProviderDetail, checkModel: 'qwen3:1.7b' });
 
       const caller = aiProviderRouter.createCaller(createMockContext());
-      const result = await caller.checkProviderConnectivity({ id: 'ollama' });
+      const result = await caller.checkProviderConnectivity({ id: 'newapi' });
 
-      // The type alone does not tell a CLI user what to do; the reason does.
       expect(result).toEqual({
-        error:
-          "ClientLlmExecutorUnavailable: ollama runs on the user's device, and no open LobeHub tab is attached to this request to run it.",
+        error: 'ConnectionCheckFailed',
+        errorType: 'ConnectionCheckFailed',
         model: 'qwen3:1.7b',
         ok: false,
       });
       expect(initModelRuntimeFromDB).not.toHaveBeenCalled();
+    });
+
+    it('never forwards an upstream error body that echoes credentials', async () => {
+      vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi
+        .fn()
+        .mockResolvedValue(mockProviderDetail);
+      vi.mocked(initModelRuntimeFromDB).mockResolvedValue({
+        chat: vi.fn().mockResolvedValue(new Response('private-key', { status: 401 })),
+      } as any);
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      const result = await caller.checkProviderConnectivity({ id: 'smai', model: 'test' });
+      expect(result).toMatchObject({ ok: false, status: 401 });
+      expect(JSON.stringify(result)).not.toContain('private-key');
     });
 
     describe('credentials check mode', () => {
@@ -173,7 +183,7 @@ describe('aiProviderRouter', () => {
         const mockCheckCredentials = vi.fn().mockResolvedValue({ balance: 100.5 });
         vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
           ...mockProviderDetail,
-          id: 'fal',
+          id: 'newapi',
           settings: { checkMode: 'credentials' },
           source: 'builtin',
         });
@@ -183,17 +193,17 @@ describe('aiProviderRouter', () => {
         } as any);
 
         const caller = aiProviderRouter.createCaller(createMockContext());
-        const result = await caller.checkProviderConnectivity({ id: 'fal' });
+        const result = await caller.checkProviderConnectivity({ id: 'newapi' });
 
         expect(result).toEqual({ balance: 100.5, ok: true });
         expect(mockCheckCredentials).toHaveBeenCalledTimes(1);
         expect(mockChat).not.toHaveBeenCalled();
       });
 
-      it('reports a rejected key with its error type and gateway message', async () => {
+      it('reports a rejected key without the gateway message', async () => {
         vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
           ...mockProviderDetail,
-          id: 'fal',
+          id: 'newapi',
           settings: { checkMode: 'credentials' },
           source: 'builtin',
         });
@@ -205,10 +215,10 @@ describe('aiProviderRouter', () => {
         } as any);
 
         const caller = aiProviderRouter.createCaller(createMockContext());
-        const result = await caller.checkProviderConnectivity({ id: 'fal' });
+        const result = await caller.checkProviderConnectivity({ id: 'newapi' });
 
         expect(result).toEqual({
-          error: 'InvalidProviderAPIKey: Unauthorized',
+          error: 'InvalidProviderAPIKey',
           errorType: 'InvalidProviderAPIKey',
           ok: false,
         });
@@ -217,7 +227,7 @@ describe('aiProviderRouter', () => {
       it('reports a missing key raised while building the runtime', async () => {
         vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
           ...mockProviderDetail,
-          id: 'fal',
+          id: 'newapi',
           settings: { checkMode: 'credentials' },
           source: 'builtin',
         });
@@ -226,7 +236,7 @@ describe('aiProviderRouter', () => {
         });
 
         const caller = aiProviderRouter.createCaller(createMockContext());
-        const result = await caller.checkProviderConnectivity({ id: 'fal' });
+        const result = await caller.checkProviderConnectivity({ id: 'newapi' });
 
         expect(result).toEqual({
           error: 'InvalidProviderAPIKey',
@@ -253,7 +263,7 @@ describe('aiProviderRouter', () => {
       it('fails clearly when the runtime has no credential check', async () => {
         vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
           ...mockProviderDetail,
-          id: 'fal',
+          id: 'newapi',
           settings: { checkMode: 'credentials' },
           source: 'builtin',
         });
@@ -262,7 +272,7 @@ describe('aiProviderRouter', () => {
         } as any);
 
         const caller = aiProviderRouter.createCaller(createMockContext());
-        const result = await caller.checkProviderConnectivity({ id: 'fal' });
+        const result = await caller.checkProviderConnectivity({ id: 'newapi' });
 
         expect(result).toEqual({
           error: 'This provider does not support a credential check.',
@@ -275,7 +285,7 @@ describe('aiProviderRouter', () => {
         const mockCheckCredentials = vi.fn();
         vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
           ...mockProviderDetail,
-          id: 'fal',
+          id: 'newapi',
           settings: { checkMode: 'credentials' },
           source: 'builtin',
         });
@@ -285,7 +295,7 @@ describe('aiProviderRouter', () => {
         } as any);
 
         const caller = aiProviderRouter.createCaller(createMockContext());
-        const result = await caller.checkProviderConnectivity({ id: 'fal', model: 'x' });
+        const result = await caller.checkProviderConnectivity({ id: 'newapi', model: 'x' });
 
         expect(result).toEqual({ model: 'x', ok: true });
         expect(mockCheckCredentials).not.toHaveBeenCalled();
@@ -294,29 +304,51 @@ describe('aiProviderRouter', () => {
   });
 
   describe('createAiProvider', () => {
-    it('should create a new AI provider', async () => {
-      const mockCreate = vi.fn().mockResolvedValue({ id: mockProviderId });
-      vi.mocked(AiProviderModel).prototype.create = mockCreate;
-
+    it('rejects custom provider creation', async () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
-      const result = await caller.createAiProvider({
-        id: mockProviderId,
-        name: 'Test Provider',
-        source: 'custom',
+      await expect(
+        caller.createAiProvider({ id: 'private', name: 'Private', source: 'custom' }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(caller.getAiProviderById({ id: 'openai' })).rejects.toMatchObject({
+        code: 'BAD_REQUEST',
       });
-
-      expect(result).toBe(mockProviderId);
-      expect(mockCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: mockProviderId,
-          name: 'Test Provider',
+      await expect(
+        caller.updateAiProviderOrder({
+          sortMap: [
+            { id: 'smai', sort: 1 },
+            { id: 'private', sort: 2 },
+          ],
         }),
-        mockGateKeeper.encrypt,
-      );
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     });
   });
 
   describe('getAiProviderById', () => {
+    it.each(['smai', 'newapi'])('only exposes credential status for %s', async (id) => {
+      const keyVaults = { apiKey: 'private-key', token: 'private-token' };
+      const config = { config: {}, fetchOnClient: true, keyVaults, settings: {} };
+      vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
+        ...mockProviderDetail,
+        ...config,
+        id,
+      });
+      vi.mocked(AiInfraRepos).prototype.getAiProviderRuntimeState = vi.fn().mockResolvedValue({
+        ...mockRuntimeState,
+        runtimeConfig: { [id]: config },
+      });
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      const detail = await caller.getAiProviderById({ id });
+      const runtime = await caller.getAiProviderRuntimeState({});
+      const binding = await caller.getProviderBindingRuntime({ id });
+
+      expect(JSON.stringify([detail, runtime, binding])).not.toContain('private-');
+      expect(detail).toMatchObject({ hasApiKey: true, fetchOnClient: false });
+      expect(detail?.keyVaults).toBeUndefined();
+      expect(runtime.runtimeConfig[id]).toMatchObject({ fetchOnClient: false, keyVaults: {} });
+      expect(binding.runtimeConfig?.keyVaults).toEqual({});
+      expect(config.keyVaults.apiKey).toBe('private-key');
+    });
+
     it('should get AI provider by id', async () => {
       const mockGetDetail = vi.fn().mockResolvedValue(mockProviderDetail);
       vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = mockGetDetail;
@@ -324,7 +356,7 @@ describe('aiProviderRouter', () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
       const result = await caller.getAiProviderById({ id: mockProviderId });
 
-      expect(result).toEqual(mockProviderDetail);
+      expect(result).toEqual({ ...mockProviderDetail, fetchOnClient: false, hasApiKey: false });
       expect(mockGetDetail).toHaveBeenCalledWith(
         mockProviderId,
         KeyVaultsGateKeeper.getUserKeyVaults,
@@ -333,6 +365,27 @@ describe('aiProviderRouter', () => {
   });
 
   describe('getAiProviderList', () => {
+    it('keeps only the two managed providers even with legacy rows', async () => {
+      vi.mocked(AiInfraRepos).prototype.getAiProviderList = vi
+        .fn()
+        .mockResolvedValue(['smai', 'openai', 'newapi', 'private'].map((id) => ({ id })));
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      expect(await caller.getAiProviderList()).toEqual([{ id: 'smai' }, { id: 'newapi' }]);
+    });
+
+    it('rejects an old form without a reset version before writing', async () => {
+      const update = vi.fn();
+      vi.mocked(AiProviderModel).prototype.updateConfig = update;
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      await expect(
+        caller.updateAiProviderConfig({
+          id: 'smai',
+          value: { keyVaults: { apiKey: 'old-test-value' } },
+        }),
+      ).rejects.toMatchObject({ code: 'PRECONDITION_FAILED' });
+      expect(update).not.toHaveBeenCalled();
+    });
+
     it('should get AI provider list', async () => {
       const mockList = [mockProviderDetail];
       const mockGetList = vi.fn().mockResolvedValue(mockList);
@@ -357,17 +410,19 @@ describe('aiProviderRouter', () => {
       expect(result).toEqual({
         ...mockRuntimeState,
         hiddenBuiltinModels: [],
+        modelReasoningConfigs: {},
         modelRedirects: {},
         providerBindingAgentTypes: {},
       });
-      expect(mockGetState).toHaveBeenCalledWith(KeyVaultsGateKeeper.getUserKeyVaults);
+      const readVault = mockGetState.mock.calls[0][0];
+      await expect(readVault('private-key')).resolves.toEqual({});
     });
 
     it('returns the personal reasoning configs alongside the runtime state', async () => {
       vi.mocked(AiInfraRepos).prototype.getAiProviderRuntimeState = vi
         .fn()
         .mockResolvedValue(mockRuntimeState);
-      const modelReasoningConfigs = { 'openai/gpt-5.6-sol': { reasoningEffort: 'high' } };
+      const modelReasoningConfigs = { 'newapi/gpt-5.6-sol': { reasoningEffort: 'high' } };
       vi.mocked(AiModelModel).prototype.getAllModelReasoningConfigs = vi
         .fn()
         .mockResolvedValue(modelReasoningConfigs);
@@ -390,11 +445,12 @@ describe('aiProviderRouter', () => {
       expect(result).toEqual({
         ...mockRuntimeState,
         hiddenBuiltinModels,
+        modelReasoningConfigs: {},
         modelRedirects: {},
         providerBindingAgentTypes: {},
       });
       expect(mockGetHiddenBuiltinModelsForUser).toHaveBeenCalledWith(mockUserId);
-      expect(mockGetState).toHaveBeenCalledWith(KeyVaultsGateKeeper.getUserKeyVaults);
+      expect(mockGetState).not.toHaveBeenCalledWith(KeyVaultsGateKeeper.getUserKeyVaults);
     });
 
     it('derives a secret-free provider binding capability map on the server', async () => {
@@ -423,36 +479,35 @@ describe('aiProviderRouter', () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
       const result = await caller.getAiProviderRuntimeState({});
 
-      expect(result.providerBindingAgentTypes).toEqual({
-        'anthropic-custom': ['claude-code', 'grok-build', 'kimi-code', 'pi'],
-        'openai': ['codex', 'grok-build', 'kimi-code', 'pi', 'trae'],
-      });
+      expect(result.providerBindingAgentTypes).toEqual({});
+      expect(result.runtimeConfig).toEqual({});
+      expect(result.enabledAiProviders).toEqual([]);
       expect(JSON.stringify(result.providerBindingAgentTypes)).not.toContain('secret');
       expect(JSON.stringify(result.providerBindingAgentTypes)).not.toContain('example.com');
     });
 
     it('should remove hidden models and providers from the runtime state', async () => {
-      const lobehubProvider = { id: 'lobehub', source: 'builtin' as const };
-      const openaiProvider = { id: 'openai', source: 'builtin' as const };
+      const lobehubProvider = { id: 'newapi', source: 'builtin' as const };
+      const openaiProvider = { id: 'smai', source: 'builtin' as const };
       const hiddenImageModel = {
         abilities: {},
         enabled: true,
         id: 'hidden-image',
-        providerId: 'lobehub',
+        providerId: 'newapi',
         type: 'image' as const,
       };
       const visibleChatModel = {
         abilities: {},
         enabled: true,
         id: 'visible-chat',
-        providerId: 'lobehub',
+        providerId: 'newapi',
         type: 'chat' as const,
       };
       const visibleImageModel = {
         abilities: {},
         enabled: true,
         id: 'visible-image',
-        providerId: 'openai',
+        providerId: 'smai',
         type: 'image' as const,
       };
       const runtimeState: AiProviderRuntimeState = {
@@ -467,7 +522,7 @@ describe('aiProviderRouter', () => {
         .fn()
         .mockResolvedValue(runtimeState);
       mockGetHiddenBuiltinModelsForUser.mockResolvedValue([
-        { id: 'hidden-image', providerId: 'lobehub' },
+        { id: 'hidden-image', providerId: 'newapi' },
       ]);
 
       const caller = aiProviderRouter.createCaller(createMockContext());
@@ -480,7 +535,7 @@ describe('aiProviderRouter', () => {
   });
 
   describe('getProviderBindingRuntime', () => {
-    it('returns credentials for only the selected enabled provider', async () => {
+    it('returns binding metadata without credentials', async () => {
       const selectedRuntime = {
         config: {},
         keyVaults: { apiKey: 'selected-secret' },
@@ -503,7 +558,12 @@ describe('aiProviderRouter', () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
       const result = await caller.getProviderBindingRuntime({ id: mockProviderId });
 
-      expect(result).toEqual({ enabled: true, enabledModels: [], runtimeConfig: selectedRuntime });
+      expect(result).toMatchObject({
+        enabled: true,
+        enabledModels: [],
+        runtimeConfig: { keyVaults: {} },
+      });
+      expect(JSON.stringify(result)).not.toContain('selected-secret');
       expect(JSON.stringify(result)).not.toContain('other-secret');
     });
 
@@ -623,6 +683,45 @@ describe('aiProviderRouter', () => {
   });
 
   describe('updateAiProviderConfig', () => {
+    it.each(['', '   ', undefined])(
+      'preserves the stored key when the input is %s',
+      async (apiKey) => {
+        const write = vi.fn();
+        vi.mocked(AiProviderModel).prototype.updateConfig = write;
+        const caller = aiProviderRouter.createCaller(createMockContext());
+        await caller.updateAiProviderConfig({
+          id: 'smai',
+          resetVersion: 'smai-provider-reset-v1',
+          value: { checkModel: 'model', keyVaults: { apiKey } },
+        });
+        expect(write.mock.calls[0][1].keyVaults).toBeUndefined();
+      },
+    );
+
+    it('accepts a key from the new settings client', async () => {
+      const write = vi.fn();
+      vi.mocked(AiProviderModel).prototype.updateConfig = write;
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      await caller.updateAiProviderConfig({
+        id: 'smai',
+        resetVersion: 'smai-provider-reset-v1',
+        value: { keyVaults: { apiKey: 'new-test-key' } },
+      });
+      expect(write.mock.calls[0][1]).toEqual({ keyVaults: { apiKey: 'new-test-key' } });
+    });
+
+    it('forwards an explicit removal without returning the stored value', async () => {
+      const write = vi.fn();
+      vi.mocked(AiProviderModel).prototype.updateConfig = write;
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      await caller.updateAiProviderConfig({
+        id: 'newapi',
+        resetVersion: 'smai-provider-reset-v1',
+        value: { keyVaults: { apiKey: null } },
+      });
+      expect(write.mock.calls[0][1]).toEqual({ keyVaults: { apiKey: null } });
+    });
+
     it('should update AI provider config', async () => {
       const mockUpdateConfig = vi.fn();
       vi.mocked(AiProviderModel).prototype.updateConfig = mockUpdateConfig;
@@ -639,59 +738,6 @@ describe('aiProviderRouter', () => {
         mockGateKeeper.encrypt,
         KeyVaultsGateKeeper.getUserKeyVaults,
       );
-    });
-  });
-
-  describe('getSmaiUsage', () => {
-    it('uses personal stored credentials even when a workspace is active', async () => {
-      vi.mocked(AiProviderModel).prototype.getAiProviderById = vi.fn().mockResolvedValue({
-        enabled: true,
-        id: 'smai',
-        keyVaults: { apiKey: 'sk-personal', baseURL: 'https://personal.example/v1' },
-      });
-      vi.mocked(smaiUsageService.getUsage).mockResolvedValue({
-        available: false,
-        reason: 'unavailable',
-      });
-      const caller = aiProviderRouter.createCaller({
-        ...createMockContext(),
-        workspaceId: 'workspace-one',
-      });
-      await caller.getSmaiUsage();
-      expect(AiProviderModel).toHaveBeenCalledWith(expect.anything(), mockUserId);
-      expect(smaiUsageService.getUsage).toHaveBeenCalledWith({
-        apiKey: 'sk-personal',
-        baseURL: 'https://personal.example/v1',
-        userId: mockUserId,
-      });
-    });
-    it('does not fall back to environment credentials without an enabled personal provider', async () => {
-      vi.mocked(AiProviderModel).prototype.getAiProviderById = vi
-        .fn()
-        .mockResolvedValue({ enabled: false });
-      expect(await aiProviderRouter.createCaller(createMockContext()).getSmaiUsage()).toEqual({
-        available: false,
-        reason: 'not_configured',
-      });
-      expect(smaiUsageService.getUsage).not.toHaveBeenCalled();
-    });
-    it('hides vault failures and private upstream details', async () => {
-      vi.mocked(AiProviderModel).prototype.getAiProviderById = vi
-        .fn()
-        .mockRejectedValue(new Error('private vault details'));
-      expect(await aiProviderRouter.createCaller(createMockContext()).getSmaiUsage()).toEqual({
-        available: false,
-        reason: 'unavailable',
-      });
-      expect(smaiUsageService.getUsage).not.toHaveBeenCalled();
-    });
-    it('does not expose personal balances to a restricted model-reading API key', async () => {
-      const caller = aiProviderRouter.createCaller({
-        ...createMockContext(),
-        apiKeyScopes: ['model:read'],
-      });
-      await expect(caller.getSmaiUsage()).rejects.toMatchObject({ code: 'FORBIDDEN' });
-      expect(smaiUsageService.getUsage).not.toHaveBeenCalled();
     });
   });
 

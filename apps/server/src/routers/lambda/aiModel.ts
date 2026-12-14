@@ -28,6 +28,7 @@ import { serverDatabase } from '@/libs/trpc/lambda/middleware';
 import { getServerGlobalConfig } from '@/server/globalConfig';
 import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
 import { getUserScopedAiProviderModelList } from '@/server/services/aiProviderAccess';
+import { managedProviderId, requireManagedProvider } from '@/server/services/managedProviders';
 import { smaiPricingService } from '@/server/services/smaiPricing';
 import { type ProviderConfig } from '@/types/user/settings';
 
@@ -106,7 +107,7 @@ export const aiModelRouter = router({
     .input(
       z.object({
         enabled: z.boolean(),
-        id: z.string(),
+        id: managedProviderId,
         models: z.array(z.string()),
       }),
     )
@@ -117,7 +118,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:update'))
     .input(
       z.object({
-        id: z.string(),
+        id: managedProviderId,
         // TODO: Complete validation schema
         models: z.array(z.any()),
       }),
@@ -138,14 +139,14 @@ export const aiModelRouter = router({
   clearModelsByProvider: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ providerId: z.string() }))
+    .input(z.object({ providerId: managedProviderId }))
     .mutation(async ({ input, ctx }) => {
       return ctx.aiModelModel.clearModelsByProvider(input.providerId);
     }),
   clearRemoteModels: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ providerId: z.string() }))
+    .input(z.object({ providerId: managedProviderId }))
     .mutation(async ({ input, ctx }) => {
       return ctx.aiModelModel.clearRemoteModels(input.providerId);
     }),
@@ -154,6 +155,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:create'))
     .input(CreateAiModelWriteSchema)
     .mutation(async ({ input: rawInput, ctx }) => {
+      requireManagedProvider(rawInput.providerId);
       const input = withCurrentSettings(rawInput, rawInput.providerId, rawInput.id);
       const existingModel = await ctx.aiModelModel.findByIdAndProvider(input.id, input.providerId);
       if (existingModel) {
@@ -190,14 +192,16 @@ export const aiModelRouter = router({
     .input(z.object({ id: z.string() }))
 
     .query(async ({ input, ctx }) => {
-      return ctx.aiModelModel.findById(input.id);
+      const model = await ctx.aiModelModel.findById(input.id);
+      if (model) requireManagedProvider(model.providerId);
+      return model;
     }),
 
   // Personal-scope by design (workspaceId ignored): the user's default reasoning
   // params for a model instance are keyed by userId + providerId + modelId and
   // shared across workspaces. See AiModelModel.getModelReasoningConfig.
   getAiModelReasoningConfig: aiModelProcedure
-    .input(z.object({ id: z.string(), providerId: z.string() }))
+    .input(z.object({ id: z.string(), providerId: managedProviderId }))
     .query(async ({ input, ctx }) => {
       return await ctx.aiModelModel.getModelReasoningConfig(input.id, input.providerId);
     }),
@@ -206,7 +210,7 @@ export const aiModelRouter = router({
     .input(
       z.object({
         enabled: z.boolean().optional(),
-        id: z.string(),
+        id: managedProviderId,
         limit: z.number().int().min(1).max(200).optional(),
         offset: z.number().int().min(0).optional(),
         type: z.string().optional(),
@@ -241,7 +245,7 @@ export const aiModelRouter = router({
   removeAiModel: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ id: z.string(), providerId: z.string() }))
+    .input(z.object({ id: z.string(), providerId: managedProviderId }))
     .mutation(async ({ input, ctx }) => {
       return ctx.aiModelModel.delete(input.id, input.providerId);
     }),
@@ -250,6 +254,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:update'))
     .input(ToggleAiModelEnableSchema)
     .mutation(async ({ input, ctx }) => {
+      requireManagedProvider(input.providerId);
       return ctx.aiModelModel.toggleModelEnabled(input);
     }),
 
@@ -258,7 +263,7 @@ export const aiModelRouter = router({
     .input(
       z.object({
         id: z.string(),
-        providerId: z.string(),
+        providerId: managedProviderId,
         value: UpdateAiModelWriteSchema,
       }),
     )
@@ -276,7 +281,7 @@ export const aiModelRouter = router({
     .input(
       z.object({
         id: z.string(),
-        providerId: z.string(),
+        providerId: managedProviderId,
         value: AiModelReasoningConfigWriteSchema,
       }),
     )
@@ -292,7 +297,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:update'))
     .input(
       z.object({
-        providerId: z.string(),
+        providerId: managedProviderId,
         sortMap: z.array(
           z.object({
             id: z.string(),

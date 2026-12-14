@@ -3,7 +3,6 @@
 import { createStaticStyles, cx, Flexbox } from '@lobehub/ui';
 import { lazy, memo, Suspense, useCallback, useState } from 'react';
 
-import { useHomeUsageWidgetActive } from '@/business/client/features/HomeUsageWidget';
 import { useHomePromoLine } from '@/business/client/features/useHomePromoLine';
 // Deep import, not the feature barrel: Home only needs the provider here.
 import { EntityLinkHostProvider } from '@/features/EntityLink/host';
@@ -397,7 +396,6 @@ const Home = memo(() => {
   const showHomePortrait = useGlobalStore(systemStatusSelectors.showHomePortrait);
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
   const promo = useHomePromoLine();
-  const usageActive = useHomeUsageWidgetActive();
   const minimal = useHomeMinimalLayout();
   const [inputValue, setInputValue] = useState('');
 
@@ -410,7 +408,7 @@ const Home = memo(() => {
   if (drawerTopicId && !drawerMounted) setDrawerMounted(true);
   const [acceptanceDrawerMounted, setAcceptanceDrawerMounted] = useState(false);
   if (acceptancePortalOpen && !acceptanceDrawerMounted) setAcceptanceDrawerMounted(true);
-  const railVisible = resolveRailVisibility({ hiddenWidgets, isLogin, showHomeRail, usageActive });
+  const railVisible = resolveRailVisibility({ hiddenWidgets, isLogin, showHomeRail });
   const railCollapsed = !railVisible;
   /**
    * An enabled rail can settle with no cards; the main column then reclaims its

@@ -6,7 +6,7 @@ const SMAI: ModelProviderCard = {
   checkModel: 'gpt-6.1-sol',
   description:
     'smai.ai 提供多种 AI 模型服务，支持 GPT、Claude、Gemini、DeepSeek 等主流大模型，新版本API，推荐使用。',
-  disableBrowserRequest: false,
+  disableBrowserRequest: true,
   enabled: true,
   id: 'smai',
   modelList: { showModelFetcher: true },
@@ -14,7 +14,7 @@ const SMAI: ModelProviderCard = {
   name: 'smai.ai',
   settings: {
     defaultShowBrowserRequest: false,
-    disableBrowserRequest: false,
+    disableBrowserRequest: true,
     sdkType: 'router',
     showModelFetcher: true,
   },

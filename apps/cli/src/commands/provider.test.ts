@@ -75,7 +75,7 @@ describe('provider command', () => {
 
       expect(consoleSpy).toHaveBeenCalledWith(
         JSON.stringify(
-          [{ ...providers[0], url: 'https://lobehub.com/settings/provider/openai' }],
+          [{ ...providers[0], url: 'https://app.lobehub.com/settings/provider/openai' }],
           null,
           2,
         ),
@@ -190,6 +190,7 @@ describe('provider command', () => {
       ]);
 
       expect(mockTrpcClient.aiProvider.updateAiProviderConfig.mutate).toHaveBeenCalledWith({
+        resetVersion: 'smai-provider-reset-v1',
         id: 'openai',
         value: expect.objectContaining({
           keyVaults: { apiKey: 'sk-test', baseURL: 'https://api.test.com/v1' },
@@ -212,6 +213,7 @@ describe('provider command', () => {
       ]);
 
       expect(mockTrpcClient.aiProvider.updateAiProviderConfig.mutate).toHaveBeenCalledWith({
+        resetVersion: 'smai-provider-reset-v1',
         id: 'openai',
         value: expect.objectContaining({
           config: { enableResponseApi: true },

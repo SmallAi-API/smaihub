@@ -30,6 +30,7 @@ import { safeParseJSON } from '@lobechat/utils';
 import type { AiFullModelCard } from 'model-bank';
 import { isAiModelVisible, ModelProvider } from 'model-bank';
 import { AiProviderBaseURLSchema } from 'model-bank/aiProvider';
+import { isManagedProvider } from 'model-bank/modelProvider';
 import { getDefaultModelProviderList } from 'model-bank/modelProviders';
 
 import { getBusinessModelRuntimeHooks } from '@/business/server/model-runtime';
@@ -557,7 +558,7 @@ export const initModelRuntimeWithUserPayload = (
  *
  * @example
  * ```typescript
- * const modelRuntime = await initModelRuntimeFromDB(db, userId, 'openai');
+ * const modelRuntime = await initModelRuntimeFromDB(db, userId, 'smai');
  * const response = await modelRuntime.chat({ messages, model });
  * ```
  */
@@ -567,6 +568,13 @@ export const initModelRuntimeFromDB = async (
   provider: string,
   workspaceId?: string,
 ): Promise<ModelRuntime> => {
+  // This path uses a user's stored credentials. Deployment-owned calls have
+  // a separate initializer and must never fund a cleared user configuration.
+  if (!isManagedProvider(provider)) {
+    throw AgentRuntimeError.createError(ChatErrorType.BadRequest, {
+      message: 'Unsupported provider',
+    });
+  }
   // 1. Get user's provider configuration from database
   const aiProviderModel = new AiProviderModel(db, userId, workspaceId);
 
@@ -584,6 +592,13 @@ export const initModelRuntimeFromDB = async (
   // 3. Build ClientSecretPayload from keyVaults based on runtimeProvider
   // This ensures provider-specific fields (e.g., cloudflareBaseURLOrAccountID) are included
   let keyVaults = (providerConfig?.keyVaults || {}) as ProviderKeyVaults;
+
+  if (
+    typeof keyVaults.apiKey !== 'string' ||
+    !keyVaults.apiKey.split(',').some((key) => key.trim())
+  ) {
+    throw AgentRuntimeError.createError(AgentRuntimeErrorType.InvalidProviderAPIKey);
+  }
 
   // 3.5. OAuth device-flow providers with rotating refresh tokens (e.g.
   // SuperGrok): proactively refresh + persist the token pair before building

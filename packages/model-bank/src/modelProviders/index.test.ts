@@ -71,6 +71,12 @@ describe('model provider predicates', () => {
 });
 
 describe('isProviderFetchOnClient', () => {
+  it.each(['smai', 'newapi'])('keeps saved %s credentials on the server', (id) => {
+    expect(
+      isProviderFetchOnClient(id, { fetchOnClient: true, keyVaults: { apiKey: 'test' } }),
+    ).toBe(false);
+  });
+
   it('runs a local provider on the device unless fetchOnClient says otherwise', () => {
     expect(isProviderFetchOnClient('lmstudio', undefined)).toBe(true);
     expect(isProviderFetchOnClient('ollama', { keyVaults: {} })).toBe(true);

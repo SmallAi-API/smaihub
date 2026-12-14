@@ -6,7 +6,7 @@ const NewAPI: ModelProviderCard = {
   checkModel: 'gpt-4o-mini',
   defaultShowBrowserRequest: false,
   description: 'SmallAi 全系列模型，支持 GPT、Claude、Gemini、DeepSeek 等主流大模型',
-  disableBrowserRequest: false,
+  disableBrowserRequest: true,
   enabled: true,
   id: 'newapi',
   modelList: { showModelFetcher: false },
@@ -14,7 +14,7 @@ const NewAPI: ModelProviderCard = {
   name: 'SmallAi',
   settings: {
     defaultShowBrowserRequest: false,
-    disableBrowserRequest: false,
+    disableBrowserRequest: true,
     sdkType: 'router',
     showModelFetcher: false,
     supportResponsesApi: true,

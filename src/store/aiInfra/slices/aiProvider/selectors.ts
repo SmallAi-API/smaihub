@@ -58,6 +58,7 @@ const isActiveProviderEndpointNotEmpty = (s: AIProviderStoreState) => {
 };
 
 const isActiveProviderApiKeyNotEmpty = (s: AIProviderStoreState) => {
+  if (activeProviderConfig(s)?.hasApiKey) return true;
   const vault = activeProviderKeyVaults(s);
   return !!vault?.apiKey || !!vault?.accessKeyId || !!vault?.secretAccessKey;
 };
