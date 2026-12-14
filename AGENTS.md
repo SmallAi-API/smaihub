@@ -13,6 +13,8 @@ Guidelines for using AI coding agents in this opensource LobeHub repository.
 
 ## Agent Skills
 
+The user’s current instructions take priority over skill defaults within the applicable safety, authorization and project constraints. Reuse current guidance already in context. For a scoped question, consult only the relevant sections. For a shared implementation, check affected callers and preserve behavior outside the requested scope. Treat repository paths as relative to this root.
+
 `AGENTS.md` owns repository-wide architecture and workflow. Keep detailed implementation rules in skills so they have one source of truth.
 
 The `acceptance` skill is generated from the default branch of [lobehub/acceptance](https://github.com/lobehub/acceptance). Maintain its source there; update the committed `.agents/skills/acceptance/` copy using `bun apps/cli/src/index.ts acceptance update`. Repository-specific acceptance setup stays in `.agents/acceptance/`.
@@ -38,28 +40,7 @@ Before changing SPA routes, read the `spa-routes` skill. Register common Web/Ele
 
 ### Starting the Dev Environment
 
-```bash
-# SPA dev mode (frontend only, proxies API to localhost:3010)
-bun run dev:spa
-
-# Full-stack dev (Next.js + Vite SPA concurrently)
-bun run dev
-
-# Standalone Hono backend service
-pnpm --filter @lobechat/server dev
-```
-
-The file-parse worker is a prebuilt file the server starts by absolute path. `bun run dev`, `dev:next` and `dev:bun` build it before starting (`bun run build:file-parse-worker`). The standalone Hono `pnpm --filter @lobechat/server dev` does not build it and runs with `apps/server` as the working directory, so build it from the repo root first and point `FILE_PARSE_WORKER_PATH` at the absolute path of `<repo root>/dist/file-parse-worker/fileParseWorker.mjs` (for example `FILE_PARSE_WORKER_PATH="$(git rev-parse --show-toplevel)/dist/file-parse-worker/fileParseWorker.mjs"`). Known baseline limitation: that Hono `dev` script calls `vite-node`, which is not declared as a dependency, and it was not verified against a real server.
-
-After `dev:spa` starts, the terminal prints a **Debug Proxy** URL:
-
-```plaintext
-Debug Proxy: https://app.lobehub.com/_dangerous_local_dev_proxy?debug-host=http%3A%2F%2Flocalhost%3A9876
-```
-
-Open this URL to develop locally against the production backend (app.lobehub.com). The proxy page loads your local Vite dev server's SPA into the online environment, enabling HMR with real server config.
-
-This proxy is a **development convenience, not a verification surface**: it runs your local frontend against production's backend, origin, and data. Acceptance must exercise the delivered branch in an environment that runs it — for which surface to use, see `.agents/acceptance/PROJECT.md` §4.
+For startup, worker builds or proxy troubleshooting, use [local environment instructions](.agents/references/development-environment.md). The debug proxy connects to production data. Use it only with appropriate authorization. Verify the delivered branch on the surface in §4 of .agents/acceptance/PROJECT.md.
 
 ### Git Workflow
 
@@ -89,7 +70,7 @@ Use `bun run check [changed-files...]`.
 
 ### Acceptance
 
-Use the `acceptance` skill to decide whether the delivery needs product verification and whether existing evidence already covers it. Opening or marking a PR ready is a checkpoint for that decision, not a trigger to rerun verification.
+For changes to product behavior or when the exemption below is unclear, use the `acceptance` skill to check required evidence and reuse. Obtain authorization for publishing or uploading evidence. Without it, keep evidence local and report the pending publication requirement. Opening or marking a PR ready is a checkpoint for that decision, not a trigger to rerun verification.
 
 - Documentation/instruction-only changes, pure refactors or tooling changes with no product behavior change, and gitlink-only syncs do not require a new acceptance run. State the reason in the PR; for a gitlink sync, link the upstream change and its existing acceptance when available.
 - Changes to rendered UI text, including locale keys and translations, change product behavior and are not exempt. A test that only asserts key presence does not show that the page renders the text.
