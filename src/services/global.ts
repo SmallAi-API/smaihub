@@ -13,9 +13,7 @@ const VERSION_URL = 'https://smaihub-1301925107.cos.ap-guangzhou.myqcloud.com';
 const SERVER_VERSION_URL = '/api/version';
 
 class GlobalService extends BusinessGlobalService {
-  /**
-   * get latest version from npm
-   */
+  /** Read the latest SMAIHUB version from Tencent Cloud COS. */
   getLatestVersion = async (): Promise<string> => {
     const res = await fetch(VERSION_URL);
     const data = await res.json();

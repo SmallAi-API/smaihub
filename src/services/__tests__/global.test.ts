@@ -25,49 +25,37 @@ vi.mock('@/libs/trpc/client', () => {
 
 describe('GlobalService', () => {
   describe('getLatestVersion', () => {
-    it('should return the latest version when fetch is successful', async () => {
-      // Arrange
-      const mockVersion = '1.0.0';
+    it('reads the SMAIHUB version from Tencent Cloud COS without rewriting it', async () => {
       (fetch as Mock).mockResolvedValue({
-        json: () => Promise.resolve({ version: mockVersion }),
+        json: () => Promise.resolve({ version: 'v1.9.7' }),
+        ok: true,
       });
 
-      // Act
-      const version = await globalService.getLatestVersion();
-
-      // Assert
-      expect(fetch).toHaveBeenCalledWith('https://registry.npmmirror.com/@lobehub/chat/latest');
-      expect(version).toBe(mockVersion);
+      await expect(globalService.getLatestVersion()).resolves.toBe('v1.9.7');
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).toHaveBeenCalledWith(
+        'https://smaihub-1301925107.cos.ap-guangzhou.myqcloud.com',
+      );
     });
 
-    it('should return undefined if the latest version is not found in the response', async () => {
-      // Arrange
-      (fetch as Mock).mockResolvedValue({
-        json: () => Promise.resolve({}),
-      });
+    it('returns undefined when the COS response has no version', async () => {
+      (fetch as Mock).mockResolvedValue({ json: () => Promise.resolve({}), ok: true });
 
-      // Act
-      const version = await globalService.getLatestVersion();
-
-      // Assert
-      expect(version).toBeUndefined();
+      await expect(globalService.getLatestVersion()).resolves.toBeUndefined();
     });
 
     it('should throw an error when the fetch call fails', async () => {
-      // Arrange
       (fetch as Mock).mockRejectedValue(new Error('Network error'));
 
-      // Act & Assert
       await expect(globalService.getLatestVersion()).rejects.toThrow('Network error');
     });
 
     it('should handle non-JSON responses gracefully', async () => {
-      // Arrange
       (fetch as Mock).mockResolvedValue({
         json: () => Promise.reject(new SyntaxError('Unexpected token < in JSON at position 0')),
+        ok: true,
       });
 
-      // Act & Assert
       await expect(globalService.getLatestVersion()).rejects.toThrow(SyntaxError);
     });
   });
