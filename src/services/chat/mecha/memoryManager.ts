@@ -10,7 +10,6 @@ type UserMemoryPersona = UserMemoryData['persona'];
 const EMPTY_MEMORIES: RetrieveMemoryResult = {
   activities: [],
   contexts: [],
-  experiences: [],
   preferences: [],
 };
 
@@ -37,7 +36,7 @@ export interface TopicMemoryResolverContext {
 }
 
 /**
- * Resolves topic-based memories (contexts, experiences, preferences) from cache only.
+ * Resolves topic-based memories (contexts, preferences) from cache only.
  *
  * This function only reads from cache and does NOT trigger network requests.
  * Memory data is pre-loaded by SWR in ChatList via useFetchTopicMemories hook.
@@ -71,7 +70,6 @@ export const combineUserMemoryData = (
 ): UserMemoryData => ({
   activities: topicMemories.activities,
   contexts: topicMemories.contexts,
-  experiences: topicMemories.experiences,
   persona,
   preferences: topicMemories.preferences,
 });
