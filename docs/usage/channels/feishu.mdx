@@ -1,9 +1,7 @@
 ---
 title: Connect LobeHub to Feishu (飞书)
 description: >-
-  Learn how to create a Feishu custom app and connect it to your LobeHub agent
-  as a message channel, enabling your AI assistant to interact with team members
-  on Feishu.
+  Learn how to create a Feishu custom app and connect it to your LobeHub agent as a message channel, enabling your AI assistant to interact with team members on Feishu.
 tags:
   - Feishu
   - 飞书
@@ -89,11 +87,7 @@ LobeHub supports two connection modes for Feishu bots:
         "im:message:send_as_bot",
         "im:resource"
       ],
-      "user": [
-        "aily:file:read",
-        "aily:file:write",
-        "im:chat.access_event.bot_p2p_chat:read"
-      ]
+      "user": ["aily:file:read", "aily:file:write", "im:chat.access_event.bot_p2p_chat:read"]
     }
   }
   ```
@@ -168,7 +162,7 @@ LobeHub supports two connection modes for Feishu bots:
 
   Go back to LobeHub's channel settings and fill in:
 
-  - **Verification Token** — Used to verify that webhook events originate from Feishu
+  - **Verification Token** (required) — Used to verify that webhook events originate from Feishu; events without it are rejected
   - **Encrypt Key** (optional) — Used to decrypt encrypted event payloads
 
   Click **Save Configuration** again to apply.
@@ -242,7 +236,7 @@ See the [Channels overview](/docs/usage/channels/overview#direct-message-policy)
 | **App ID**                 | Yes      | Your Feishu app's App ID (`cli_xxx`)                                                                     |
 | **App Secret**             | Yes      | Your Feishu app's App Secret                                                                             |
 | **Connection Mode**        | No       | `websocket` (default) or `webhook`. Choose based on whether your app can accept a public webhook URL     |
-| **Verification Token**     | No       | Verifies webhook event source (recommended)                                                              |
+| **Verification Token**     | Webhook  | Required in Webhook mode: events without it are rejected. Not needed in WebSocket mode                   |
 | **Encrypt Key**            | No       | Decrypts encrypted event payloads (Webhook mode only)                                                    |
 | **Event Subscription URL** | —        | Auto-generated after saving in Webhook mode; paste into Feishu Developer Portal                          |
 | **Allowed User IDs**       | No       | Comma- or whitespace-separated Feishu `open_id` values. Global gate — applies to DMs and group @mentions |
