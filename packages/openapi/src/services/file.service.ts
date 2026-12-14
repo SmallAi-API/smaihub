@@ -58,6 +58,7 @@ import type {
   MoveKnowledgeBaseFilesRequest,
   MoveKnowledgeBaseFilesResponse,
 } from '../types/knowledge-base.type';
+import { assertKnowledgeBaseAcceptsUpload } from './file-upload-knowledge-base';
 
 /**
  * 文件上传服务类
@@ -711,7 +712,9 @@ export class FileUploadService extends BaseService {
         type: file.type,
       });
 
-      // 1. 验证文件
+      await assertKnowledgeBaseAcceptsUpload(this.db, this.userId, this.workspaceId, options);
+
+      // 1. Validate file
       await this.validateFile(file, options.skipCheckFileType);
 
       // 2. 计算文件哈希
