@@ -4175,7 +4175,6 @@ export default {
   'workflow.toolDisplayName.activateTools': 'Activated tools',
   'workflow.toolDisplayName.addActivityMemory': 'Saved memory',
   'workflow.toolDisplayName.addContextMemory': 'Saved memory',
-  'workflow.toolDisplayName.addExperienceMemory': 'Saved memory',
   'workflow.toolDisplayName.addIdentityMemory': 'Saved memory',
   'workflow.toolDisplayName.addPreferenceMemory': 'Saved memory',
   'workflow.toolDisplayName.calculate': 'Calculated',
