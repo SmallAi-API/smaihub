@@ -99,7 +99,7 @@ import { createMessageWriteBatcher, type ToolMessageUpdateOperation } from './me
 import { createPendingCreateLedger } from './pendingCreateLedger';
 import { waitForPersistQueue } from './persistQueue';
 import { resolveQuotaAccountSpawnPlan } from './resolveQuotaAccountEnv';
-import { buildEditedTopicPreviousConversation } from './resumeReplay';
+import { buildEditedTopicPreviousConversation, hasHistoryElsewhere } from './resumeReplay';
 import { buildLobeHubSessionEnv } from './sessionEnv';
 import { createShellWorkScan } from './shellWorkScan';
 import {
@@ -753,6 +753,7 @@ export const executeHeterogeneousAgent = async (
             workingDirectory,
             activeSessionBindingKey,
           ),
+          heteroSessionCarryover: undefined, // this machine's own session replaces a move's
           heteroSessionId: sessionId,
           heteroSessionIdByWorkingDirectory: setHeteroSessionIdForWorkingDirectory(
             topicMetadata,
@@ -2300,8 +2301,7 @@ export const executeHeterogeneousAgent = async (
       },
     });
 
-    // Raw rows first: the display map collapses history into virtual
-    // `assistantGroup` rows, which carry no replayable turn.
+    // Raw rows: the display map's virtual `assistantGroup` rows carry no replayable turn.
     const replaySource = (get().dbMessagesMap?.[messageMapKey(context)] ??
       get().messagesMap?.[messageMapKey(context)]) as UIChatMessage[] | undefined;
 
@@ -2310,12 +2310,12 @@ export const executeHeterogeneousAgent = async (
       agentSystemContext: withHeteroContext(heterogeneousProvider.systemContext, message, context),
       contextSelections,
       pageSelections,
-      // Only a Codex edit-and-resend topic starts with copied history but no native
-      // session; every other fresh session (new topic, cwd-change reset) starts without replay.
+      // Only a topic whose history has no native session here (a Codex edit copy, a machine
+      // move) starts with copied history; any other fresh session (cwd reset) starts without.
       previousConversation:
         !resumeSessionId &&
         !replayTranscript &&
-        getTopicMetadataById(get(), context.topicId ?? undefined)?.editedFrom
+        hasHistoryElsewhere(getTopicMetadataById(get(), context.topicId ?? undefined))
           ? buildEditedTopicPreviousConversation(replaySource, assistantMessageId)
           : undefined,
       uncommittedChanges: await readUncommitted(get(), params),
