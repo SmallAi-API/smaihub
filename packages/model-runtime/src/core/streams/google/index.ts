@@ -7,11 +7,8 @@ import { AgentRuntimeErrorType } from '../../../types/error';
 import { serializeScopedSignature } from '../../../utils/signatureScope';
 import { nanoid } from '../../../utils/uuid';
 import { convertGoogleAIUsage } from '../../usageConverters/google-ai';
-import {
-  createEventCallbacksTransformer,
-  createModelEventTransformer,
-  createSSEEncoder,
-} from '../events';
+import { eventCallbacksStage, modelEventStage, sseEncoderStage } from '../events';
+import { fuseStages } from '../fuse';
 import type {
   ChatPayloadForTransformStream,
   StreamContext,
@@ -19,7 +16,7 @@ import type {
   StreamProtocolChunk,
   StreamToolCallChunkData,
 } from '../protocol';
-import { createTokenSpeedCalculator, generateToolCallId } from '../protocol';
+import { generateToolCallId, tokenSpeedStage } from '../protocol';
 import { GOOGLE_AI_BLOCK_REASON } from './const';
 import { createMarkdownImageTransformer } from './markdownImage';
 
@@ -526,19 +523,16 @@ export const GoogleGenerativeAIStream = (
   const transformWithPayload: typeof transformGoogleGenerativeAIStream = (chunk, ctx) =>
     transformGoogleGenerativeAIStream(chunk, ctx, payload);
 
-  const protocolStream = rawStream.pipeThrough(
-    createTokenSpeedCalculator(transformWithPayload, {
-      enableStreaming,
-      inputStartAt,
-      streamStack,
-    }),
+  return rawStream.pipeThrough(
+    fuseStages<any, Uint8Array>([
+      tokenSpeedStage(transformWithPayload, {
+        enableStreaming,
+        inputStartAt,
+        streamStack,
+      }),
+      modelEventStage((c) => c, streamStack, { requireTerminalEvent: true }),
+      eventCallbacksStage(callbacks, { streamStack }),
+      sseEncoderStage(),
+    ]),
   );
-  const imageStream = usesMarkdownImageFallback(payload)
-    ? protocolStream.pipeThrough(createMarkdownImageTransformer())
-    : protocolStream;
-
-  return imageStream
-    .pipeThrough(createModelEventTransformer((c) => c, streamStack, { requireTerminalEvent: true }))
-    .pipeThrough(createEventCallbacksTransformer(callbacks, { streamStack }))
-    .pipeThrough(createSSEEncoder());
 };
