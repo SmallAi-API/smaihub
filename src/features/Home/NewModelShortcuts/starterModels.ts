@@ -8,7 +8,7 @@ export const NEW_CLAUDE_MODEL_NAME = 'Claude Fable 5.2';
 export const NEW_GEMINI_MODEL = 'gemini-4-neno';
 export const NEW_GEMINI_MODEL_NAME = 'Gemini 4 Neno';
 export const NEW_DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
-export const NEW_DEEPSEEK_MODEL_NAME = 'DeepSeek V4.1 Flash';
+export const NEW_DEEPSEEK_MODEL_NAME = 'DeepSeek V4.1 Flash 1214';
 
 export const BUSINESS_CHAT_PROVIDER = 'smai';
 export const OSS_GEMINI_PROVIDER = 'smai';
@@ -26,9 +26,9 @@ export const BUSINESS_HOME_NEW_MODELS = [
     type: 'chat',
   },
   {
-    model: NEW_CLAUDE_MODEL,
+    model: NEW_DEEPSEEK_MODEL,
     provider: BUSINESS_CHAT_PROVIDER,
-    title: NEW_CLAUDE_MODEL_NAME,
+    title: NEW_GEMINI_MODEL_NAME,
     type: 'chat',
   },
   {
@@ -53,9 +53,9 @@ export const OSS_HOME_NEW_MODELS = [
     type: 'chat',
   },
   {
-    model: NEW_CLAUDE_MODEL,
-    provider: OSS_CLAUDE_PROVIDER,
-    title: NEW_CLAUDE_MODEL_NAME,
+    model: NEW_DEEPSEEK_MODEL,
+    provider: OSS_DEEPSEEK_PROVIDER,
+    title: NEW_DEEPSEEK_MODEL_NAME,
     type: 'chat',
   },
   {
