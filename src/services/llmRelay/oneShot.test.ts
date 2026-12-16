@@ -264,7 +264,9 @@ describe('OneShotRelay', () => {
   it('stops waiting for the subscription once the caller aborts', async () => {
     vi.useFakeTimers();
     try {
-      const { relay } = createRelay({ subscribe: vi.fn(() => new Promise<never>(() => {})) });
+      const { relay } = createRelay({
+        subscribe: vi.fn(() => new Promise<OneShotChannelSubscription>(() => {})),
+      });
       const controller = new AbortController();
       const request = vi.fn(async () => 'ok');
       const result = relay.run('ollama', request, { signal: controller.signal });
@@ -281,7 +283,9 @@ describe('OneShotRelay', () => {
   it('does not wait for the subscription when the caller already aborted', async () => {
     vi.useFakeTimers();
     try {
-      const { relay } = createRelay({ subscribe: vi.fn(() => new Promise<never>(() => {})) });
+      const { relay } = createRelay({
+        subscribe: vi.fn(() => new Promise<OneShotChannelSubscription>(() => {})),
+      });
       const controller = new AbortController();
       controller.abort();
       const request = vi.fn(async () => 'ok');

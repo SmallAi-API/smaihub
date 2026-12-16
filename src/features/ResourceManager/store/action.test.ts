@@ -312,7 +312,17 @@ describe('resource manager store actions', () => {
         [key]: {
           currentPage: 0,
           hasMore: false,
-          items: [{ fileType: 'application/pdf', id: 'hit-1', name: 'hit-1' }],
+          items: [
+            {
+              createdAt: new Date(0),
+              fileType: 'application/pdf',
+              id: 'hit-1',
+              name: 'hit-1',
+              size: 0,
+              sourceType: 'file',
+              updatedAt: new Date(0),
+            },
+          ],
           pageSize: 50,
           searchParams: params,
           total: 1,
@@ -391,7 +401,17 @@ describe('resource manager store actions', () => {
           [explorerSearchResource.key(params)]: {
             currentPage: 0,
             hasMore: false,
-            items: [{ fileType: 'application/pdf', id: 'hit-1', name: 'report.pdf' }],
+            items: [
+              {
+                createdAt: new Date(0),
+                fileType: 'application/pdf',
+                id: 'hit-1',
+                name: 'report.pdf',
+                size: 0,
+                sourceType: 'file',
+                updatedAt: new Date(0),
+              },
+            ],
             pageSize: 50,
             searchParams: params,
             total: 1,

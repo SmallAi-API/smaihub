@@ -31,6 +31,7 @@ const directoryRows = vi.hoisted(
       environmentId?: string;
       instanceId?: string;
       permission?: string;
+      runnable?: boolean;
     }>,
 );
 const subGroupModeMock = vi.hoisted(() => ({ value: 'none' as string }));

@@ -167,10 +167,7 @@ const createComment = (overrides: Partial<TopicCommentItem> = {}): TopicCommentI
   ...overrides,
 });
 
-const threadOf = (root: TopicCommentItem, replyCount = 0): TopicCommentThread => ({
-  replyCount,
-  root,
-});
+const threadOf = (root: TopicCommentItem, replyCount = 0) => ({ replyCount, root });
 
 describe('useTopicCommentMutations', () => {
   beforeEach(() => {

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_MESSAGE_OPERATION_STATE, DEFAULT_OPERATION_STATE } from '../types/operation';
-import { type State } from './initialState';
+import { initialState, type State } from './initialState';
 import { conversationSelectors, dataSelectors } from './selectors';
 
 // Helper to create a mock state
 const createMockState = (overrides: Partial<State> = {}): State => ({
+  ...initialState,
+
   // Input state
   chatInputOverlayHeight: 0,
   editor: null,
@@ -23,7 +25,6 @@ const createMockState = (overrides: Partial<State> = {}): State => ({
   // VirtuaList state
   activeIndex: null,
   atBottom: true,
-  autoScrollDetached: false,
   isScrolling: false,
   virtuaScrollMethods: null,
   visibleItems: new Map(),
@@ -37,14 +38,11 @@ const createMockState = (overrides: Partial<State> = {}): State => ({
   },
   dbMessages: [],
   displayMessages: [],
-  hasLaterMessages: false,
   hooks: {},
   isLoadingEarlierMessages: false,
-  isLoadingLaterMessages: false,
   messagesInit: false,
   operationState: DEFAULT_OPERATION_STATE,
   skipFetch: false,
-  transcriptSource: 'chat',
   ...overrides,
 });
 

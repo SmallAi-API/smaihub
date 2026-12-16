@@ -91,7 +91,7 @@ describe('project send preflight', () => {
 
     it('rejects a cached negative row the server still refuses', async () => {
       useProjectDirectoryStore.setState({
-        directoriesMap: { all: [{ ...row, permission: 'readOnly' } as ProjectDirectory] },
+        directoriesMap: { all: [{ ...row, permission: 'readOnly' }] },
       });
       vi.spyOn(projectWorkingDirectoryService, 'resolve').mockRejectedValue(
         new Error('This directory is read-only'),

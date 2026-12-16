@@ -380,7 +380,7 @@ describe('buildDiscussionTimeline', () => {
 describe('access requests', () => {
   const request = (overrides: Partial<AcceptanceCommentItem> = {}) =>
     item({
-      accessRequest: { permission: 'reject', status: 'pending' },
+      accessRequest: { permission: 'collaborate', status: 'pending' },
       content: 'C2 still overlaps',
       kind: 'access_request',
       ...overrides,

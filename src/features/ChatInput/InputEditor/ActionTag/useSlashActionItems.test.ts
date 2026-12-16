@@ -136,9 +136,11 @@ describe('useSlashActionItems · agent-document skills', () => {
     ] as any);
 
     const { result } = renderHook(() => useSlashActionItems(), { wrapper });
-    await waitFor(async () => expect(agentSkillItems(await result.current(null))).toHaveLength(2));
+    await waitFor(async () =>
+      expect(agentSkillItems(await getSlashItems(result.current))).toHaveLength(2),
+    );
 
-    const items = agentSkillItems(await result.current(null));
+    const items = agentSkillItems(await getSlashItems(result.current));
     expect(listOwned).toHaveBeenCalledWith('agent-1');
     expect(items.map((item: any) => [item.label, item.metadata.type])).toEqual([
       ['release-notes', 'agent-skills:release-notes'],
