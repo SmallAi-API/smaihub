@@ -21,6 +21,12 @@ async function request(action = 'status') {
   el('fetch').textContent = action === 'fetch' ? '正在获取…' : '刷新上游';
   const { batch, plan } = state || {};
   const input = { action, id: batch?.id, index: batch?.index };
+  if (action === 'finish') {
+    input.target = state.candidate?.target;
+    el('badge').textContent = '检查中';
+    el('actions').replaceChildren();
+    el('detail').replaceChildren(node('p', '正在运行全仓类型检查，通过后将自动合入本地 main…'));
+  }
   if (action === 'start')
     Object.assign(input, {
       base: plan.base,
@@ -51,8 +57,10 @@ async function request(action = 'status') {
       cutoff = selected >= 0 ? selected : state.plan.queue.length - 1;
     }
     render();
-    if (state.running) timer = setTimeout(() => request(), 450);
+    if (state.checking) timer = setTimeout(() => request(), 1500);
+    else if (state.running) timer = setTimeout(() => request(), 450);
   } catch (err) {
+    if (action === 'finish') render();
     el('error').textContent = err.message;
     el('error').hidden = false;
   } finally {
@@ -150,7 +158,11 @@ function render() {
       });
     if (row)
       detail.append(node('p', '第 ' + (b.index + 1) + ' 条　' + short(row.sha) + '　' + row.title));
-    if (running) command('本条完成后暂停', 'pause');
+    if (state.checking) {
+      el('badge').textContent = '检查中';
+      el('actions').replaceChildren();
+      detail.append(node('p', '正在运行全仓类型检查，通过后将自动合入本地 main…'));
+    } else if (running) command('本条完成后暂停', 'pause');
     else {
       if (done && state.legacy?.length) {
         detail.append(node('pre', '旧批次仍有翻译差异\n' + state.legacy.join('\n')));
@@ -162,11 +174,52 @@ function render() {
             ' 个翻译文件与本批开始时的 main 一致。确认执行？',
         );
       } else if (done) {
-        detail.append(node('p', '请先在同步分支验证功能，确认后快进本地 main。'));
+        const check = b.check;
+        const fixes = state.candidate?.fixes || [];
+        if (check?.output) {
+          el('badge').textContent = '上次检查未通过';
+          detail.append(
+            node(
+              'p',
+              '上次检查的提交为 ' +
+                short(check.target) +
+                '。请在同步分支修复并提交，再点「检查状态」核对修复提交。',
+            ),
+          );
+          const log = node('pre', check.output);
+          detail.append(log);
+          button('复制给 Codex', async () => {
+            const report = [
+              '请在当前同步分支修复以下全仓类型检查错误，保留本地二次开发和 locales/，完成后重新验证。',
+              '分支 ' + b.branch,
+              '检查提交 ' + check.target,
+              '上游范围 ' + b.base + '..' + b.queue.at(-1).sha,
+              'bun run type-check',
+              check.output,
+            ].join('\n');
+            try {
+              await navigator.clipboard.writeText(report);
+              detail.append(node('p', '已复制，可粘贴到 Codex。'));
+            } catch {
+              const selection = window.getSelection();
+              selection.selectAllChildren(log);
+              detail.append(node('p', '已选中错误信息，请按 Ctrl+C 复制。'));
+            }
+          });
+        }
+        if (fixes.length)
+          detail.append(
+            node(
+              'pre',
+              '待合入的本地修复提交\n' + fixes.map((f) => short(f.sha) + ' ' + f.title).join('\n'),
+            ),
+          );
+        detail.append(node('p', '合入前自动运行全仓类型检查。检查失败时保留当前批次和同步分支。'));
         command(
-          '合入 main',
+          check?.output ? '重新检查并合入 main' : '合入 main',
           'finish',
-          '确认已验证本批改动，更新本地 main 和同步点？' +
+          (fixes.length ? '本次包含 ' + fixes.length + ' 条额外提交。' : '') +
+            '确认运行全仓类型检查并在通过后更新本地 main 和同步点？' +
             (skipped.length ? '略过的 ' + skipped.length + ' 条不再自动排队。' : ''),
         );
       } else if (own) {

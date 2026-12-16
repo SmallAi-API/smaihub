@@ -32,9 +32,10 @@ export function createPanel(sync) {
     }
     setImmediate(next);
   }
-  function api({ action, id, index, ...input }) {
+  async function api({ action, id, index, ...input }) {
     const b = sync.state.batch;
     if (action !== 'status') {
+      if (sync.status().checking) throw new Error('全仓类型检查进行中。');
       if (b && (b.id !== id || (action !== 'pause' && index !== b.index)))
         throw new Error('进度已变化，请刷新页面。');
       if (running && action !== 'pause') throw new Error('正在执行，请先暂停。');
@@ -47,7 +48,7 @@ export function createPanel(sync) {
       else if (b && ['continue', 'empty', 'duplicate', 'skip'].includes(action)) run(action);
       else if (b && action === 'excludeLegacy') sync.excludeLegacy();
       else if (b && ['cancel', 'finish'].includes(action)) {
-        sync.finish(action === 'cancel');
+        await sync.finish(action === 'cancel', input.target);
         plan = null;
       } else throw new Error('操作不可用，请刷新页面。');
     }
@@ -84,7 +85,7 @@ export function createPanel(sync) {
         body += chunk;
         if (body.length > 256 * 1024) throw new Error('请求过长');
       }
-      res.end(JSON.stringify(api(JSON.parse(body))));
+      res.end(JSON.stringify(await api(JSON.parse(body))));
     } catch (error) {
       res.writeHead(400).end(JSON.stringify({ error: error.message }));
     }

@@ -1,7 +1,28 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
+import { promisify } from 'node:util';
+
+async function typeCheck(cwd) {
+  const windows = process.platform === 'win32';
+  try {
+    await promisify(execFile)(
+      windows ? 'cmd.exe' : 'bun',
+      windows ? ['/d', '/s', '/c', 'bun run type-check'] : ['run', 'type-check'],
+      {
+        cwd,
+        windowsHide: true,
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, NO_COLOR: '1' },
+      },
+    );
+    return '';
+  } catch (error) {
+    const message = [error.stdout, error.stderr].filter(Boolean).join('\n').trim() || error.message;
+    return message.length > 64000 ? message.slice(0, 64000) + '\n… 输出过长，已截断。' : message;
+  }
+}
 
 const initial = {
   local: 'b1023101935f1df548ea97a026af3b2042b10286',
@@ -347,7 +368,72 @@ export function createSync(cwd, seed = initial) {
       return false;
     }
   }
-  function finish(cancel = false) {
+  function candidate(b) {
+    const target = git('rev-parse', 'refs/heads/' + b.branch);
+    if (target === b.head) return { target, fixes: [] };
+    const log = lines(
+      git('log', '--reverse', '--first-parent', '--format=%H %P%x09%s', b.head + '..' + target),
+    );
+    let parent = b.head;
+    const fixes = [];
+    for (const line of log) {
+      const [refs, ...title] = line.split('\t');
+      const [sha, base, merge] = refs.split(' ');
+      if (base !== parent || merge) return null;
+      fixes.push({ sha, title: title.join(' ') });
+      parent = sha;
+    }
+    return parent === target ? { target, fixes } : null;
+  }
+  let checking = false;
+  async function finish(cancel = false, expected) {
+    requireState(!checking, '全仓类型检查进行中。');
+    const b = state.batch;
+    requireState(b, '没有活动批次。');
+    if (cancel) return finalize(true);
+    requireState(b.index === b.queue.length, '尚未执行完毕。');
+    const next = candidate(b);
+    requireState(
+      next && next.target === (expected || b.head),
+      '同步分支已变化，请点击「检查状态」核对新增提交。',
+    );
+    const { target, fixes } = next;
+    function validate() {
+      requireState(
+        branch() === b.branch && head() === target,
+        '请切回同步分支并检查状态，核对最新提交。',
+      );
+      clean();
+      requireState(git('rev-parse', 'refs/heads/main') === b.main, 'main 已变化，请核对差异。');
+      requireState(
+        !git('diff', '--name-only', b.main, target, '--', 'locales'),
+        '本批包含 locales/ 改动，已阻止合入。',
+      );
+    }
+    // Recovery after a successful fast-forward interrupted before the state file was written.
+    if (branch() === 'main' && head() === b.head && b.check?.passed && b.check.target === b.head)
+      return finalize(false);
+    validate();
+    checking = true;
+    try {
+      const output = await typeCheck(cwd);
+      b.check = { target, passed: !output, output, at: new Date().toISOString() };
+      if (output) {
+        save();
+        return;
+      }
+      validate();
+      if (fixes.length) {
+        b.fixes = [...(b.fixes || []), ...fixes];
+        b.head = target;
+      }
+      save();
+      finalize(false);
+    } finally {
+      checking = false;
+    }
+  }
+  function finalize(cancel) {
     const b = state.batch;
     requireState(b, '没有活动批次。');
     const onMain = branch() === 'main';
@@ -387,6 +473,8 @@ export function createSync(cwd, seed = initial) {
     );
     return {
       ...state,
+      checking,
+      candidate: b && b.index === b.queue.length ? candidate(b) : null,
       legacy: b && b.index === b.queue.length ? legacyPaths(b) : [],
       editor: 'vscode://file/' + cwd.replaceAll('\\', '/').replace(/^\//, ''),
       branch: branch(),

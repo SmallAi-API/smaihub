@@ -31,6 +31,12 @@ function setup() {
     git('commit', '-m', value);
     return git('rev-parse', 'HEAD');
   };
+  write('package.json', JSON.stringify({ scripts: { 'type-check': 'node check.cjs' } }));
+  write(
+    'check.cjs',
+    "if(require('node:fs').existsSync('broken')) { console.error('example.ts(4,8): error TS2304'); process.exitCode=1; }",
+  );
+  git('add', 'package.json', 'check.cjs');
   const upstream = commit('base', 'common');
   git('branch', 'canary');
   const local = commit('base', 'custom');
@@ -44,7 +50,39 @@ function setup() {
   return { create, ready, write, commit, git, root, local, upstream };
 }
 describe('upstreamSync', () => {
-  it('blocks old batches with translation changes and corrects only those files after confirmation', () => {
+  it('blocks a failed check, persists diagnostics and rechecks an explicitly reviewed repair', async () => {
+    const { commit, git, ready, create, local, upstream } = setup();
+    const end = commit('broken', 'broken');
+    const sync = ready();
+    sync.start({ ...sync.preview(), end });
+    expect(sync.step()).toBe(true);
+    await sync.finish();
+    expect(git('rev-parse', 'main')).toBe(local);
+    const retry = create();
+    expect(retry.state.checkpoint.upstream).toBe(upstream);
+    expect(retry.state.batch.check.output).toContain('example.ts(4,8): error TS2304');
+    expect(git('branch', '--show-current')).toBe(retry.state.batch.branch);
+    const target = commit('check.cjs', "console.log('fixed')");
+    await expect(retry.finish()).rejects.toThrow(/核对新增提交/);
+    expect(retry.status().candidate.fixes[0].sha).toBe(target);
+    await retry.finish(false, target);
+    expect(git('rev-parse', 'main')).toBe(target);
+    expect(retry.state.last.check.passed).toBe(true);
+    expect(retry.state.checkpoint.upstream).toBe(end);
+  }, 30000);
+  it('refuses to merge when HEAD changed during the check', async () => {
+    const { commit, git, ready, local } = setup();
+    const end = commit('file', 'update');
+    const sync = ready();
+    sync.start({ ...sync.preview(), end });
+    sync.step();
+    const pending = sync.finish();
+    await expect(sync.finish()).rejects.toThrow(/进行中/);
+    commit('extra', 'extra');
+    await expect(pending).rejects.toThrow(/核对最新提交/);
+    expect(git('rev-parse', 'main')).toBe(local);
+  }, 30000);
+  it('blocks old batches with translation changes and corrects only those files after confirmation', async () => {
     const { root, write, commit, git, ready } = setup();
     mkdirSync(nodePath.join(root, 'locales'));
     write('locales/legacy', 'translation');
@@ -56,14 +94,14 @@ describe('upstreamSync', () => {
     sync.state.batch.pending = true;
     expect(sync.step()).toBe(true);
     expect(sync.status().legacy).toEqual(['locales/legacy']);
-    expect(() => sync.finish()).toThrow(/locales/);
+    await expect(sync.finish()).rejects.toThrow(/locales/);
     sync.excludeLegacy();
     expect(sync.status().legacy).toHaveLength(0);
-    sync.finish();
+    await sync.finish();
     expect(git('show', 'main:kept')).toBe('code');
     expect(git('ls-tree', 'main', 'locales')).toBe('');
   }, 30000);
-  it('excludes only root locales, preserves local edits and skips translation-only commits', () => {
+  it('excludes only root locales, preserves local edits and skips translation-only commits', async () => {
     const { root, write, commit, git, ready, create } = setup();
     mkdirSync(nodePath.join(root, 'locales'));
     mkdirSync(nodePath.join(root, 'packages', 'locales'), { recursive: true });
@@ -81,7 +119,7 @@ describe('upstreamSync', () => {
     const resumed = create();
     expect(resumed.step()).toBe(true);
     expect(git('log', '-1', '--format=%B')).toContain(end);
-    resumed.finish();
+    await resumed.finish();
     expect(git('show', 'main:packages/locales/default')).toBe('source');
     expect(git('show', 'main:locales/test')).toBe('custom');
     expect(readFileSync(nodePath.join(root, 'locales/test'), 'utf8').trim()).toBe('unfinished');
@@ -110,7 +148,7 @@ describe('upstreamSync', () => {
     expect(git('log', '-1', '--format=%B')).toContain(end);
     expect(git('ls-tree', 'HEAD', 'locales')).toBe('');
   }, 30000);
-  it('keeps order through skipped conflicts, restart and a skipped cutoff', () => {
+  it('keeps order through skipped conflicts, restart and a skipped cutoff', async () => {
     const { commit, ready, create, git, local } = setup();
     commit('one', 'one');
     const conflict = commit('base', 'conflicting');
@@ -124,7 +162,7 @@ describe('upstreamSync', () => {
     expect(sync.step()).toBe(true);
     const resumed = create();
     for (let i = 0; i < 3; i++) expect(resumed.step()).toBe(true);
-    resumed.finish();
+    await resumed.finish();
     expect(git('log', '--reverse', '--format=%s', local + '..main')).toBe('one\ntwo');
     expect(git('show', 'main:base')).toBe('custom');
     expect(resumed.state.last.queue[1].reason).toContain('略过');
@@ -149,7 +187,7 @@ describe('upstreamSync', () => {
     expect(git('show', 'HEAD:base')).toBe('custom');
     expect(git('show', 'HEAD:after')).toBe('later');
   }, 30000);
-  it('runs a fixed prefix in first-parent order including a merge only once, then advances the checkpoint', () => {
+  it('runs a fixed prefix in first-parent order including a merge only once, then advances the checkpoint', async () => {
     const { git, ready, commit, create, local } = setup();
     const first = commit('first', 'one');
     git('switch', '-c', 'side');
@@ -171,7 +209,7 @@ describe('upstreamSync', () => {
     expect(git('rev-parse', 'main')).toBe(local);
     expect(git('show', 'HEAD:side')).toBe('side');
     expect(git('log', '--reverse', '--format=%s', local + '..HEAD')).toBe('one\ntwo\nmerge');
-    restarted.finish();
+    await restarted.finish();
     expect(
       create()
         .preview()
@@ -200,7 +238,7 @@ describe('upstreamSync', () => {
     expect(again.step()).toBe(true);
     expect(again.state.batch.index).toBe(2);
   }, 30000);
-  it('requires confirmation for empty changes and preserves main on cancellation', () => {
+  it('requires confirmation for empty changes and preserves main on cancellation', async () => {
     const { commit, ready, git, local, upstream } = setup();
     const end = commit('base', 'custom');
     const sync = ready();
@@ -208,11 +246,11 @@ describe('upstreamSync', () => {
     expect(sync.step()).toBe(false);
     expect(sync.step('continue')).toBe(false);
     expect(sync.step('empty')).toBe(true);
-    sync.finish(true);
+    await sync.finish(true);
     expect(git('rev-parse', 'HEAD')).toBe(local);
     expect(sync.preview().base).toBe(upstream);
   }, 30000);
-  it('stops on a previously recorded source and rejects an unexpected branch switch', () => {
+  it('stops on a previously recorded source and rejects an unexpected branch switch', async () => {
     const { commit, git, ready } = setup();
     const end = commit('again', 'already');
     const sync = ready();
@@ -226,7 +264,7 @@ describe('upstreamSync', () => {
     expect(sync.step('duplicate')).toBe(false);
     git('switch', branch);
     expect(sync.step('duplicate')).toBe(true);
-    sync.finish();
+    await sync.finish();
     expect(sync.preview().queue).toHaveLength(0);
   }, 30000);
   it('blocks dirty workspaces, rewritten history and stale previews', () => {
