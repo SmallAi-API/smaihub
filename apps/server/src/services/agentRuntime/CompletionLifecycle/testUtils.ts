@@ -17,7 +17,7 @@ export const mockBuildRuntimeInterventionNotification = vi.fn<
 >(async () => undefined);
 export const mockNotifyAgentInterventionRequired = vi.fn(async () => {});
 export const mockNotifyAgentRunCompleted = vi.fn(async () => {});
-export const mockListWorks = vi.fn(async (): Promise<{ id: string }[]> => []);
+export const mockExistsWork = vi.fn(async (): Promise<boolean> => false);
 export const mockSettleRunningOperation = vi.fn<TopicModel['settleRunningOperation']>(async () => ({
   assistantMessageId: 'msg-assistant',
   hooks: undefined,
@@ -28,7 +28,7 @@ export const mockSettleRunningOperation = vi.fn<TopicModel['settleRunningOperati
 
 export const workModelModule = () => ({
   WorkModel: vi.fn(function () {
-    return { listByRootOperation: mockListWorks };
+    return { existsByRootOperation: mockExistsWork };
   }),
 });
 
