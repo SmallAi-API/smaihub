@@ -12,6 +12,9 @@ import { isResponsesAPIModel } from '@lobechat/model-runtime/providers/openai/mo
 import { LobeVertexAI } from '@lobechat/model-runtime/vertexai';
 import {
   AgentRuntimeErrorType,
+  type AiProviderConfig,
+  type AiProviderSettings,
+  type AiProviderSourceType,
   type AWSBedrockKeyVault,
   type AzureOpenAIKeyVault,
   ChatErrorType,
@@ -545,6 +548,20 @@ export const initModelRuntimeWithUserPayload = (
 };
 
 /**
+ * Raw provider configuration read once by a caller such as the agent LLM
+ * transport. `keyVaults` stays encrypted until `initModelRuntimeFromDB` needs
+ * it, so a shared read does not keep decrypted secrets in memory.
+ */
+export interface ProviderConfigSnapshot {
+  config?: AiProviderConfig | null;
+  keyVaults?: string | null;
+  settings?: AiProviderSettings | null;
+  source?: AiProviderSourceType;
+}
+
+export type ProviderConfigReader = () => Promise<ProviderConfigSnapshot | undefined>;
+
+/**
  * Initialize ModelRuntime by reading user's provider configuration from database
  *
  * This function replaces the pattern of passing userPayload from frontend.
@@ -567,6 +584,7 @@ export const initModelRuntimeFromDB = async (
   userId: string,
   provider: string,
   workspaceId?: string,
+  readProviderConfig?: ProviderConfigReader,
 ): Promise<ModelRuntime> => {
   // This path uses a user's stored credentials. Deployment-owned calls have
   // a separate initializer and must never fund a cleared user configuration.
@@ -575,34 +593,33 @@ export const initModelRuntimeFromDB = async (
       message: 'Unsupported provider',
     });
   }
-  // 1. Get user's provider configuration from database
-  const aiProviderModel = new AiProviderModel(db, userId, workspaceId);
 
-  // Use getAiProviderById with KeyVaultsGateKeeper.getUserKeyVaults as decryptor
-  const providerConfig = await aiProviderModel.getAiProviderById(
-    provider,
-    KeyVaultsGateKeeper.getUserKeyVaults,
-  );
+  // 1. The shared row keeps credentials encrypted. Direct reads decrypt in the model.
+  const providerConfig = readProviderConfig
+    ? await readProviderConfig()
+    : await new AiProviderModel(db, userId, workspaceId).getAiProviderById(
+        provider,
+        KeyVaultsGateKeeper.getUserKeyVaults,
+      );
+  const vaults = providerConfig?.keyVaults;
+  let keyVaults = (
+    typeof vaults === 'string'
+      ? await KeyVaultsGateKeeper.getUserKeyVaults(vaults, userId).catch(() => ({}))
+      : (vaults ?? {})
+  ) as ProviderKeyVaults;
 
+  // 2. Apply the same provider and credential checks to both read paths.
+  const sdkType = providerConfig?.settings?.sdkType;
   if (
     !isManagedProvider(provider) &&
     (providerConfig?.source !== 'custom' ||
-      !isCustomProviderSdk(providerConfig.settings?.sdkType ?? 'openai') ||
-      !AiProviderBaseURLSchema.safeParse(providerConfig.keyVaults?.baseURL).success)
+      !isCustomProviderSdk(sdkType ?? 'openai') ||
+      !AiProviderBaseURLSchema.safeParse(keyVaults.baseURL).success)
   ) {
     throw AgentRuntimeError.createError(ChatErrorType.BadRequest, {
       message: 'Unsupported provider',
     });
   }
-
-  // 2. Resolve the runtime provider for custom providers
-  // For custom providers, use sdkType from settings (defaults to 'openai')
-  const sdkType = providerConfig?.settings?.sdkType;
-  const runtimeProvider = resolveRuntimeProvider(provider, sdkType);
-
-  // 3. Build ClientSecretPayload from keyVaults based on runtimeProvider
-  // This ensures provider-specific fields (e.g., cloudflareBaseURLOrAccountID) are included
-  let keyVaults = (providerConfig?.keyVaults || {}) as ProviderKeyVaults;
 
   if (
     typeof keyVaults.apiKey !== 'string' ||
@@ -610,6 +627,10 @@ export const initModelRuntimeFromDB = async (
   ) {
     throw AgentRuntimeError.createError(AgentRuntimeErrorType.InvalidProviderAPIKey);
   }
+
+  // 3. Build ClientSecretPayload from keyVaults based on runtimeProvider
+  // This ensures provider-specific fields (e.g., cloudflareBaseURLOrAccountID) are included
+  const runtimeProvider = resolveRuntimeProvider(provider, sdkType);
 
   // 3.5. OAuth device-flow providers with rotating refresh tokens (e.g.
   // SuperGrok): proactively refresh + persist the token pair before building
@@ -663,11 +684,12 @@ export const resolveProviderResponseApiMode = async (
   userId: string,
   provider: string,
   workspaceId?: string,
+  readProviderConfig?: ProviderConfigReader,
 ): Promise<ProviderResponseApiMode | undefined> => {
   try {
-    const providerConfig = await new AiProviderModel(db, userId, workspaceId).getAiProviderById(
-      provider,
-    );
+    const providerConfig = readProviderConfig
+      ? await readProviderConfig()
+      : await new AiProviderModel(db, userId, workspaceId).getAiProviderById(provider);
 
     const enableResponseApi = providerConfig?.config?.enableResponseApi;
 
