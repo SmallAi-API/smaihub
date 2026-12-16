@@ -1,0 +1,361 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --ink: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 65%, Canvas);
+  --border: color-mix(in srgb, CanvasText 12%, Canvas);
+  --paper: Canvas;
+  --bg: color-mix(in srgb, CanvasText 3%, Canvas);
+  --blue: LinkText;
+  --light: color-mix(in srgb, Highlight 10%, Canvas);
+  --alert: light-dark(firebrick, lightsalmon);
+  --green: light-dark(seagreen, mediumaquamarine);
+
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font:
+    14px/1.6 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+header,
+section {
+  border: 1px solid var(--border);
+  background: var(--paper);
+}
+
+header {
+  border-block-width: 0 1px;
+  border-inline-width: 0;
+}
+
+nav,
+main {
+  max-width: 1080px;
+  margin: auto;
+  padding-block: 0;
+  padding-inline: 28px;
+}
+
+nav,
+.line,
+#actions,
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+nav {
+  height: 64px;
+}
+
+nav span {
+  color: var(--muted);
+}
+
+main {
+  padding-block: 32px;
+}
+
+#branch,
+input {
+  margin-inline-start: auto;
+}
+
+.line,
+#actions {
+  flex-wrap: wrap;
+}
+
+.line {
+  justify-content: space-between;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+small,
+code,
+p,
+footer {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+button,
+input {
+  padding-block: 8px;
+  padding-inline: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  font: inherit;
+  color: inherit;
+
+  background: var(--paper);
+}
+
+button {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.primary {
+  border-color: transparent;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.primary:hover {
+  opacity: 0.85;
+  background: var(--ink);
+}
+
+section {
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+#summary {
+  margin-block-start: 20px;
+  padding: 24px;
+}
+
+#summary .line:first-child {
+  margin-block-end: 16px;
+}
+
+#summary b {
+  font: 600 14px monospace;
+}
+
+#hint {
+  margin-block-start: 6px;
+}
+
+#badge {
+  padding-block: 4px;
+  padding-inline: 12px;
+  border-radius: 6px;
+
+  font-size: 13px;
+  color: var(--blue);
+
+  background: var(--light);
+}
+
+progress {
+  width: 100%;
+  height: 8px;
+  margin-block: 12px;
+  margin-inline: 0;
+
+  accent-color: var(--blue);
+}
+
+#actions:not(:empty) {
+  margin-block-start: 20px;
+}
+
+#error,
+pre {
+  overflow: auto;
+
+  max-height: 190px;
+  margin-block: 16px 0;
+  margin-inline: 0;
+
+  color: var(--alert);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#detail {
+  overflow-wrap: anywhere;
+}
+
+.toolbar {
+  justify-content: flex-start;
+  margin-block: 28px 12px;
+  margin-inline: 0;
+}
+
+input {
+  width: 265px;
+  max-width: 100%;
+}
+
+.row {
+  padding-block: 16px;
+  padding-inline: 20px;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--border);
+}
+
+.row small {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row a,
+.current strong {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.row a:hover {
+  text-decoration: underline;
+}
+
+.row p,
+.row button {
+  font-size: 13px;
+}
+
+.row strong {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--green);
+}
+
+button:hover,
+.row:hover {
+  background: var(--bg);
+}
+
+#detail p {
+  margin-block-start: 12px;
+}
+
+.current {
+  background: var(--light);
+}
+
+.out {
+  color: var(--muted);
+}
+
+.skipped {
+  overflow: auto;
+  max-height: 200px;
+  margin-block-start: 12px;
+}
+
+.skipped summary {
+  cursor: pointer;
+}
+
+.omitted div > div {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.omitted .toggle,
+.omitted strong {
+  color: var(--alert);
+}
+
+.empty,
+footer {
+  padding: 32px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (width <= 640px) {
+  nav,
+  main {
+    padding-inline: 12px;
+  }
+
+  nav {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  #branch {
+    max-width: 35%;
+    text-align: end;
+  }
+
+  #summary,
+  .row {
+    padding: 12px;
+  }
+
+  input {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  .row div {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .row .toggle {
+    margin-inline-start: auto;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .row small {
+    min-width: 20px;
+  }
+
+  .row button {
+    padding: 8px;
+  }
+
+  #summary b {
+    font-size: 13px;
+  }
+
+  .row strong {
+    max-width: 68px;
+  }
+}

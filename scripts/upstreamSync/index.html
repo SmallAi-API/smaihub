@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="session" content="SESSION_TOKEN" />
+    <title>上游同步 · SMAIHUB</title>
+    <link rel="stylesheet" href="/panel.css" />
+    <script type="module" src="/panel.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30">
+          <rect width="32" height="32" rx="9" fill="currentColor" />
+          <g stroke="var(--paper)" stroke-width="1.8" fill="none">
+            <circle cx="11" cy="9" r="2.4" />
+            <circle cx="21" cy="10" r="2.4" />
+            <circle cx="11" cy="23" r="2.4" />
+            <path d="M11 12v8m10-7q0 5-10 5" />
+          </g></svg
+        ><strong>SMAIHUB</strong><span>/</span>上游同步<small id="branch"></small>
+      </nav>
+    </header>
+    <main>
+      <div class="line">
+        <h1>同步上游提交</h1>
+        <button id="fetch">刷新上游</button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <section id="summary">
+        <div class="line"><b>upstream/canary　→　main</b><span id="badge">读取中</span></div>
+        <div class="line">
+          <h2 id="count">正在读取本地记录…</h2>
+          <code id="range"></code>
+        </div>
+        <progress id="progress" value="0" max="1" hidden></progress>
+        <p id="hint"></p>
+        <div id="detail"></div>
+        <div id="actions"></div>
+      </section>
+      <div class="line toolbar">
+        <h3>提交时间线</h3>
+        <small>最早 → 最新</small
+        ><input
+          type="search"
+          id="search"
+          aria-label="搜索提交"
+          placeholder="搜索 SHA、标题或 PR 编号"
+        />
+      </div>
+      <section id="list"></section>
+      <footer>本地运行 · 按第一父链串行执行 · 不自动推送</footer>
+    </main>
+  </body>
+</html>
