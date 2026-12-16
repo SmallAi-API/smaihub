@@ -6,8 +6,8 @@ import { globalHelpers } from '@/store/global/helpers';
 import type { PluginListResponse } from '@/types/discover';
 
 import { pluginSelectors } from '../../selectors';
-import type { DiscoverStore } from '../../store';
 import { useDiscoverStore as useStore } from '../../store';
+import type { PluginSliceState } from './initialState';
 import {
   pluginCategoriesQueryKey,
   pluginDetailQueryKey,
@@ -39,7 +39,7 @@ const makeList = (identifier = 'plugin-1'): PluginListResponse => ({
   totalPages: 1,
 });
 
-const emptyPluginState = (): Partial<DiscoverStore> => ({
+const emptyPluginState = (): PluginSliceState => ({
   pluginCategoriesMap: {},
   pluginCategoriesReplica: createReplicaState(),
   pluginDetailMap: {},

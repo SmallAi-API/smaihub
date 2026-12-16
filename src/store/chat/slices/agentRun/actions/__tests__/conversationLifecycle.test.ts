@@ -119,7 +119,7 @@ afterEach(() => {
 // Helper to create context for testing
 const createTestContext = (agentId: string = TEST_IDS.SESSION_ID): ConversationContext => ({
   agentId,
-  topicId: null,
+  topicId: null as string | null,
   threadId: null,
 });
 

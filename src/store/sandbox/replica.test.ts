@@ -466,7 +466,7 @@ describe('sandbox replicas', () => {
   it('drops the previous workspace’s entitlement on a scope switch', async () => {
     const getEntitlement = vi
       .spyOn(sandboxStorageService, 'getEntitlement')
-      .mockResolvedValue({ entitled: true, quotaBytes: 1024 });
+      .mockResolvedValue({ drives: [], entitled: true, quotaBytes: 1024 });
     const { rerender } = renderHook(() => sandboxActions.useFetchEntitlement(true), { wrapper });
     await waitFor(() => expect(sandboxSelectors.entitlement(state())?.entitled).toBe(true));
 

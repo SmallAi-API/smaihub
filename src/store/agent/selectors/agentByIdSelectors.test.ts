@@ -1,12 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { globalAgentContextManager } from '@/helpers/GlobalAgentContextManager';
-import { type AgentStoreState } from '@/store/agent/initialState';
-import { initialAgentSliceState } from '@/store/agent/slices/agent/initialState';
-import { initialAgentArtworkSliceState } from '@/store/agent/slices/artwork/initialState';
-import { initialBotSliceState } from '@/store/agent/slices/bot/initialState';
-import { initialBuiltinAgentSliceState } from '@/store/agent/slices/builtin/initialState';
-import { initialKnowledgeSliceState } from '@/store/agent/slices/knowledge/initialState';
+import { type AgentStoreState, initialState } from '@/store/agent/initialState';
 
 import { agentByIdSelectors } from './agentByIdSelectors';
 
@@ -17,11 +12,7 @@ vi.mock('@lobechat/const', async (importOriginal) => ({
 }));
 
 const createState = (overrides: Partial<AgentStoreState> = {}): AgentStoreState => ({
-  ...initialAgentArtworkSliceState,
-  ...initialAgentSliceState,
-  ...initialBuiltinAgentSliceState,
-  ...initialBotSliceState,
-  ...initialKnowledgeSliceState,
+  ...initialState,
   ...overrides,
 });
 
@@ -105,7 +96,7 @@ describe('agentByIdSelectors', () => {
               { enabled: true, id: null, name: null } as any,
               { enabled: false, id: 'kb-1', name: 'Handbook' } as any,
             ],
-          },
+          } as any,
         },
       });
 

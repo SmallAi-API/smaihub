@@ -7,8 +7,8 @@ import type { SkillListResponse } from '@/types/discover';
 import { SkillSorts } from '@/types/discover';
 
 import { skillSelectors } from '../../selectors';
-import type { DiscoverStore } from '../../store';
 import { useDiscoverStore as useStore } from '../../store';
+import type { SkillSliceState } from './initialState';
 import {
   skillCategoriesQueryKey,
   skillCommentsQueryKey,
@@ -46,7 +46,7 @@ const makeList = (identifier = 'skill-1'): SkillListResponse =>
     totalPages: 1,
   }) as any;
 
-const emptySkillState = (): Partial<DiscoverStore> => ({
+const emptySkillState = (): SkillSliceState => ({
   skillCategoriesMap: {},
   skillCategoriesReplica: createReplicaState(),
   skillCommentsMap: {},

@@ -583,6 +583,7 @@ describe('server queue watch behind a hetero run this tab no longer follows', ()
       id: 'q1',
       length: 1,
       queued: true,
+      state: 'queued',
     });
     vi.spyOn(aiAgentService, 'listQueuedFollowUps').mockResolvedValue([
       pending('q1', { createdAt: 1, prompt: 'q1' }),
@@ -671,7 +672,7 @@ describe('resumeClientHeldQueue', () => {
   it('hands a queueable follow-up back to the server', async () => {
     const append = vi
       .spyOn(aiAgentService, 'appendQueuedFollowUp')
-      .mockResolvedValue({ id: 'q1', length: 1, queued: true });
+      .mockResolvedValue({ id: 'q1', length: 1, queued: true, state: 'queued' });
     get().enqueueMessage(key, queued('q1', { serverRequest: request }));
 
     resumeClientHeldQueue(get, context);

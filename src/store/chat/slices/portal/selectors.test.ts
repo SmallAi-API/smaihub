@@ -362,9 +362,9 @@ describe('chatDockSelectors', () => {
     });
 
     it('follows the active tab when local and remote files share the same path', () => {
-      const params = { filePath: '/work/index.html', workingDirectory: '/work' };
-      const remoteParams = { ...params, deviceId: 'remote-device' };
-      const local = { ...params, id: createLocalFileTabId(params) };
+      const localParams = { filePath: '/work/index.html', workingDirectory: '/work' };
+      const remoteParams = { ...localParams, deviceId: 'remote-device' };
+      const local = { ...localParams, id: createLocalFileTabId(localParams) };
       const remote = { ...remoteParams, id: createLocalFileTabId(remoteParams) };
       const state = createState({
         activeLocalFileId: createLocalFileTabId(remote),

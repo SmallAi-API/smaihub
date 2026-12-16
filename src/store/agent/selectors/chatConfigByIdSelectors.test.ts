@@ -1,12 +1,7 @@
 import { DEFAULT_AGENT_CHAT_CONFIG, DEFAULT_AGENT_SEARCH_FC_MODEL } from '@lobechat/const';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type AgentStoreState } from '@/store/agent/initialState';
-import { initialAgentSliceState } from '@/store/agent/slices/agent/initialState';
-import { initialAgentArtworkSliceState } from '@/store/agent/slices/artwork/initialState';
-import { initialBotSliceState } from '@/store/agent/slices/bot/initialState';
-import { initialBuiltinAgentSliceState } from '@/store/agent/slices/builtin/initialState';
-import { initialKnowledgeSliceState } from '@/store/agent/slices/knowledge/initialState';
+import { type AgentStoreState, initialState } from '@/store/agent/initialState';
 
 import { chatConfigByIdSelectors } from './chatConfigByIdSelectors';
 
@@ -19,11 +14,7 @@ vi.mock('@lobechat/model-runtime', () => ({
 // isDesktop defaults to false in test environment (no __ELECTRON__)
 
 const createState = (overrides: Partial<AgentStoreState> = {}): AgentStoreState => ({
-  ...initialAgentArtworkSliceState,
-  ...initialAgentSliceState,
-  ...initialBuiltinAgentSliceState,
-  ...initialBotSliceState,
-  ...initialKnowledgeSliceState,
+  ...initialState,
   ...overrides,
 });
 

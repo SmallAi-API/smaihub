@@ -12,6 +12,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { createElement, useEffect } from 'react';
 import { SWRConfig, useSWRConfig } from 'swr';
+import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { cacheScope, REPLICA_INDEX_KEY } from '@/libs/replica';
@@ -20,7 +21,7 @@ import { resourceService } from '@/services/resource';
 import { initialState } from '@/store/file/initialState';
 import { useFileStore } from '@/store/file/store';
 import { SortType } from '@/types/files';
-import type { ResourceItem, ResourceQueryParams } from '@/types/resource';
+import type { ResourceItem } from '@/types/resource';
 
 import type { ResourceListParams } from './projection';
 import { normalizeResourceListParams, RESOURCE_LIST_KEY, resourceListResource } from './projection';
@@ -79,7 +80,7 @@ describe('resourceList replica', () => {
   /** Storage rows written by a test, so each one is cleaned up after it. */
   const seededQueryKeys = new Set<string>([BASE_KEY]);
   let scope = '';
-  let querySpy: ReturnType<typeof vi.spyOn>;
+  let querySpy: MockInstance<typeof resourceService.queryResources>;
 
   const useScope = (next: string) => {
     scope = next;
@@ -341,7 +342,7 @@ describe('resourceList replica', () => {
     await seedPersisted(paramsB, [row('cached-b')]);
 
     // Folder A answers; folder B never does — only its cache can paint it.
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.parentId === 'folder-b' ? pending() : Promise.resolve(page([row('a-1')], 1)),
     );
 
@@ -392,7 +393,7 @@ describe('resourceList replica', () => {
     await seedPersisted(sortedParams, [row('cached-sorted')]);
 
     // Only the default (newest-first) query answers; the sorted one is offline.
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.sorter === 'size' ? pending() : Promise.resolve(page([row('newest-1')], 1)),
     );
 
@@ -417,7 +418,7 @@ describe('resourceList replica', () => {
   it('does not carry a pending create into the folder the user navigates to', async () => {
     const paramsB = normalizeResourceListParams({ parentId: 'folder-b' })!;
     await seedPersisted(paramsB, [row('cached-b')]);
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.parentId === 'folder-a' ? Promise.resolve(page([row('a-1')], 1)) : pending(),
     );
     // The create never settles: its overlay stays in flight across the switch.
@@ -451,7 +452,7 @@ describe('resourceList replica', () => {
   });
 
   it('does not surface an upload from another folder when the next folder answers', async () => {
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       Promise.resolve(
         params.parentId === 'folder-b' ? page([row('b-1')], 1) : page([row('a-1')], 1),
       ),
@@ -578,7 +579,7 @@ describe('resourceList replica', () => {
     await seedPersisted(sortedParams, [row('cached-sorted')]);
 
     // Only the default (newest-first) query answers; the sorted one is offline.
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.sorter === 'size' ? pending() : Promise.resolve(page([row('newest-1')], 1)),
     );
 
@@ -623,7 +624,7 @@ describe('resourceList replica', () => {
     });
     vi.spyOn(resourceService, 'createResource').mockImplementation(() => createGate);
 
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.sorter === 'size'
         ? Promise.resolve(page([row('sorted-1')], 1))
         : Promise.resolve(page([row('newest-1')], 1)),
@@ -646,8 +647,8 @@ describe('resourceList replica', () => {
       creating = useFileStore.getState().createResource({
         fileType: 'text/plain',
         name: 'New',
-        sourceType: 'file',
         size: 0,
+        sourceType: 'file',
         url: '',
       });
     });
@@ -732,7 +733,7 @@ describe('resourceList replica', () => {
 
   it('does not carry a pre-paint create into the folder the user navigates to', async () => {
     // Folder A never answers, so its first page never paints; folder B does.
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.parentId === 'folder-b' ? Promise.resolve(page([row('b-1')], 1)) : pending(),
     );
     const createSpy = vi.spyOn(resourceService, 'createResource').mockImplementation(pending);
@@ -902,7 +903,7 @@ describe('resourceList replica', () => {
   });
 
   it('does not collapse the folder the user navigated to while a move was in flight', async () => {
-    querySpy.mockImplementation(async (params: ResourceQueryParams) => {
+    querySpy.mockImplementation(async (params) => {
       if (params.parentId === 'folder-b') {
         return params.offset === 0 ? page(rows(50, 200), 120) : page(rows(50, 250), 120);
       }
@@ -958,7 +959,7 @@ describe('resourceList replica', () => {
       () => new Promise((_resolve, reject) => (failCreate = reject)) as never,
     );
     // The sorted query stays offline: only its cached page can paint it.
-    querySpy.mockImplementation((params: ResourceListParams) =>
+    querySpy.mockImplementation((params) =>
       params.sorter === 'size' ? pending() : Promise.resolve(page([row('newest-1')], 1)),
     );
 

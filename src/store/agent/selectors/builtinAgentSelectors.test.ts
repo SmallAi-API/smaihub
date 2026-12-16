@@ -2,21 +2,12 @@ import { BUILTIN_AGENT_SLUGS } from '@lobechat/builtin-agents';
 import { INBOX_SESSION_ID } from '@lobechat/const';
 import { describe, expect, it } from 'vitest';
 
-import { type AgentStoreState } from '@/store/agent/initialState';
-import { initialAgentSliceState } from '@/store/agent/slices/agent/initialState';
-import { initialAgentArtworkSliceState } from '@/store/agent/slices/artwork/initialState';
-import { initialBotSliceState } from '@/store/agent/slices/bot/initialState';
-import { initialBuiltinAgentSliceState } from '@/store/agent/slices/builtin';
-import { initialKnowledgeSliceState } from '@/store/agent/slices/knowledge/initialState';
+import { type AgentStoreState, initialState } from '@/store/agent/initialState';
 
 import { builtinAgentSelectors } from './builtinAgentSelectors';
 
 const createState = (overrides: Partial<AgentStoreState> = {}): AgentStoreState => ({
-  ...initialAgentArtworkSliceState,
-  ...initialAgentSliceState,
-  ...initialBuiltinAgentSliceState,
-  ...initialBotSliceState,
-  ...initialKnowledgeSliceState,
+  ...initialState,
   ...overrides,
 });
 

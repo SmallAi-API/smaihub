@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SortType } from '@/types/files';
 import type { ResourceItem } from '@/types/resource';
 
 import {

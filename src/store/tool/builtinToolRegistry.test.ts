@@ -309,6 +309,7 @@ describe('builtin tool registry', () => {
         messageId: 'message-computer-use-capture',
         isExpanded: false,
         isToolCalling: true,
+        messageId: 'msg-computer-use-capture',
         toolCallId: 'computer-use-capture',
       }),
     );
@@ -325,6 +326,7 @@ describe('builtin tool registry', () => {
         messageId: 'message-computer-use-image',
         isExpanded: false,
         isToolCalling: true,
+        messageId: 'msg-computer-use-image',
         toolCallId: 'computer-use-image',
       }),
     );
@@ -343,6 +345,7 @@ describe('builtin tool registry', () => {
         identifier: 'lobe-auv',
         messageId: 'message-historical-auv',
         isExpanded: false,
+        messageId: 'msg-historical-auv',
         result: { content: null, error: { message: 'Input failed' } },
         toolCallId: 'historical-auv',
       }),

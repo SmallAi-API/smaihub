@@ -6,8 +6,8 @@ import { globalHelpers } from '@/store/global/helpers';
 import type { ModelListResponse } from '@/types/discover';
 
 import { modelSelectors } from '../../selectors';
-import type { DiscoverStore } from '../../store';
 import { useDiscoverStore as useStore } from '../../store';
+import type { ModelSliceState } from './initialState';
 import {
   modelCategoriesQueryKey,
   modelDetailQueryKey,
@@ -39,7 +39,7 @@ const makeList = (identifier = 'model-1'): ModelListResponse => ({
   totalPages: 1,
 });
 
-const emptyModelState = (): Partial<DiscoverStore> => ({
+const emptyModelState = (): ModelSliceState => ({
   modelCategoriesMap: {},
   modelCategoriesReplica: createReplicaState(),
   modelDetailMap: {},

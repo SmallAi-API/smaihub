@@ -145,6 +145,8 @@ describe('DatasetAction replica wiring', () => {
       const fromB = (await syncCalls('evalDatasetDetail')).find((call) =>
         call.key.includes('user:ws-b'),
       );
+      expect(fromA).toBeDefined();
+      expect(fromB).toBeDefined();
       fromB!.options.onSuccess?.({ id: 'd1', name: 'In B' });
       expect(useEvalStore.getState().datasetDetailMap.d1?.name).toBe('In B');
 

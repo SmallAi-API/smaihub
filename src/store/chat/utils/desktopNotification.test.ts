@@ -259,7 +259,7 @@ describe('failed run notification', () => {
     showNotification.mockReset().mockResolvedValue({ success: true });
   });
 
-  const workingDirectoryError = {
+  const workingDirectoryError: ChatMessageError = {
     body: { code: 'working_directory_not_found', workingDirectory: '/Users/me/gone' },
     message: 'Working directory does not exist: /Users/me/gone',
     type: 'AgentRuntimeError',

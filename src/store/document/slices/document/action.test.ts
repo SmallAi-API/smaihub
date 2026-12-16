@@ -65,7 +65,10 @@ const renderDocument = (
   options: Record<string, unknown> = {},
 ) =>
   renderHook(
-    () => useDocumentStore.getState().useFetchDocument(documentId, { editor, ...options }),
+    () =>
+      useDocumentStore
+        .getState()
+        .useFetchDocument(documentId, { editor: editor as unknown as IEditor, ...options }),
     { wrapper },
   );
 
@@ -365,7 +368,10 @@ describe('document detail replica', () => {
       const view = useDocumentStore((s) => Boolean(s.documentDetailMap['doc-1']));
       const editorReady = useDocumentStore((s) => Boolean(s.documents['doc-1']));
       commits.push({ editorReady, view });
-      useDocumentStore((s) => s.useFetchDocument)('doc-1', { editor, sourceType: 'page' });
+      useDocumentStore((s) => s.useFetchDocument)('doc-1', {
+        editor: editor as unknown as IEditor,
+        sourceType: 'page',
+      });
       return null;
     };
 
@@ -401,7 +407,10 @@ describe('document detail replica', () => {
     // claims `activeDocumentId` in a later passive effect.
     const editor = createEditor();
     const Probe = () => {
-      useDocumentStore((s) => s.useFetchDocument)('doc-2', { editor, sourceType: 'notebook' });
+      useDocumentStore((s) => s.useFetchDocument)('doc-2', {
+        editor: editor as unknown as IEditor,
+        sourceType: 'notebook',
+      });
       useEffect(() => {
         useDocumentStore.setState({ activeDocumentId: 'doc-2' });
       }, []);
