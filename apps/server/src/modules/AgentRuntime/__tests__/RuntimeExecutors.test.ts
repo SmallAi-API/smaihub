@@ -3567,17 +3567,11 @@ describe('RuntimeExecutors', { timeout: 60_000 }, () => {
         state: {},
         success: false,
       });
-      const loadAgentState = vi.fn(async () =>
-        createMockState({
-          status: mockToolExecutionService.executeTool.mock.calls.length
-            ? 'interrupted'
-            : 'running',
-        }),
-      );
-      const executors = createRuntimeExecutors({
-        ...ctx,
-        loadAgentState,
+      const loadAgentState = vi.fn(async () => {
+        const isInterrupted = mockToolExecutionService.executeTool.mock.calls.length > 0;
+        return createMockState({ status: isInterrupted ? 'interrupted' : 'running' });
       });
+      const executors = createRuntimeExecutors({ ...ctx, loadAgentState });
       const state = createMockState();
       const instruction = {
         payload: {
@@ -3594,10 +3588,12 @@ describe('RuntimeExecutors', { timeout: 60_000 }, () => {
       };
 
       const result = await executors.call_tool!(instruction, state);
+
       expect(mockToolExecutionService.executeTool).toHaveBeenCalledTimes(1);
       expect(loadAgentState).toHaveBeenCalledWith('op-123');
       expect((result.nextContext!.payload as any).isSuccess).toBe(false);
     });
+
     it('should materialize failed tool result after retry exhaustion', async () => {
       mockToolExecutionService.executeTool.mockResolvedValue({
         content: 'still failing',

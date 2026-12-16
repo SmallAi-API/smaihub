@@ -64,11 +64,7 @@ const seedRepairedDelivery = async (title: string) => {
   });
   const created = await service.tick(graph.goal.id);
   const deliveredAt = new Date(Date.now() - VERIFY_SETTLE_GRACE_MS - 5 * 60_000);
-  await serverDB.insert(topics).values({
-    completedAt: deliveredAt,
-    id: 'tpc_delivered',
-    userId,
-  });
+  await serverDB.insert(topics).values({ completedAt: deliveredAt, id: 'tpc_delivered', userId });
   await serverDB.insert(taskTopics).values({
     createdAt: deliveredAt,
     operationId: 'op-delivered',
@@ -200,7 +196,7 @@ describe('GoalService lease reclaim of a running topic', () => {
     vi.spyOn(TaskTopicModel.prototype, 'findWithHandoff').mockResolvedValue([
       { ...(stuckTopic as object), status: 'timeout' } as never,
     ]);
-    vi.spyOn(TaskTopicModel.prototype, 'updateStatus').mockResolvedValue(undefined);
+    vi.spyOn(TaskTopicModel.prototype, 'updateStatus').mockResolvedValue(true);
     vi.spyOn(AgentRuntimeCoordinator.prototype, 'getOperationMetadata').mockResolvedValue(
       undefined as never,
     );

@@ -73,12 +73,11 @@ describe('webhooks hono routes', () => {
   it('requires every configured memory authentication header before execution', async () => {
     vi.stubEnv('MEMORY_USER_MEMORY_WEBHOOK_HEADERS', 'x-memory-secret=secret,x-scheduler=trusted');
 
-    const headerCases: Record<string, string>[] = [
+    const headerCases: HeadersInit[] = [
       {},
       { 'x-memory-secret': 'wrong' },
       { 'x-memory-secret': 'secret' },
     ];
-
     for (const headers of headerCases) {
       for (const path of memoryPaths) {
         const response = await app.request(path, { headers, method: 'POST' });

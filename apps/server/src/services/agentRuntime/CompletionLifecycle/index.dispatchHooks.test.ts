@@ -209,7 +209,7 @@ describe('CompletionLifecycle.dispatchHooks — the topic running mark', () => {
   });
 
   beforeEach(() => {
-    mockSettleRunningOperation.mockReset();
+    mockSettleRunningOperation.mockReset().mockResolvedValue({ status: 'settled' });
   });
 
   afterEach(() => {

@@ -106,6 +106,7 @@ describe('trash project context', () => {
     const companion = await messageModel.create({
       content: '',
       agentId: agent.id,
+      content: '',
       plugin: { apiName: 'search', arguments: '{}', identifier: 'web', type: 'default' },
       role: 'tool',
       tool_call_id: 'ctx-call',
