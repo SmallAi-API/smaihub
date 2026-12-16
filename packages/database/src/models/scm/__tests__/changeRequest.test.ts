@@ -1,4 +1,5 @@
 // @vitest-environment node
+import type { ScmUpsertChangeRequestParams } from '@lobechat/types';
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -405,10 +406,7 @@ describe('ScmChangeRequestModel', () => {
     await serverDB.insert(topics).values({ id: 'scm-wake-topic', title: 't', userId });
     const has = (scope = { userId }) =>
       ScmChangeRequestModel.hasWakeTarget(serverDB, scope, 'scm-wake-topic', 2);
-    const link = (
-      number: number,
-      extra: Partial<Parameters<typeof ScmChangeRequestModel.upsert>[1]> = {},
-    ) =>
+    const link = (number: number, extra: Partial<ScmUpsertChangeRequestParams> = {}) =>
       ScmChangeRequestModel.upsert(serverDB, {
         ...snapshot,
         ...extra,
@@ -650,7 +648,15 @@ describe('ScmChangeRequestModel', () => {
       .values([
         {
           metadata: {
-            pullRequests: [{ number: 7, provider: 'github', repoFullName: 'lobehub/lobehub' }],
+            pullRequests: [
+              {
+                linkedAt: '2026-09-20T00:00:00.000Z',
+                number: 7,
+                provider: 'github',
+                repoFullName: 'lobehub/lobehub',
+                url: 'https://github.com/lobehub/lobehub/pull/7',
+              },
+            ],
           },
           subjectId: 'linked',
           subjectType: 'standalone',

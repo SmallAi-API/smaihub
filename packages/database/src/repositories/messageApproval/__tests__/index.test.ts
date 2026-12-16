@@ -19,8 +19,8 @@ const pending = {
   batchId: 'batch-1',
   itemIndex: 0,
   operationId: 'op-1',
-  status: 'pending',
-} satisfies ToolIntervention;
+  status: 'pending' as const,
+};
 
 const seedPendingTool = async (id: string, owner = userId) => {
   await serverDB.insert(messages).values({ content: 'before', id, role: 'tool', userId: owner });
