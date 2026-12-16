@@ -1725,6 +1725,8 @@ export default {
   'settingAgent.envScope.source.self': 'Only me',
   'settingAgent.envScope.tab.self': 'Only me',
   'settingAgent.envScope.tab.workspace': 'Workspace default',
+  'settingAgent.readiness.deviceOfflineDesc':
+    'Triggered tasks and bots cannot use files or run commands while this device is asleep or offline.',
   'settingAgent.readiness.localTitle': 'Running on personal device “{{name}}”',
   'settingAgent.readiness.localDesc':
     'If this computer sleeps or goes offline, triggered runs cannot use files or commands. Switch to a cloud machine for 24/7 availability.',

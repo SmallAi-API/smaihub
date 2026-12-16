@@ -199,7 +199,7 @@ const resolveInitialMode = ({
 }: {
   boundDevice?: DeviceListItem;
   target?: DeviceExecutionTarget;
-}): EnvironmentMode | null => {
+}): EnvironmentMode | 'cloud' | null => {
   if (!target) return null;
   if (target === 'device' && boundDevice && isManagedCloudDevice(boundDevice)) return 'cloud';
   if (target === 'sandbox') return 'sandbox';
