@@ -631,7 +631,6 @@ const AgentTool = memo<AgentToolProps>(
             <ToolItemDetailPopover
               description={skill.description}
               icon={<Icon icon={SkillsIcon} size={ICON_DISPLAY_SIZE.sm} />}
-              identifier={skill.identifier}
               title={skill.name}
               sourceLabel={
                 isGithub ? t('settingAgent.skills.source.github') : t('skillStore.tabs.custom')
