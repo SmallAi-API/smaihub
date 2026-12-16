@@ -58,7 +58,12 @@ export const resolveProviderRelay = async ({
   userId,
   workspaceId,
 }: ResolveProviderRelayParams): Promise<{ runtimeProvider: string } | undefined> => {
-  if (provider === BRANDING_PROVIDER || provider === ModelProvider.LobeHub) return;
+  if (
+    provider === BRANDING_PROVIDER ||
+    provider === ModelProvider.LobeHub ||
+    provider === ModelProvider.Cloudflare
+  )
+    return;
 
   const featureFlags = await getServerFeatureFlagsStateFromRuntimeConfig(userId);
   if (!featureFlags.enableLlmRelay) return;
@@ -67,6 +72,12 @@ export const resolveProviderRelay = async ({
     provider,
     KeyVaultsGateKeeper.getUserKeyVaults,
   );
+  // Custom providers default to client requests unless explicitly disabled.
+  if (config?.source === 'custom') {
+    if (config.fetchOnClient === false) return;
+    return { runtimeProvider: resolveRuntimeProvider(provider, config.settings?.sdkType) };
+  }
+
   const fetchOnClient = isProviderFetchOnClient(provider, {
     fetchOnClient: config?.fetchOnClient ?? getServerFetchOnClientOverride(provider),
     keyVaults: config?.keyVaults as { apiKey?: string; baseURL?: string } | undefined,

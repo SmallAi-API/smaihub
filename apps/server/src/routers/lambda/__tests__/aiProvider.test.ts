@@ -304,11 +304,106 @@ describe('aiProviderRouter', () => {
   });
 
   describe('createAiProvider', () => {
-    it('rejects custom provider creation', async () => {
+    const custom = {
+      id: 'my-proxy',
+      name: 'Proxy',
+      source: 'custom' as const,
+      settings: { sdkType: 'openai' as const },
+      keyVaults: { apiKey: 'test-secret', baseURL: 'https://example.org/v1' },
+    };
+
+    it('passes the custom vault to the current encryptor and returns only the id', async () => {
+      const create = vi.fn().mockResolvedValue({ ...custom, keyVaults: 'encrypted' });
+      vi.mocked(AiProviderModel).prototype.create = create;
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      await expect(caller.createAiProvider(custom)).resolves.toBe(custom.id);
+      expect(create).toHaveBeenCalledWith(expect.objectContaining(custom), mockEncrypt);
+    });
+
+    it('rejects SDKs that can fall back to deployment credentials', async () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
       await expect(
-        caller.createAiProvider({ id: 'private', name: 'Private', source: 'custom' }),
-      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+        caller.createAiProvider({ ...custom, settings: { sdkType: 'bedrock' } }),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    });
+
+    it('allows editing and clearing custom credentials without changing the managed providers', async () => {
+      vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue(custom);
+      const write = vi.fn();
+      vi.mocked(AiProviderModel).prototype.updateConfig = write;
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      for (const apiKey of ['replacement', '', null]) {
+        const value = {
+          fetchOnClient: false,
+          keyVaults: { apiKey, baseURL: 'https://other.example.com/v1' },
+        };
+        await caller.updateAiProviderConfig({ id: custom.id, value });
+        expect(write).toHaveBeenLastCalledWith(
+          custom.id,
+          value,
+          mockEncrypt,
+          KeyVaultsGateKeeper.getUserKeyVaults,
+        );
+      }
+    });
+
+    it.each([undefined, true, false])(
+      'uses the saved custom key with client mode set to %s',
+      async (fetchOnClient) => {
+        const detail = { ...custom, fetchOnClient };
+        vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue(detail);
+        vi.mocked(AiInfraRepos).prototype.getAiProviderRuntimeState = vi.fn().mockResolvedValue({
+          ...mockRuntimeState,
+          enabledAiProviders: [{ id: custom.id, source: custom.source }],
+          runtimeConfig: {
+            [custom.id]: {
+              config: {},
+              fetchOnClient,
+              keyVaults: custom.keyVaults,
+              settings: custom.settings,
+            },
+          },
+        });
+        const caller = aiProviderRouter.createCaller(createMockContext());
+        expect(await caller.getAiProviderById({ id: custom.id })).toMatchObject({
+          fetchOnClient: fetchOnClient ?? true,
+          keyVaults: custom.keyVaults,
+        });
+        const state = await caller.getAiProviderRuntimeState({});
+        expect(state.runtimeConfig[custom.id]).toMatchObject({
+          fetchOnClient: fetchOnClient ?? true,
+          keyVaults: fetchOnClient === false ? {} : custom.keyVaults,
+        });
+      },
+    );
+
+    it('keeps custom credentials out of restricted API key responses', async () => {
+      vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue(custom);
+      const caller = aiProviderRouter.createCaller({ ...createMockContext(), apiKeyScopes: [] });
+      await expect(caller.getAiProviderById({ id: custom.id })).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
+      await expect(caller.getAiProviderRuntimeState({})).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
+    });
+
+    it.each(['openai', 'smai', 'newapi', 'all', '__proto__', 'constructor', 'bad/id'])(
+      'reserves %s',
+      async (id) => {
+        const caller = aiProviderRouter.createCaller(createMockContext());
+        await expect(caller.createAiProvider({ ...custom, id })).rejects.toMatchObject({
+          code: 'BAD_REQUEST',
+        });
+      },
+    );
+
+    it('rejects builtin creation and missing or removed provider ids', async () => {
+      vi.mocked(AiInfraRepos).prototype.getAiProviderList = vi.fn().mockResolvedValue([]);
+      const caller = aiProviderRouter.createCaller(createMockContext());
+      await expect(caller.createAiProvider({ ...custom, source: 'builtin' })).rejects.toMatchObject(
+        { code: 'BAD_REQUEST' },
+      );
       await expect(caller.getAiProviderById({ id: 'openai' })).rejects.toMatchObject({
         code: 'BAD_REQUEST',
       });
@@ -455,6 +550,10 @@ describe('aiProviderRouter', () => {
 
     it('derives a secret-free provider binding capability map on the server', async () => {
       const anthropicProvider = { id: 'anthropic-custom', source: 'custom' as const };
+      vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValue({
+        ...anthropicProvider,
+        keyVaults: { apiKey: 'anthropic-secret', baseURL: 'https://anthropic.example.com' },
+      });
       const openaiProvider = { id: 'openai', source: 'builtin' as const };
       vi.mocked(AiInfraRepos).prototype.getAiProviderRuntimeState = vi.fn().mockResolvedValue({
         ...mockRuntimeState,
@@ -479,9 +578,16 @@ describe('aiProviderRouter', () => {
       const caller = aiProviderRouter.createCaller(createMockContext());
       const result = await caller.getAiProviderRuntimeState({});
 
-      expect(result.providerBindingAgentTypes).toEqual({});
-      expect(result.runtimeConfig).toEqual({});
-      expect(result.enabledAiProviders).toEqual([]);
+      expect(Object.keys(result.providerBindingAgentTypes!)).toEqual([anthropicProvider.id]);
+      expect(result.runtimeConfig).toEqual({
+        [anthropicProvider.id]: {
+          config: {},
+          fetchOnClient: true,
+          keyVaults: { apiKey: 'anthropic-secret', baseURL: 'https://anthropic.example.com' },
+          settings: { sdkType: 'anthropic' },
+        },
+      });
+      expect(result.enabledAiProviders).toEqual([anthropicProvider]);
       expect(JSON.stringify(result.providerBindingAgentTypes)).not.toContain('secret');
       expect(JSON.stringify(result.providerBindingAgentTypes)).not.toContain('example.com');
     });

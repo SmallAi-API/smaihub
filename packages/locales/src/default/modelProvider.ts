@@ -114,6 +114,8 @@ export default {
   'createNewAiProvider.basicTitle': 'Basic information',
   'createNewAiProvider.configTitle': 'Configuration information',
   'createNewAiProvider.confirm': 'Create',
+  'createNewAiProvider.createError':
+    'Could not create the provider. Check the ID and settings and try again.',
   'createNewAiProvider.createSuccess': 'Creation successful',
   'createNewAiProvider.description.placeholder': 'Provider description (optional)',
   'createNewAiProvider.description.title': 'Provider description',

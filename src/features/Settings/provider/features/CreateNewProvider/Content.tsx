@@ -13,6 +13,7 @@ import {
 } from '@lobehub/ui';
 import { Form, useForm } from '@lobehub/ui/form';
 import { AiProviderBaseURLSchema } from 'model-bank/aiProvider';
+import { isCustomProviderId } from 'model-bank/modelProvider';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -57,8 +58,8 @@ const CreateNewProviderContent = memo(() => {
       navigate(`/settings/provider/${values.id}`);
       toast.success(t('createNewAiProvider.createSuccess'));
       close();
-    } catch (e) {
-      console.error(e);
+    } catch {
+      toast.error(t('createNewAiProvider.createError'));
       setLoading(false);
     }
   };
@@ -82,7 +83,8 @@ const CreateNewProviderContent = memo(() => {
             if (!value) return;
             if (!/^[\d_a-z-]+$/.test(value)) return t('createNewAiProvider.id.format');
             const list = useAiInfraStore.getState().aiProviderList;
-            if (list.some((p) => p.id === value)) return t('createNewAiProvider.id.duplicate');
+            if (!isCustomProviderId(value) || list.some((p) => p.id === value))
+              return t('createNewAiProvider.id.duplicate');
           }}
         >
           <Input

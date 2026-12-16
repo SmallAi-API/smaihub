@@ -96,19 +96,34 @@ describe('Checker', () => {
     expect(screen.queryByText('render:ConnectionCheckFailed')).not.toBeInTheDocument();
   });
 
-  it('checks the managed provider and model on the server', async () => {
+  it.each(['smai', 'my-proxy'])('checks %s and its model on the server', async (provider) => {
     checkProviderConnectivity.mockResolvedValue({ ok: true });
     render(
       <CheckerHarness
         model="test"
-        provider="smai"
+        provider={provider}
         onAfterCheck={async () => {}}
         onBeforeCheck={async () => true}
       />,
     );
     await userEvent.click(screen.getByRole('button'));
-    expect(checkProviderConnectivity).toHaveBeenCalledWith('smai', 'test');
+    expect(checkProviderConnectivity).toHaveBeenCalledWith(provider, 'test');
     expect(fetchPresetTaskResult).not.toHaveBeenCalled();
+  });
+
+  it('checks a browser provider through the client chat path', async () => {
+    render(
+      <CheckerHarness
+        fetchOnClient
+        model="test"
+        provider="my-proxy"
+        onAfterCheck={async () => {}}
+        onBeforeCheck={async () => true}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button'));
+    expect(fetchPresetTaskResult).toHaveBeenCalledOnce();
+    expect(checkProviderConnectivity).not.toHaveBeenCalled();
   });
 
   describe('credentials check mode', () => {

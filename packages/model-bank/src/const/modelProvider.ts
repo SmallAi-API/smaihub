@@ -101,4 +101,9 @@ export type ModelProviderKey = Lowercase<keyof typeof ModelProvider>;
 export const isManagedProvider = (id: string): boolean =>
   id === ModelProvider.SMAI || id === ModelProvider.NewAPI;
 
+// Custom IDs are also route segments and keys in the client runtime maps.
+const reservedProviderIds = new Set<string>([...Object.values(ModelProvider), 'all', 'prototype']);
+export const isCustomProviderId = (id: string): boolean =>
+  /^[\d_a-z-]+$/.test(id) && !reservedProviderIds.has(id) && !Object.hasOwn(Object.prototype, id);
+
 export const PROVIDER_RESET_VERSION = 'smai-provider-reset-v1';

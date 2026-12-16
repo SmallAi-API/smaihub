@@ -1,4 +1,5 @@
 import { isOfficialProvider, OFFICIAL_PROVIDER_DISABLE_ERROR } from '@lobechat/business-const';
+import { isFullAccessApiKey } from '@lobechat/const/apiKeyScope';
 import {
   HETEROGENEOUS_PROVIDER_BINDING_AGENT_TYPES,
   type HeterogeneousProviderBindingRuntime,
@@ -6,7 +7,12 @@ import {
 } from '@lobechat/heterogeneous-agents';
 import { RequestTrigger } from '@lobechat/types';
 import { TRPCError } from '@trpc/server';
-import { isManagedProvider, PROVIDER_RESET_VERSION } from 'model-bank/modelProvider';
+import { AiProviderBaseURLSchema, isCustomProviderSdk } from 'model-bank/aiProvider';
+import {
+  isCustomProviderId,
+  isManagedProvider,
+  PROVIDER_RESET_VERSION,
+} from 'model-bank/modelProvider';
 import { getDefaultModelProviderList } from 'model-bank/modelProviders';
 import { z } from 'zod';
 
@@ -27,10 +33,11 @@ import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
 import { initModelRuntimeFromDB } from '@/server/modules/ModelRuntime';
 import { getUserScopedAiProviderRuntimeState } from '@/server/services/aiProviderAccess';
 import {
+  configurableProviderId,
+  isConfigurableProvider,
   managedEntries,
-  managedProviderId,
   managedRuntime,
-  requireManagedProvider,
+  requireConfiguredProvider,
 } from '@/server/services/managedProviders';
 import { type AiProviderDetailItem, type AiProviderRuntimeState } from '@/types/aiProvider';
 import {
@@ -90,6 +97,15 @@ const resolveProviderBindingAgentTypes = (
     ]),
   );
 
+const hasApiKey = (value: unknown): value is string =>
+  typeof value === 'string' && value.split(',').some((key) => !!key.trim());
+
+// Return only fields supported by the custom provider form.
+const customCredentials = (vault?: Record<string, unknown>): Record<string, string> => ({
+  ...(typeof vault?.baseURL === 'string' && { baseURL: vault.baseURL }),
+  ...(typeof vault?.apiKey === 'string' && { apiKey: vault.apiKey }),
+});
+
 // Metadata queries should never decrypt the vault, including old plaintext rows.
 const skipCredentials = async () => ({});
 
@@ -104,12 +120,14 @@ export const aiProviderRouter = router({
     .use(withScopedPermission('ai_provider:update'))
     .input(
       z.object({
-        id: managedProviderId,
+        id: configurableProviderId,
         model: z.string().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
       const detail = await ctx.aiInfraRepos.getAiProviderDetail(input.id, skipCredentials);
+      if (!isManagedProvider(input.id) && detail?.source !== 'custom')
+        throw new TRPCError({ code: 'FORBIDDEN' });
 
       // Providers without chat models verify the key through the runtime's
       // credential check instead of a chat round-trip, unless a model is asked for.
@@ -183,13 +201,43 @@ export const aiProviderRouter = router({
 
   createAiProvider: aiProviderProcedure
     .use(withScopedPermission('ai_provider:create'))
-    .input(CreateAiProviderSchema)
-    .mutation(async (): Promise<string | undefined> => {
-      throw new TRPCError({ code: 'FORBIDDEN' });
+    .use(requireWorkspaceRoleWhenScoped('admin'))
+    .input(
+      CreateAiProviderSchema.extend({
+        id: z.string().refine(isCustomProviderId),
+        source: z.literal('custom'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { apiKey, baseURL } = input.keyVaults ?? {};
+      if (
+        !isCustomProviderSdk(input.settings?.sdkType ?? 'openai') ||
+        !AiProviderBaseURLSchema.safeParse(baseURL).success ||
+        (apiKey != null && typeof apiKey !== 'string')
+      ) {
+        throw new TRPCError({ code: 'BAD_REQUEST' });
+      }
+      const { id, name, description, logo, source, settings } = input;
+      const created = await ctx.aiProviderModel.create(
+        {
+          id,
+          name,
+          description,
+          logo,
+          source,
+          settings,
+          keyVaults: {
+            baseURL,
+            apiKey: hasApiKey(apiKey) ? apiKey : undefined,
+          },
+        },
+        ctx.gateKeeper.encrypt,
+      );
+      return created.id;
     }),
 
   getAiProviderById: aiProviderProcedure
-    .input(z.object({ id: managedProviderId }))
+    .input(z.object({ id: configurableProviderId }))
 
     .query(async ({ input, ctx }): Promise<AiProviderDetailItem | undefined> => {
       const detail = await ctx.aiInfraRepos.getAiProviderDetail(
@@ -197,18 +245,22 @@ export const aiProviderRouter = router({
         KeyVaultsGateKeeper.getUserKeyVaults,
       );
 
-      if (!detail) return;
+      if (!detail || (!isManagedProvider(input.id) && detail.source !== 'custom')) return;
       const { keyVaults, ...metadata } = detail;
       const apiKey = keyVaults?.apiKey;
       return {
         ...metadata,
-        fetchOnClient: false,
-        hasApiKey: typeof apiKey === 'string' && apiKey.split(',').some((key) => key.trim()),
+        ...(isCustomProviderId(input.id) &&
+          (ctx.apiKeyScopes === undefined || isFullAccessApiKey(ctx.apiKeyScopes)) && {
+            keyVaults: customCredentials(keyVaults),
+          }),
+        fetchOnClient: isCustomProviderId(input.id) && (detail.fetchOnClient ?? true),
+        hasApiKey: hasApiKey(apiKey),
       };
     }),
 
   getAiProviderList: aiProviderProcedure.query(async ({ ctx }) => {
-    return (await ctx.aiInfraRepos.getAiProviderList()).filter(({ id }) => isManagedProvider(id));
+    return (await ctx.aiInfraRepos.getAiProviderList()).filter(isConfigurableProvider);
   }),
 
   getAiProviderRuntimeState: aiProviderProcedure
@@ -224,13 +276,36 @@ export const aiProviderRouter = router({
       ]);
       const state = {
         ...scopedState,
-        modelReasoningConfigs: managedEntries(modelReasoningConfigs ?? {}),
+        modelReasoningConfigs: managedEntries(modelReasoningConfigs ?? {}, scopedState),
       };
       const runtimeConfig = Object.fromEntries(
-        Object.entries(state.runtimeConfig).map(([id, config]) => [
-          id,
-          publicRuntimeConfig(config),
-        ]),
+        await Promise.all(
+          Object.entries(state.runtimeConfig).map(async ([id, config]) => {
+            const metadata = publicRuntimeConfig(config);
+            if (
+              !isCustomProviderId(id) ||
+              config.fetchOnClient === false ||
+              (ctx.apiKeyScopes !== undefined && !isFullAccessApiKey(ctx.apiKeyScopes))
+            )
+              return [id, metadata] as const;
+            const detail = await ctx.aiInfraRepos.getAiProviderDetail(
+              id,
+              KeyVaultsGateKeeper.getUserKeyVaults,
+            );
+            const url = AiProviderBaseURLSchema.safeParse(detail?.keyVaults?.baseURL);
+            if (
+              detail?.id !== id ||
+              detail.source !== 'custom' ||
+              detail.fetchOnClient === false ||
+              !url.success
+            )
+              return [id, metadata] as const;
+            return [
+              id,
+              { ...metadata, fetchOnClient: true, keyVaults: customCredentials(detail.keyVaults) },
+            ] as const;
+          }),
+        ),
       );
       const publicState = { ...state, runtimeConfig };
       return {
@@ -241,7 +316,7 @@ export const aiProviderRouter = router({
 
   // Desktop clients receive model metadata only. Saved credentials stay on the server.
   getProviderBindingRuntime: aiProviderProcedure
-    .input(z.object({ id: managedProviderId }))
+    .input(z.object({ id: configurableProviderId }))
     .mutation(async ({ input, ctx }): Promise<HeterogeneousProviderBindingRuntime> => {
       const state = await getUserScopedAiProviderRuntimeState(ctx.userId, () =>
         ctx.aiInfraRepos.getAiProviderRuntimeState(skipCredentials).then(managedRuntime),
@@ -278,8 +353,9 @@ export const aiProviderRouter = router({
   removeAiProvider: aiProviderProcedure
     .use(withScopedPermission('ai_provider:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ id: managedProviderId }))
+    .input(z.object({ id: configurableProviderId }))
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
       return ctx.aiProviderModel.delete(input.id);
     }),
 
@@ -299,7 +375,7 @@ export const aiProviderRouter = router({
         });
       }
 
-      requireManagedProvider(input.id);
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
       return ctx.aiProviderModel.toggleProviderEnabled(input.id, input.enabled);
     }),
 
@@ -308,11 +384,16 @@ export const aiProviderRouter = router({
     .use(requireWorkspaceRoleWhenScoped('admin'))
     .input(
       z.object({
-        id: managedProviderId,
+        id: configurableProviderId,
         value: UpdateAiProviderSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
+      const sdk = input.value.settings?.sdkType;
+      if (isCustomProviderId(input.id) && sdk && !isCustomProviderSdk(sdk)) {
+        throw new TRPCError({ code: 'BAD_REQUEST' });
+      }
       return ctx.aiProviderModel.update(input.id, input.value);
     }),
 
@@ -321,13 +402,17 @@ export const aiProviderRouter = router({
     .use(requireWorkspaceRoleWhenScoped('admin'))
     .input(
       z.object({
-        id: managedProviderId,
+        id: configurableProviderId,
         resetVersion: z.string().optional(),
         value: UpdateAiProviderConfigSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      if (input.value.keyVaults && input.resetVersion !== PROVIDER_RESET_VERSION) {
+      if (
+        isManagedProvider(input.id) &&
+        input.value.keyVaults &&
+        input.resetVersion !== PROVIDER_RESET_VERSION
+      ) {
         throw new TRPCError({
           code: 'PRECONDITION_FAILED',
           message: 'Reload provider settings before saving credentials.',
@@ -339,14 +424,30 @@ export const aiProviderRouter = router({
         throw new TRPCError({ code: 'BAD_REQUEST' });
       }
 
-      // An empty write-only field leaves the stored key untouched. Only null removes it.
-      const replaceKey = apiKey === null || apiKey?.split(',').some((key) => key.trim());
+      let vault: typeof keyVaults;
+      if (isManagedProvider(input.id)) {
+        // An empty write-only field leaves the stored key untouched. Only null removes it.
+        if (apiKey === null || hasApiKey(apiKey)) vault = { apiKey };
+      } else {
+        await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
+        const baseURL = keyVaults?.baseURL;
+        if (baseURL !== undefined && !AiProviderBaseURLSchema.safeParse(baseURL).success) {
+          throw new TRPCError({ code: 'BAD_REQUEST' });
+        }
+        if (apiKey !== undefined || baseURL !== undefined) {
+          vault = {
+            ...(apiKey !== undefined && { apiKey }),
+            ...(baseURL !== undefined && { baseURL }),
+          };
+        }
+      }
       return ctx.aiProviderModel.updateConfig(
         input.id,
         {
           ...settings,
-          ...(settings.fetchOnClient != null && { fetchOnClient: false }),
-          ...(replaceKey && { keyVaults: { apiKey } }),
+          ...(isManagedProvider(input.id) &&
+            settings.fetchOnClient != null && { fetchOnClient: false }),
+          ...(vault && { keyVaults: vault }),
         },
         ctx.gateKeeper.encrypt,
         KeyVaultsGateKeeper.getUserKeyVaults,
@@ -359,13 +460,23 @@ export const aiProviderRouter = router({
       z.object({
         sortMap: z.array(
           z.object({
-            id: managedProviderId,
+            id: configurableProviderId,
             sort: z.number(),
           }),
         ),
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      if (input.sortMap.some(({ id }) => !isManagedProvider(id))) {
+        const allowed = new Set(
+          (await ctx.aiInfraRepos.getAiProviderList())
+            .filter(isConfigurableProvider)
+            .map(({ id }) => id),
+        );
+        if (input.sortMap.some(({ id }) => !isManagedProvider(id) && !allowed.has(id))) {
+          throw new TRPCError({ code: 'BAD_REQUEST' });
+        }
+      }
       return ctx.aiProviderModel.updateOrder(input.sortMap);
     }),
 });

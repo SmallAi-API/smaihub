@@ -20,7 +20,7 @@ export class AiProviderService {
   };
 
   createAiProvider = async (params: CreateAiProviderParams) => {
-    return lambdaClient.aiProvider.createAiProvider.mutate(params);
+    return lambdaClient.aiProvider.createAiProvider.mutate({ ...params, source: 'custom' });
   };
 
   getAiProviderList = async () => {

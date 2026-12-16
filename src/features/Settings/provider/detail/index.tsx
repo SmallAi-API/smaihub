@@ -1,3 +1,5 @@
+import { isCustomProviderId } from 'model-bank/modelProvider';
+
 import SurfaceSkeleton from '@/components/Skeleton/Surface';
 import dynamic from '@/libs/next/dynamic';
 
@@ -6,6 +8,10 @@ const NewAPI = dynamic(() => import('./newapi'), {
   ssr: false,
 });
 const SMAI = dynamic(() => import('./smai'), {
+  loading: () => <SurfaceSkeleton header={false} variant={'form'} />,
+  ssr: false,
+});
+const CustomProviderDetail = dynamic(() => import('./default/CustomProviderDetail'), {
   loading: () => <SurfaceSkeleton header={false} variant={'form'} />,
   ssr: false,
 });
@@ -23,6 +29,8 @@ const ProviderDetailPage = (props: ProviderDetailPageProps) => {
 
   if (id === 'smai') return <SMAI />;
   if (id === 'newapi') return <NewAPI />;
+
+  if (id && isCustomProviderId(id)) return <CustomProviderDetail id={id} key={id} />;
 
   return <ProviderGrid onProviderSelect={onProviderSelect} />;
 };

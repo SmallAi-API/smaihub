@@ -21,7 +21,7 @@ vi.mock('@/libs/trpc/client', () => ({
 }));
 vi.mock('@/store/aiInfra', () => ({
   useAiInfraStore: () => [
-    { hasApiKey: true, keyVaults: { apiKey: 'saved-key' } },
+    { hasApiKey: true, keyVaults: { apiKey: 'saved-key', baseURL: 'https://example.org/v1' } },
     update,
     true,
     false,
@@ -42,6 +42,30 @@ describe('ProviderConfig', () => {
   beforeEach(() => {
     update.mockReset().mockResolvedValue(undefined);
     confirm.mockReset();
+  });
+
+  it('prefills custom credentials and persists the user choice below the key and above the checker', async () => {
+    const user = userEvent.setup();
+    render(<ProviderConfig id="my-proxy" name="Proxy" settings={{}} source="custom" />);
+    const key = screen.getByDisplayValue('saved-key');
+    const toggle = screen.getByRole('switch', { checked: true });
+    expect(screen.getByText('providerModels.config.fetchOnClient.title')).toBeInTheDocument();
+    expect(screen.getByText('providerModels.config.fetchOnClient.desc')).toBeInTheDocument();
+    expect(key.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      toggle.compareDocumentPosition(screen.getByText('providerModels.config.checker.title')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await user.click(toggle);
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(
+        'my-proxy',
+        expect.objectContaining({
+          fetchOnClient: false,
+          keyVaults: expect.objectContaining({ apiKey: 'saved-key' }),
+        }),
+      ),
+    );
   });
 
   it('requires confirmation to remove a stored key and ignores empty input', async () => {

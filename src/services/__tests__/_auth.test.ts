@@ -3,9 +3,10 @@ import { act } from '@testing-library/react';
 import { ModelProvider } from 'model-bank';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useAiInfraStore } from '@/store/aiInfra';
 import { useUserStore } from '@/store/user';
 
-import { createHeaderWithAuth, getProviderAuthPayload } from '../_auth';
+import { createHeaderWithAuth, createPayloadWithKeyVaults, getProviderAuthPayload } from '../_auth';
 
 // Mock data for different providers
 const mockZhiPuAPIKey = 'zhipu-api-key';
@@ -25,6 +26,25 @@ const mockCryptoValue = (value: number) => {
     }),
   });
 };
+
+it('uses the persisted custom key and endpoint for client requests', () => {
+  const id = 'custom-test';
+  const original = useAiInfraStore.getState().aiProviderRuntimeConfig;
+  const keyVaults = { apiKey: 'test-key', baseURL: 'https://example.org/v1' };
+  try {
+    useAiInfraStore.setState({
+      aiProviderRuntimeConfig: {
+        [id]: { config: {}, fetchOnClient: true, settings: { sdkType: 'openai' }, keyVaults },
+      },
+    });
+    expect(createPayloadWithKeyVaults(id)).toMatchObject({
+      ...keyVaults,
+      runtimeProvider: 'openai',
+    });
+  } finally {
+    useAiInfraStore.setState({ aiProviderRuntimeConfig: original });
+  }
+});
 
 describe('createHeaderWithAuth', () => {
   it('should include the current web client version', async () => {

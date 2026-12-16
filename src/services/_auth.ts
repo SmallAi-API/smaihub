@@ -62,9 +62,9 @@ export const getProviderAuthPayload = (
       return {
         apiKey: clientApiKeyManager.pick(keyVaults?.apiKey),
 
-        baseURLOrAccountID: keyVaults?.baseURLOrAccountID,
+        baseURLOrAccountID: keyVaults?.baseURLOrAccountID ?? keyVaults?.baseURL,
         /** @deprecated */
-        cloudflareBaseURLOrAccountID: keyVaults?.baseURLOrAccountID,
+        cloudflareBaseURLOrAccountID: keyVaults?.baseURLOrAccountID ?? keyVaults?.baseURL,
       };
     }
 

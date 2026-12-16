@@ -7,7 +7,7 @@ import { Alert, Button, Flexbox, Highlighter, Select, Spin } from '@lobehub/ui';
 import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { CircleCheckIcon } from 'lucide-react';
-import { isManagedProvider } from 'model-bank/modelProvider';
+import { isCustomProviderId, isManagedProvider } from 'model-bank/modelProvider';
 import { type ReactNode } from 'react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,6 +88,7 @@ interface ConnectionCheckerProps {
    * serve no chat models. Defaults to a chat round-trip with `model`.
    */
   checkMode?: 'chat' | 'credentials';
+  fetchOnClient?: boolean;
   model: string;
   onAfterCheck: () => Promise<void>;
   onBeforeCheck: () => Promise<boolean>;
@@ -97,7 +98,15 @@ interface ConnectionCheckerProps {
 }
 
 const Checker = memo<ConnectionCheckerProps>(
-  ({ checkMode = 'chat', model, provider, setError, onBeforeCheck, onAfterCheck }) => {
+  ({
+    checkMode = 'chat',
+    fetchOnClient,
+    model,
+    provider,
+    setError,
+    onBeforeCheck,
+    onAfterCheck,
+  }) => {
     const { t } = useTranslation('setting');
     const { allowed: canManageProvider } = usePermission('manage_provider_key');
 
@@ -183,7 +192,8 @@ const Checker = memo<ConnectionCheckerProps>(
       setError(undefined);
 
       if (checkMode === 'credentials') return checkOnServer();
-      if (isManagedProvider(provider)) return checkOnServer(checkModel);
+      if (isManagedProvider(provider) || (isCustomProviderId(provider) && !fetchOnClient))
+        return checkOnServer(checkModel);
 
       let isError = false;
 

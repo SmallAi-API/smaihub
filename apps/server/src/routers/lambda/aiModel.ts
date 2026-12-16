@@ -28,7 +28,10 @@ import { serverDatabase } from '@/libs/trpc/lambda/middleware';
 import { getServerGlobalConfig } from '@/server/globalConfig';
 import { KeyVaultsGateKeeper } from '@/server/modules/KeyVaultsEncrypt';
 import { getUserScopedAiProviderModelList } from '@/server/services/aiProviderAccess';
-import { managedProviderId, requireManagedProvider } from '@/server/services/managedProviders';
+import {
+  configurableProviderId,
+  requireConfiguredProvider,
+} from '@/server/services/managedProviders';
 import { smaiPricingService } from '@/server/services/smaiPricing';
 import { type ProviderConfig } from '@/types/user/settings';
 
@@ -107,23 +110,25 @@ export const aiModelRouter = router({
     .input(
       z.object({
         enabled: z.boolean(),
-        id: managedProviderId,
+        id: configurableProviderId,
         models: z.array(z.string()),
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
       return ctx.aiModelModel.batchToggleAiModels(input.id, input.models, input.enabled);
     }),
   batchUpdateAiModels: aiModelProcedure
     .use(withScopedPermission('ai_model:update'))
     .input(
       z.object({
-        id: managedProviderId,
+        id: configurableProviderId,
         // TODO: Complete validation schema
         models: z.array(z.any()),
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
       const models = input.models.map((model) => {
         const settings = migrateModelSettings(model?.settings, {
           cardDeclaresEffort: providerCardDeclaresEffort(input.id, model.id),
@@ -139,15 +144,17 @@ export const aiModelRouter = router({
   clearModelsByProvider: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ providerId: managedProviderId }))
+    .input(z.object({ providerId: configurableProviderId }))
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return ctx.aiModelModel.clearModelsByProvider(input.providerId);
     }),
   clearRemoteModels: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ providerId: managedProviderId }))
+    .input(z.object({ providerId: configurableProviderId }))
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return ctx.aiModelModel.clearRemoteModels(input.providerId);
     }),
 
@@ -155,7 +162,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:create'))
     .input(CreateAiModelWriteSchema)
     .mutation(async ({ input: rawInput, ctx }) => {
-      requireManagedProvider(rawInput.providerId);
+      await requireConfiguredProvider(ctx.aiInfraRepos, rawInput.providerId);
       const input = withCurrentSettings(rawInput, rawInput.providerId, rawInput.id);
       const existingModel = await ctx.aiModelModel.findByIdAndProvider(input.id, input.providerId);
       if (existingModel) {
@@ -193,7 +200,7 @@ export const aiModelRouter = router({
 
     .query(async ({ input, ctx }) => {
       const model = await ctx.aiModelModel.findById(input.id);
-      if (model) requireManagedProvider(model.providerId);
+      if (model) await requireConfiguredProvider(ctx.aiInfraRepos, model.providerId);
       return model;
     }),
 
@@ -201,8 +208,9 @@ export const aiModelRouter = router({
   // params for a model instance are keyed by userId + providerId + modelId and
   // shared across workspaces. See AiModelModel.getModelReasoningConfig.
   getAiModelReasoningConfig: aiModelProcedure
-    .input(z.object({ id: z.string(), providerId: managedProviderId }))
+    .input(z.object({ id: z.string(), providerId: configurableProviderId }))
     .query(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return await ctx.aiModelModel.getModelReasoningConfig(input.id, input.providerId);
     }),
 
@@ -210,13 +218,14 @@ export const aiModelRouter = router({
     .input(
       z.object({
         enabled: z.boolean().optional(),
-        id: managedProviderId,
+        id: configurableProviderId,
         limit: z.number().int().min(1).max(200).optional(),
         offset: z.number().int().min(0).optional(),
         type: z.string().optional(),
       }),
     )
     .query(async ({ ctx, input }): Promise<AiProviderModelListItem[]> => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.id);
       const options = {
         enabled: input.enabled,
         limit: input.limit,
@@ -245,8 +254,9 @@ export const aiModelRouter = router({
   removeAiModel: aiModelProcedure
     .use(withScopedPermission('ai_model:delete'))
     .use(requireWorkspaceRoleWhenScoped('admin'))
-    .input(z.object({ id: z.string(), providerId: managedProviderId }))
+    .input(z.object({ id: z.string(), providerId: configurableProviderId }))
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return ctx.aiModelModel.delete(input.id, input.providerId);
     }),
 
@@ -254,7 +264,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:update'))
     .input(ToggleAiModelEnableSchema)
     .mutation(async ({ input, ctx }) => {
-      requireManagedProvider(input.providerId);
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return ctx.aiModelModel.toggleModelEnabled(input);
     }),
 
@@ -263,11 +273,12 @@ export const aiModelRouter = router({
     .input(
       z.object({
         id: z.string(),
-        providerId: managedProviderId,
+        providerId: configurableProviderId,
         value: UpdateAiModelWriteSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       const value = withCurrentSettings(input.value, input.providerId, input.id);
       return ctx.aiModelModel.update(input.id, input.providerId, value);
     }),
@@ -281,11 +292,12 @@ export const aiModelRouter = router({
     .input(
       z.object({
         id: z.string(),
-        providerId: managedProviderId,
+        providerId: configurableProviderId,
         value: AiModelReasoningConfigWriteSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       const value = translateLegacyReasoningConfig(input.value, {
         model: input.id,
         provider: input.providerId,
@@ -297,7 +309,7 @@ export const aiModelRouter = router({
     .use(withScopedPermission('ai_model:update'))
     .input(
       z.object({
-        providerId: managedProviderId,
+        providerId: configurableProviderId,
         sortMap: z.array(
           z.object({
             id: z.string(),
@@ -308,6 +320,7 @@ export const aiModelRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
+      await requireConfiguredProvider(ctx.aiInfraRepos, input.providerId);
       return ctx.aiModelModel.updateModelsOrder(input.providerId, input.sortMap);
     }),
 });

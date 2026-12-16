@@ -113,6 +113,25 @@ describe('resolveLlmExecutionSite', () => {
     }
   });
 
+  it('uses the client by default for custom providers and honors an explicit opt-out', async () => {
+    providerRow.current = {
+      keyVaults: { apiKey: 'test-secret', baseURL: 'https://example.org/v1' },
+      source: 'custom',
+    };
+
+    expect(await resolve('my-proxy', executor(['my-proxy']))).toEqual({
+      preferredClientId: 'tab-a',
+      runtimeProvider: 'openai',
+      site: 'client',
+    });
+    providerRow.current = {
+      source: 'custom',
+      fetchOnClient: false,
+      keyVaults: { baseURL: 'https://example.org/v1' },
+    };
+    expect(await resolve('my-proxy', executor(['my-proxy']))).toEqual({ site: 'server' });
+  });
+
   it('relays a custom provider with client requests enabled, with its sdkType', async () => {
     providerRow.current = {
       fetchOnClient: true,

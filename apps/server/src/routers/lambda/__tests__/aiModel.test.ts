@@ -50,6 +50,19 @@ describe('aiModelRouter', () => {
     mockGetHiddenBuiltinModelsForUser.mockResolvedValue([]);
   });
 
+  it('allows models for a custom provider in the current scope', async () => {
+    vi.mocked(AiInfraRepos).prototype.getAiProviderDetail = vi.fn().mockResolvedValueOnce({
+      id: 'private',
+      source: 'custom',
+    });
+    const create = vi.fn().mockResolvedValue({ id: 'm' });
+    vi.mocked(AiModelModel).prototype.findByIdAndProvider = vi.fn();
+    vi.mocked(AiModelModel).prototype.create = create;
+    const caller = aiModelRouter.createCaller(mockCtx);
+    await expect(caller.createAiModel({ id: 'm', providerId: 'private' })).resolves.toBe('m');
+    expect(create).toHaveBeenCalledOnce();
+  });
+
   it('rejects model creation and batch writes for removed providers', async () => {
     const caller = aiModelRouter.createCaller(mockCtx);
     await expect(caller.createAiModel({ id: 'm', providerId: 'private' })).rejects.toMatchObject({

@@ -125,6 +125,22 @@ export const AiProviderSDKEnum = {
 
 export type AiProviderSDKType = (typeof AiProviderSDKEnum)[keyof typeof AiProviderSDKEnum];
 
+// Only SDKs that can be configured with an explicit endpoint and a user API key.
+export const customProviderSdkTypes = [
+  'openai',
+  'azure',
+  'anthropic',
+  'google',
+  'cloudflare',
+  'qwen',
+  'volcengine',
+  'ollama',
+  'router',
+] as const satisfies readonly AiProviderSDKType[];
+
+export const isCustomProviderSdk = (sdk: string) =>
+  customProviderSdkTypes.some((value) => value === sdk);
+
 const AiProviderSdkTypes = [
   'anthropic',
   'comfyui',

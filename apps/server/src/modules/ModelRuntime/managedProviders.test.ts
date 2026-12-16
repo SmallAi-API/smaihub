@@ -18,6 +18,16 @@ describe('managed user provider credentials', () => {
     });
     expect(read).not.toHaveBeenCalled();
   });
+  it('only accepts scoped custom rows and requires a user key', async () => {
+    read.mockResolvedValueOnce({ source: 'builtin' });
+    await expect(initModelRuntimeFromDB({} as never, 'user', 'private')).rejects.toMatchObject({
+      errorType: ChatErrorType.BadRequest,
+    });
+    read.mockResolvedValueOnce({ source: 'custom', keyVaults: { baseURL: 'https://example.org' } });
+    await expect(initModelRuntimeFromDB({} as never, 'user', 'private')).rejects.toMatchObject({
+      errorType: 'InvalidProviderAPIKey',
+    });
+  });
   it.each(['smai', 'newapi'])(
     'fails before using deployment credentials for %s',
     async (provider) => {

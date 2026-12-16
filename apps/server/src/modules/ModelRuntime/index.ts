@@ -29,8 +29,8 @@ import {
 import { safeParseJSON } from '@lobechat/utils';
 import type { AiFullModelCard } from 'model-bank';
 import { isAiModelVisible, ModelProvider } from 'model-bank';
-import { AiProviderBaseURLSchema } from 'model-bank/aiProvider';
-import { isManagedProvider } from 'model-bank/modelProvider';
+import { AiProviderBaseURLSchema, isCustomProviderSdk } from 'model-bank/aiProvider';
+import { isCustomProviderId, isManagedProvider } from 'model-bank/modelProvider';
 import { getDefaultModelProviderList } from 'model-bank/modelProviders';
 
 import { getBusinessModelRuntimeHooks } from '@/business/server/model-runtime';
@@ -135,7 +135,7 @@ export const buildPayloadFromKeyVaults = (
     case ModelProvider.Cloudflare: {
       return {
         apiKey: keyVaults.apiKey,
-        cloudflareBaseURLOrAccountID: keyVaults.baseURLOrAccountID,
+        cloudflareBaseURLOrAccountID: keyVaults.baseURLOrAccountID || keyVaults.baseURL,
         runtimeProvider,
       };
     }
@@ -570,7 +570,7 @@ export const initModelRuntimeFromDB = async (
 ): Promise<ModelRuntime> => {
   // This path uses a user's stored credentials. Deployment-owned calls have
   // a separate initializer and must never fund a cleared user configuration.
-  if (!isManagedProvider(provider)) {
+  if (!isManagedProvider(provider) && !isCustomProviderId(provider)) {
     throw AgentRuntimeError.createError(ChatErrorType.BadRequest, {
       message: 'Unsupported provider',
     });
@@ -583,6 +583,17 @@ export const initModelRuntimeFromDB = async (
     provider,
     KeyVaultsGateKeeper.getUserKeyVaults,
   );
+
+  if (
+    !isManagedProvider(provider) &&
+    (providerConfig?.source !== 'custom' ||
+      !isCustomProviderSdk(providerConfig.settings?.sdkType ?? 'openai') ||
+      !AiProviderBaseURLSchema.safeParse(providerConfig.keyVaults?.baseURL).success)
+  ) {
+    throw AgentRuntimeError.createError(ChatErrorType.BadRequest, {
+      message: 'Unsupported provider',
+    });
+  }
 
   // 2. Resolve the runtime provider for custom providers
   // For custom providers, use sdkType from settings (defaults to 'openai')

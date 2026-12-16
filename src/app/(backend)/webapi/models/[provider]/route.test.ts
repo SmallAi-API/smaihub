@@ -77,6 +77,18 @@ describe('GET handler', () => {
   });
 
   describe('error handling', () => {
+    it('does not echo custom provider credentials from upstream failures', async () => {
+      vi.mocked(initModelRuntimeFromDB).mockRejectedValueOnce({
+        errorType: AgentRuntimeErrorType.InvalidProviderAPIKey,
+        error: { message: 'rejected test-secret' },
+        headers: { Authorization: 'Bearer test-secret' },
+      });
+      const response = await GET(request, { params: Promise.resolve({ provider: 'my-proxy' }) });
+      const body = await response.json();
+      expect(body.errorType).toBe(AgentRuntimeErrorType.InvalidProviderAPIKey);
+      expect(JSON.stringify(body)).not.toContain('test-secret');
+    });
+
     it('should return the thrown error message without exposing stack trace', async () => {
       const mockParams = Promise.resolve({ provider: 'google' });
 

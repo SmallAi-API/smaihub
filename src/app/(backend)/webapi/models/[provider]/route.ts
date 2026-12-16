@@ -1,5 +1,6 @@
-import type { ChatCompletionErrorPayload } from '@lobechat/model-runtime';
+import { AgentRuntimeErrorType, type ChatCompletionErrorPayload } from '@lobechat/model-runtime';
 import { ChatErrorType } from '@lobechat/types';
+import { isCustomProviderId } from 'model-bank/modelProvider';
 import { NextResponse } from 'next/server';
 
 import { checkAuth } from '@/app/(backend)/middleware/auth';
@@ -26,6 +27,27 @@ const getMessageFromError = (error: unknown): string | undefined => {
 };
 
 const createModelListErrorResponse = (provider: string, e: unknown) => {
+  // Upstream errors can echo Authorization headers or a rejected API key.
+  if (isCustomProviderId(provider)) {
+    const failure = e as Partial<ChatCompletionErrorPayload> | null;
+    if (failure?.errorType === ChatErrorType.BadRequest) {
+      return createErrorResponse(ChatErrorType.BadRequest, {
+        message:
+          getMessageFromError(failure.error) === 'Invalid provider baseURL'
+            ? 'Invalid provider baseURL'
+            : 'Invalid provider request.',
+        provider,
+      });
+    }
+    const invalidKey = failure?.errorType === AgentRuntimeErrorType.InvalidProviderAPIKey;
+    return createErrorResponse(
+      invalidKey ? AgentRuntimeErrorType.InvalidProviderAPIKey : ChatErrorType.InternalServerError,
+      {
+        message: 'Unable to fetch provider models.',
+        provider,
+      },
+    );
+  }
   let error = e;
   let errorType: ChatCompletionErrorPayload['errorType'] = ChatErrorType.InternalServerError;
   let rest: Partial<ChatCompletionErrorPayload> = {};

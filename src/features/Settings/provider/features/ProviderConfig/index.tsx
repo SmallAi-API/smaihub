@@ -145,6 +145,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
     const [checkError, setCheckError] = useState<ChatMessageError>();
 
     const managed = isManagedProvider(id);
+    const isCustom = !managed && source === AiProviderSourceEnum.Custom;
     const [inputVersion, setInputVersion] = useState(0);
     const pendingKeySave = useRef<Promise<void> | null>(null);
     const isOAuthProvider = authType === 'oauthDeviceFlow';
@@ -225,6 +226,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
       const mergedData = {
         ...data,
         ...(managed && { keyVaults: {} }),
+        ...(isCustom && { fetchOnClient: data?.fetchOnClient ?? true }),
         ...(providerRuntimeConfig?.config && { config: providerRuntimeConfig.config }),
       };
 
@@ -232,7 +234,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
       // leak old values when the next provider has empty credentials.
       form.reset(mergedData);
       lastInitializedIdRef.current = id;
-    }, [isLoading, id, data, providerRuntimeConfig, form, managed]);
+    }, [isLoading, id, data, providerRuntimeConfig, form, managed, isCustom]);
 
     // Flag to indicate if a connection test is in progress
     const isCheckingConnection = useRef(false);
@@ -257,8 +259,6 @@ const ProviderConfig = memo<ProviderConfigProps>(
 
     const { cancel: cancelDebouncedHandleValueChange, run: debouncedHandleValueChange } =
       useDebounceFn(handleValueChange, { wait: 500 });
-
-    const isCustom = source === AiProviderSourceEnum.Custom;
 
     // OAuth auth change handler
     const handleOAuthChange = useCallback(async () => {
@@ -296,7 +296,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
                   classNames={{ input: stylex.props(styles.apiKeyInput).className }}
                   disabled={!canManageProvider || (managed && configUpdating)}
                   key={id + ':' + inputVersion}
-                  visibilityToggle={false}
+                  visibilityToggle={isCustom}
                   placeholder={
                     managed && data?.hasApiKey
                       ? t('providerModels.config.apiKey.saved')
@@ -390,6 +390,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
           desc: (!!proxyUrl && proxyUrl?.desc) || t('providerModels.config.baseURL.desc'),
           label: (!!proxyUrl && proxyUrl?.title) || t('providerModels.config.baseURL.title'),
           name: `${KeyVaultsConfigKey}.${LLMProviderBaseUrlKey}`,
+          required: isCustom ? t('createNewAiProvider.proxyUrl.required') : undefined,
           validate: (value?: string) =>
             value && AiProviderBaseURLSchema.safeParse(value).error
               ? t('providerModels.config.baseURL.invalid')
@@ -406,10 +407,11 @@ const ProviderConfig = memo<ProviderConfigProps>(
      */
     const showClientFetch =
       !managed &&
-      !disableBrowserRequest &&
-      (defaultShowBrowserRequest ||
-        (showEndpoint && isProviderEndpointNotEmpty) ||
-        (showApiKey && isProviderApiKeyNotEmpty));
+      (isCustom ||
+        (!disableBrowserRequest &&
+          (defaultShowBrowserRequest ||
+            (showEndpoint && isProviderEndpointNotEmpty) ||
+            (showApiKey && isProviderApiKeyNotEmpty))));
 
     const clientFetchItem: FormFieldProps | undefined = showClientFetch
       ? {
@@ -452,6 +454,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
             ) : (
               <Checker
                 checkMode={checkMode}
+                fetchOnClient={isCustom && (data?.fetchOnClient ?? true)}
                 model={data?.checkModel || checkModel!}
                 provider={id}
                 setError={setCheckError}
@@ -503,6 +506,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
 
       cancelDebouncedHandleValueChange();
       const baseURL = values.keyVaults?.baseURL;
+      if (isCustom && !baseURL) return;
       if (baseURL && !AiProviderBaseURLSchema.safeParse(baseURL).success) return;
 
       debouncedHandleValueChange(id, normalizeValues(pickFieldValues(values)));

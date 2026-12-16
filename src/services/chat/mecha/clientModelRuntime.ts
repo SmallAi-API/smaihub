@@ -1,3 +1,5 @@
+import { isCustomProviderId } from 'model-bank/modelProvider';
+
 import { createPayloadWithKeyVaults } from '../../_auth';
 
 export interface InitializeWithClientStoreOptions {
@@ -28,7 +30,7 @@ export const initializeWithClientStore = async ({
    * @see https://github.com/lobehub/lobe-chat/pull/5267
    * @file src/services/_auth.ts
    */
-  const providerAuthPayload = { ...payload, ...createPayloadWithKeyVaults(provider) };
+  const providerAuthPayload = createPayloadWithKeyVaults(provider);
   const commonOptions = {
     // Allow OpenAI SDK and Anthropic SDK run on browser
     dangerouslyAllowBrowser: true,
@@ -41,6 +43,8 @@ export const initializeWithClientStore = async ({
     ...commonOptions,
     ...providerAuthPayload,
     ...payload,
+    // A relayed payload cannot redirect a custom credential to another endpoint.
+    ...(isCustomProviderId(provider) && providerAuthPayload),
     providerId: provider,
   });
 };
