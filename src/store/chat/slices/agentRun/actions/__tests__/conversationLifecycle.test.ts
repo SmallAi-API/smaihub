@@ -2560,8 +2560,6 @@ describe('ConversationLifecycle actions', () => {
               executionTarget: 'local',
               workingDirByDevice: { [deviceId]: { path: '/repo/lobehub' } },
             },
-            // No execution environment at all — a directory would be noise, and
-            // By Project would file plain chats under a project they never used.
             chatConfig: { ...createMockAgentConfig().chatConfig, enableAgentMode: false },
           },
         });
@@ -2593,7 +2591,9 @@ describe('ConversationLifecycle actions', () => {
 
         expect(executeGatewayAgentSpy).toHaveBeenCalledWith(
           expect.objectContaining({
-            optimisticTopic: expect.not.objectContaining({ metadata: expect.anything() }),
+            optimisticTopic: expect.objectContaining({
+              metadata: expect.objectContaining({ workingDirectory: '/repo/lobehub' }),
+            }),
           }),
         );
       });
