@@ -34,7 +34,7 @@ module.exports = defineConfig({
   ].join('\n'),
   temperature: 0,
   saveImmediately: true,
-  modelName: 'gpt-6.1-sol',
+  modelName: 'gpt-6.3-astra',
   experimental: {
     jsonMode: true,
   },

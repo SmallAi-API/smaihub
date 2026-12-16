@@ -342,6 +342,7 @@
   "localFiles.readFileError": "讀取檔案失敗，請檢查檔案路徑是否正確",
   "localFiles.readFiles": "讀取多個檔案",
   "localFiles.readFilesError": "讀取檔案失敗，請檢查檔案路徑是否正確",
+  "localFiles.runCommand.env": "環境變數",
   "localFiles.searchFiles.keywords": "關鍵字",
   "localFiles.securityBlacklist.warning": "安全警告：此操作已被安全規則標記，並需要您的明確批准。",
   "localFiles.writeFile.characters": "字元",

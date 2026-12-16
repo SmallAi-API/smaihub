@@ -22,8 +22,6 @@
   "features.evalCapture.title": "把对话保存为评测用例",
   "features.groupChat.desc": "启用多代理协同群聊功能。",
   "features.groupChat.title": "群聊（多代理）",
-  "features.heteroSessionImport.desc": "在话题列表菜单中添加“导入本地助理会话”入口：扫描本地 Claude Code / Codex CLI 转录记录并将其导入为话题，重新导入时支持增量同步。",
-  "features.heteroSessionImport.title": "本地助理会话导入",
   "features.imessage.desc": "通过本地 smai.ai Desktop BlueBubbles 桥接将代理连接到 iMessage。",
   "features.imessage.title": "iMessage 频道",
   "features.inAppBrowser.desc": "在会话侧边栏显示「浏览器」标签页:内嵌浏览器可就地打开搜索结果,并让 Agent 的浏览操作实时可见。",

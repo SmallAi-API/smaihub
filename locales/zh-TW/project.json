@@ -643,6 +643,8 @@
   "sidebar.librariesEmpty": "尚未連結任何知識庫",
   "sidebar.newConversation": "新主題",
   "sidebar.reorderError": "無法保存專案順序。請再試一次。",
+  "sidebar.showLess": "顯示較少",
+  "sidebar.showMore": "再顯示 {{count}} 項",
   "sidebar.sort.createdAt": "最近創建",
   "sidebar.sort.manual": "自訂順序",
   "sidebar.sort.title": "排序專案",

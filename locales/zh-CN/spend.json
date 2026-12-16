@@ -28,7 +28,7 @@
   "table.columns.trigger.enums.chat": "聊天消息",
   "table.columns.trigger.enums.cli": "命令行接口",
   "table.columns.trigger.enums.context_compression": "上下文压缩",
-  "table.columns.trigger.enums.cron": "定时任务",
+  "table.columns.trigger.enums.cron": "定时触发",
   "table.columns.trigger.enums.eval": "基准评估",
   "table.columns.trigger.enums.expertise": "智能体自我进化",
   "table.columns.trigger.enums.file_embedding": "文件嵌入",

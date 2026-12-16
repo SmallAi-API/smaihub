@@ -109,6 +109,7 @@
   "gpt-6-luna.description": "GPT-6 Luna is OpenAI’s most efficient model for focused, high-volume tasks.",
   "gpt-6-sol.description": "GPT-6 Sol is built for complex coding and agentic workflows.",
   "gpt-6.1-sol.description": "GPT-6.1 Sol delivers near-Astra performance for complex coding, computer use, and professional work at a lower cost.",
+  "gpt-6.1-terra.description": "GPT-6.1 Terra is a fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
   "gpt-6.2-astra.description": "GPT-6.2 Astra is built for demanding projects in software development, computer use, and professional documents.",
   "gpt-6.2-sol.description": "GPT-6.2 Sol is an efficient model for everyday work, from coding to running agent workflows at scale.",
   "gpt-6.3-astra.description": "GPT-6.3 Astra is a flagship reasoning model for complex coding, visual design, and research. It follows project conventions, checks its own work, and tries a different approach when a check fails.",
