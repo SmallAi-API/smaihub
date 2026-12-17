@@ -83,10 +83,10 @@ it.each([AgentDocumentsManifest, AgentEmailManifest])(
     const next = input(after, history);
     const { messages: canonical } = await serverMessagesEngine(next);
     const state = { activatedStepTools: [activation], operationToolSet } as AgentState;
-    const delta = await createToolActivationResolver(state, after, next, canonical.messages)?.();
+    const delta = await createToolActivationResolver(state, after, next, canonical)?.();
     if (manifest.identifier === AgentEmailManifest.identifier) {
-      expect(initial.messages[0].content).toContain('You cannot read or send mail');
-      expect(canonical.messages[0].content).toContain('Read them with the account tool');
+      expect(initial[0].content).toContain('You cannot read or send mail');
+      expect(canonical[0].content).toContain('Read them with the account tool');
       expect(delta).toBeUndefined();
       return;
     }
@@ -171,11 +171,11 @@ it('keeps the clock out of both initial and canonical system prompts when activa
   const state = { activatedStepTools: [activation], operationToolSet } as AgentState;
   const delta = await createToolActivationResolver(state, after, next, canonical)?.();
 
-  expect(delta?.system?.initial).toBe(initial.messages[0].content);
+  expect(delta?.system?.initial).toBe(initial[0].content);
   // The send time rides on each user message; no system prompt renders the wall clock.
   expect(delta?.system?.initial).not.toContain('Current date:');
   expect(delta?.system?.current).not.toContain('Current date:');
-  expect(canonical.messages[1]).toEqual(initial.messages[1]);
+  expect(canonical[1]).toEqual(initial[1]);
 });
 
 it.each<{

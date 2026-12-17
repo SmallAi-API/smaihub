@@ -285,7 +285,7 @@ describe('buildTaskPrompt unresolved checks', () => {
         })),
       )
       .returning();
-    const checkResults: NewVerifyCheckResult[] = [
+    const checkResults: (typeof verifyCheckResults.$inferInsert)[] = [
       {
         checkItemId: 'rebased',
         status: 'passed',

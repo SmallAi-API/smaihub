@@ -51,7 +51,9 @@ describe('SETTINGS_TAB_SKELETONS', () => {
       serverConfig: { aiProvider: {}, telemetry: {}, enableGatewayMode: config.enableGatewayMode },
     });
     const skeleton = getSettingsTabSkeleton(SettingsTabs.Advanced)!;
-    render(createElement(Provider, { createStore: () => store }, createElement(skeleton.Body)));
+    render(
+      createElement(Provider, { children: createElement(skeleton.Body), createStore: () => store }),
+    );
 
     expect(Boolean(screen.queryByText('tab.advanced.toolsAndDiagnostics.title'))).toBe(
       config.isDesktop || config.enableGatewayMode,

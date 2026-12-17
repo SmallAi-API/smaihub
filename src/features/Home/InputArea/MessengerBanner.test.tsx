@@ -1,81 +1,35 @@
-/**
- * @vitest-environment happy-dom
- */
+// @vitest-environment happy-dom
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
-import MessengerBanner, { MESSENGER_BANNER_ID } from './MessengerBanner';
+import { InputBanner } from './InputBanner';
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn() }));
-
-vi.mock('@lobehub/icons', () => {
-  const agent =
-    (testId: string) =>
-    ({ size }: { size?: number }) => <span data-size={size} data-testid={testId} />;
-
-  return {
-    ClaudeCode: { Color: agent('agent-ClaudeCode') },
-    Codex: { Color: agent('agent-Codex') },
-    HermesAgent: agent('agent-HermesAgent'),
-    OpenClaw: { Color: agent('agent-OpenClaw') },
-    Pi: agent('agent-Pi'),
-  };
-});
-
-vi.mock('@lobehub/ui', () => ({
-  Flexbox: ({ children, ...props }: { children?: ReactNode; [key: string]: unknown }) => (
-    <div {...props}>{children}</div>
-  ),
-  Icon: ({ icon: IconComponent }: { icon: (props: Record<string, unknown>) => ReactNode }) => (
-    <IconComponent />
-  ),
-  createStaticStyles: () => ({
-    avatar: 'avatar',
-    icon: 'icon',
-    iconGroup: 'iconGroup',
-    text: 'text',
+const updateSystemStatus = vi.hoisted(() => vi.fn());
+vi.mock('@/store/global', () => ({
+  useGlobalStore: Object.assign(() => updateSystemStatus, {
+    getState: () => ({ status: { dismissedBannerIds: ['older'] } }),
   }),
 }));
-
-vi.mock('lucide-react', () => ({ Sparkles: () => <span data-testid="sparkles" /> }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/Workspace/useWorkspaceAwareNavigate', () => ({
-  useWorkspaceAwareNavigate: () => mocks.navigate,
-}));
-vi.mock('./InputBanner', () => ({
-  InputBanner: ({
-    children,
-    onClick,
-    testId,
-  }: {
-    children?: ReactNode;
-    onClick?: () => void;
-    testId?: string;
-  }) => (
-    <div data-testid={testId} onClick={onClick}>
-      {children}
-    </div>
+vi.mock('@/store/global/selectors', () => ({ systemStatusSelectors: {} }));
+vi.mock('@lobehub/ui', () => ({
+  ActionIcon: ({ onClick, title }: { onClick: () => void; title: string }) => (
+    <button onClick={onClick}>{title}</button>
   ),
+  createStaticStyles: () => ({}),
 }));
 
-describe('MessengerBanner', () => {
-  it('keeps the original coding-agent artwork and Apps destination', () => {
-    render(<MessengerBanner />);
-
-    expect(MESSENGER_BANNER_ID).toBe('messenger-v2');
-    expect(screen.getByTestId('sparkles')).toBeInTheDocument();
-    for (const id of [
-      'agent-ClaudeCode',
-      'agent-Codex',
-      'agent-HermesAgent',
-      'agent-OpenClaw',
-      'agent-Pi',
-    ]) {
-      expect(screen.getByTestId(id)).toBeInTheDocument();
-    }
-
-    fireEvent.click(screen.getByTestId('messenger-banner'));
-    expect(mocks.navigate).toHaveBeenCalledWith('/apps');
+it('dismisses the input banner without triggering its destination or losing previous dismissals', () => {
+  const navigate = vi.fn();
+  render(
+    <InputBanner dismissId="messenger-v2" dismissTitle="Dismiss" testId="banner" onClick={navigate}>
+      Apps
+    </InputBanner>,
+  );
+  fireEvent.click(screen.getByText('Dismiss'));
+  expect(updateSystemStatus).toHaveBeenCalledWith({
+    dismissedBannerIds: ['older', 'messenger-v2'],
   });
+  expect(navigate).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Apps'));
+  expect(navigate).toHaveBeenCalledOnce();
 });

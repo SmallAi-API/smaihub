@@ -62,13 +62,17 @@ describe('authoritative SMAI pricing refresh', () => {
       quota_type: 0,
     });
 
-    await model.batchUpdateAiModels('smai', [{ id: modelId, pricing, source: 'remote' }]);
+    await model.batchUpdateAiModels('smai', [
+      { enabled: true, type: 'chat', id: modelId, pricing, source: 'remote' },
+    ]);
 
     expect((await model.findById(modelId))?.pricing).toEqual(expected);
   });
 
   it('preserves an existing price when the pricing endpoint was unavailable', async () => {
-    await model.batchUpdateAiModels('smai', [{ id: modelId, source: 'remote' }]);
+    await model.batchUpdateAiModels('smai', [
+      { enabled: true, type: 'chat', id: modelId, source: 'remote' },
+    ]);
 
     expect((await model.findById(modelId))?.pricing).toEqual(oldPricing);
   });

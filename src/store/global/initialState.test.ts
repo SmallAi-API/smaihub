@@ -103,11 +103,11 @@ describe('createInitialSystemStatus', () => {
     };
 
     expect(resolveHomePreset(visibility)).toBe('minimal');
-    expect(resolveHomePreset(visibility, true)).toBe('minimal');
+    expect(resolveHomePreset(visibility)).toBe('minimal');
     // The portrait and its promo bubble are marketing slots, so the default
     // keeps them inside the centered block.
     expect(status.showHomePortrait).toBe(true);
-    expect(isHomeMinimalLayout(visibility.hiddenWidgets, true)).toBe(true);
+    expect(isHomeMinimalLayout(visibility.hiddenWidgets)).toBe(true);
     expect(status.homeRecentsCount).toBe(5);
   });
 
@@ -251,7 +251,7 @@ describe('createInitialSystemStatus', () => {
       showPortrait: systemStatusSelectors.showHomePortrait(state),
     };
 
-    expect(resolveHomePreset(visibility, true)).toBe('minimal');
+    expect(resolveHomePreset(visibility)).toBe('minimal');
     expect(systemStatusSelectors.homeRecentsCount(state)).toBe(5);
   });
 

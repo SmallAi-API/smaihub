@@ -181,7 +181,7 @@ describe('workspace settings useCategory', () => {
     const itemKeys = result.current.flatMap((group) => group.items.map((item) => item.key));
 
     expect(new Set(itemKeys).size).toBe(itemKeys.length);
-    expect(itemKeys).not.toContain(WorkspaceSettingsTabs.Drive);
+    expect(itemKeys).not.toContain('drive');
     expect(itemKeys).not.toContain(WorkspaceSettingsTabs.OAuthApps);
 
     // Admin-or-higher reads the billing numbers; the pages keep the
@@ -202,15 +202,16 @@ describe('workspace settings useCategory', () => {
   it.each([false, true])(
     'shows Environments when persistent sandboxes are %s',
     (enablePersistentSandbox) => {
+      const lab = { ...initialUserStoreState.preference.lab, enablePersistentSandbox };
       useUserStore.setState({
         preference: {
           ...initialUserStoreState.preference,
-          lab: { ...initialUserStoreState.preference.lab, enablePersistentSandbox },
+          lab,
         },
       });
 
       expect(getItemKeys()).toContain(WorkspaceSettingsTabs.Environments);
-      expect(getItemKeys()).not.toContain(WorkspaceSettingsTabs.Drive);
+      expect(getItemKeys()).not.toContain('drive');
     },
   );
 

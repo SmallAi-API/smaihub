@@ -401,6 +401,7 @@ describe('aiProviderRouter', () => {
     it('rejects builtin creation and missing or removed provider ids', async () => {
       vi.mocked(AiInfraRepos).prototype.getAiProviderList = vi.fn().mockResolvedValue([]);
       const caller = aiProviderRouter.createCaller(createMockContext());
+      // @ts-expect-error Exercise runtime validation of an invalid external request.
       await expect(caller.createAiProvider({ ...custom, source: 'builtin' })).rejects.toMatchObject(
         { code: 'BAD_REQUEST' },
       );

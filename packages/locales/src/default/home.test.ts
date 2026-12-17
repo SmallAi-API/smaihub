@@ -5,14 +5,14 @@ import enUS from '../../../../locales/en-US/home.json';
 import zhCN from '../../../../locales/zh-CN/home.json';
 import home from './home';
 
-describe('home usage card translations', () => {
+describe('home promotion banner translations', () => {
   it.each([
-    ['default', home, 'Updated 12:34:56'],
-    ['en-US', enUS, 'Updated 12:34:56'],
-    ['zh-CN', zhCN, '更新于 12:34:56'],
+    ['default', home, 'Argon is now available'],
+    ['en-US', enUS, 'Argon is now available'],
+    ['zh-CN', zhCN, 'Argon 现已上线'],
   ])(
-    'resolves quota labels and interpolates the refresh time (%s)',
-    async (_, resources, updated) => {
+    'resolves promotion labels and interpolates the model name (%s)',
+    async (_, resources, expectedLabel) => {
       const i18n = createInstance();
       await i18n.init({
         defaultNS: 'home',
@@ -23,19 +23,16 @@ describe('home usage card translations', () => {
       });
 
       for (const key of [
-        'usage.billingQuota',
-        'usage.details',
-        'usage.refresh',
-        'usage.remainingProgress',
-        'usage.topics',
-        'usage.unlimited',
-        'usage.unlimitedHint',
+        'homePromoBanner.cta',
+        'homePromoBanner.dismiss',
+        'homePromoBanner.error',
+        'homePromoBanner.success',
       ] as const) {
         expect(i18n.t(key, { ns: 'home' })).not.toBe(key);
         expect(i18n.t(key, { ns: 'home' })).not.toBe('');
       }
 
-      expect(i18n.t('usage.updatedAt', { ns: 'home', time: '12:34:56' })).toBe(updated);
+      expect(i18n.t('homePromoBanner.label', { ns: 'home', model: 'Argon' })).toBe(expectedLabel);
     },
   );
 });

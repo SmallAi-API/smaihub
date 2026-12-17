@@ -1,7 +1,7 @@
 import { DEFAULT_AVATAR } from '@lobechat/const';
 import type { SidebarAgentItem } from '@lobechat/types';
 import type * as UI from '@lobehub/ui';
-import { AGENT_AVATAR_COLORS, cssVar } from '@lobehub/ui';
+import { AGENT_AVATAR_COLORS, cssVar, getAgentAvatarTraits } from '@lobehub/ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import {

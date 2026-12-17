@@ -54,7 +54,6 @@ const createWrapper = (
             showApiKeyManage,
             showProvider,
           },
-          serverConfig: { aiProvider: {}, enableBusinessFeatures, telemetry: {} },
         })
       }
     >
@@ -125,7 +124,7 @@ describe('mobile settings useCategory', () => {
     'shows Advanced on mobile when gateway mode is %s',
     (enableGatewayMode) => {
       const { result } = renderHook(() => useCategory(), {
-        wrapper: createWrapper(true, false, enableGatewayMode),
+        wrapper: createWrapper(true, false, false, enableGatewayMode),
       });
       const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
 

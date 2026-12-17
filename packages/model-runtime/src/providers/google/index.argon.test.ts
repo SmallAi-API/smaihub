@@ -1,15 +1,12 @@
 // @vitest-environment node
 import type { GenerateContentResponse } from '@google/genai';
 import { GoogleGenAI } from '@google/genai';
-import type { LobeAgentChatConfig } from '@lobechat/types';
 import { google } from 'model-bank';
+import { resolveReasoningEffortSettings } from 'model-bank/aiModel';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { convertGoogleAIUsage } from '../../core/usageConverters/google-ai';
-import {
-  applyModelExtendParams,
-  resolveDefaultThinkingLevelForModel,
-} from '../../utils/modelExtendParams';
+import { applyModelExtendParams } from '../../utils/modelExtendParams';
 import { LobeGoogleAI } from './index';
 import { isGemini4Argon } from './modelId';
 import { resolveGoogleThinkingConfig } from './thinkingResolver';
@@ -17,6 +14,10 @@ import { resolveGoogleThinkingConfig } from './thinkingResolver';
 afterEach(() => vi.restoreAllMocks());
 
 describe('Gemini 4 Argon', () => {
+  const card = google.find((item) => item.id === 'gemini-4-argon');
+  if (card?.type !== 'chat') throw new Error('Missing Argon chat model');
+  const reasoningEffort = resolveReasoningEffortSettings(card.settings?.reasoningEffort);
+  const extendParams = card.settings?.extendParams;
   it.each(['gemini-4-argon', 'google/gemini-4-argon', 'models/gemini-4-argon'])(
     'defaults %s to medium and ignores legacy thinking budgets',
     (model) => {
@@ -38,24 +39,25 @@ describe('Gemini 4 Argon', () => {
 
   it.each(['low', 'medium', 'high'] as const)('honors the %s model setting', (thinkingLevel) => {
     const params = applyModelExtendParams({
-      chatConfig: { thinkingLevel3: thinkingLevel } as LobeAgentChatConfig,
-      extendParams: ['thinkingLevel3'],
+      chatConfig: { reasoningEffort: thinkingLevel },
+      extendParams,
+      reasoningEffort,
       model: 'gemini-4-argon',
     });
-    expect(params.thinkingLevel).toBe(thinkingLevel);
+    expect(params.reasoning_effort).toBe(thinkingLevel);
     expect(resolveGoogleThinkingConfig('gemini-4-argon', { thinkingLevel }).thinkingLevel).toBe(
       thinkingLevel,
     );
   });
 
   it('uses medium in both the settings UI default and the outbound chat configuration', () => {
-    expect(resolveDefaultThinkingLevelForModel('gemini-4-argon', 'thinkingLevel3')).toBe('medium');
     expect(
       applyModelExtendParams({
-        chatConfig: {} as LobeAgentChatConfig,
-        extendParams: ['thinkingLevel3'],
+        chatConfig: {},
+        extendParams,
+        reasoningEffort,
         model: 'gemini-4-argon',
-      }).thinkingLevel,
+      }).reasoning_effort,
     ).toBe('medium');
     expect(
       resolveGoogleThinkingConfig('gemini-4-argon', { thinkingLevel: 'minimal' }).thinkingLevel,

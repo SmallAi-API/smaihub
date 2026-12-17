@@ -1,3 +1,4 @@
+import type * as BusinessConst from '@lobechat/business-const';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {

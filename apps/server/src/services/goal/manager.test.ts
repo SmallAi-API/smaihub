@@ -866,7 +866,7 @@ describe('CLI main Agent planning', () => {
     const row = (await model().findById(id))!;
     await db
       .update(goals)
-      .set({ config: { ...row.config, report: { nodeId: reportNode.id } } as GoalConfig })
+      .set({ config: { ...row.config, report: { nodeId: reportNode!.id } } as GoalConfig })
       .where(eq(goals.id, id));
     const turnsBefore = (await model().findById(id))!.config!.managerState!.turns;
 

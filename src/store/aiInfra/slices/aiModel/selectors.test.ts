@@ -1,6 +1,7 @@
 import { AiModelSourceEnum, type AiProviderModelListItem } from 'model-bank';
 import { describe, expect, it } from 'vitest';
 
+import { createReplicaState } from '@/libs/replica';
 import { type AIProviderStoreState, initialState } from '@/store/aiInfra/initialState';
 
 import { aiModelSelectors } from './selectors';

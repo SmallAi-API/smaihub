@@ -328,7 +328,7 @@ describe('githubSetup', () => {
   it('only follows same-origin return destinations from the state', async () => {
     mocks.consumeState.mockResolvedValue({
       lobeUserId: userId,
-      returnTo,
+      returnTo: 'https://evil.example/phish',
       ts: 1,
     });
 

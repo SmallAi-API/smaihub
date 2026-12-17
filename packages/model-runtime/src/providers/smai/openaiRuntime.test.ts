@@ -37,7 +37,8 @@ const captureChat = async (
   payload: Partial<
     Pick<ChatStreamPayload, 'messages' | 'reasoning_effort' | 'responsesTools' | 'tools'>
   >,
-  createRuntime: () => Pick<LobeOpenAI, 'chat'> = () => new LobeSMAIAI({ apiKey: 'test-key' }),
+  createRuntime: () => Pick<InstanceType<typeof LobeOpenAI>, 'chat'> = () =>
+    new LobeSMAIAI({ apiKey: 'test-key' }),
 ) => {
   const fetchMock = vi
     .fn<typeof fetch>()
@@ -77,6 +78,7 @@ describe('SMAI Responses reasoning effort', () => {
       model,
       reasoningEffort: resolveReasoningEffortSettings(card?.settings?.reasoningEffort),
     });
+    if (params.reasoning_effort !== expected) throw new Error('Unexpected reasoning effort');
     const body = await captureChat(model, { reasoning_effort: params.reasoning_effort });
 
     expect(body.reasoning.effort).toBe(expected);

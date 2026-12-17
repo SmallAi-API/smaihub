@@ -19,7 +19,7 @@ describe('SMAI Nano Banana 2.1 model card', () => {
   });
 
   it('offers the supported resolutions and panoramic aspect ratios', () => {
-    const parameters = findNanoBanana21Card()?.parameters;
+    const parameters = ModelParamsMetaSchema.parse(findNanoBanana21Card()?.parameters);
 
     expect(parameters?.resolution).toEqual({ default: '1K', enum: ['1K', '2K', '4K'] });
     expect(parameters?.aspectRatio?.default).toBe('auto');
@@ -29,7 +29,7 @@ describe('SMAI Nano Banana 2.1 model card', () => {
   });
 
   it('supports reference-image editing with a valid 14-image parameter schema', () => {
-    const parameters = findNanoBanana21Card()?.parameters;
+    const parameters = ModelParamsMetaSchema.parse(findNanoBanana21Card()?.parameters);
 
     expect(parameters?.prompt?.default).toBe('');
     expect(parameters?.imageUrls).toMatchObject({ default: [], maxCount: 14 });

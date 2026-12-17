@@ -20,7 +20,7 @@ describe('SMAI pricing import and model switch prices', () => {
           data: [{ id: 'gpt-6.1-sol' }, { id: 'gpt-6-sol' }, { id: 'deepseek-v4-pro' }],
         }),
       },
-    } as Parameters<typeof params.models>[0]['client'];
+    } as unknown as Parameters<typeof params.models>[0]['client'];
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({

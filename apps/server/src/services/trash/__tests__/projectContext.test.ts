@@ -104,7 +104,6 @@ describe('trash project context', () => {
       topicId: a.id,
     });
     const companion = await messageModel.create({
-      content: '',
       agentId: agent.id,
       content: '',
       plugin: { apiName: 'search', arguments: '{}', identifier: 'web', type: 'default' },

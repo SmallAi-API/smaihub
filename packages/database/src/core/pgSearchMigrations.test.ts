@@ -57,9 +57,7 @@ describe('pg_search migrations on a database without the extension', () => {
     const query = (text: string) => db.execute(sql.raw(text));
 
     it('stops a deployment that leaves the provider at the pg_search default', async () => {
-      const error = await assertPgSearchReady(query, {} as unknown as NodeJS.ProcessEnv).catch(
-        (error_: unknown) => error_,
-      );
+      const error = await assertPgSearchReady(query, {}).catch((error_: unknown) => error_);
 
       expect(error).toBeInstanceOf(PgSearchNotReadyError);
       expect((error as Error).message).toContain('`pg_search` (the default)');
@@ -70,7 +68,7 @@ describe('pg_search migrations on a database without the extension', () => {
       await expect(
         assertPgSearchReady(query, {
           FTS_SEARCH_PROVIDER: 'pg_search',
-        } as unknown as NodeJS.ProcessEnv),
+        }),
       ).rejects.toBeInstanceOf(PgSearchNotReadyError);
     });
 
@@ -78,7 +76,7 @@ describe('pg_search migrations on a database without the extension', () => {
       await expect(
         assertPgSearchReady(query, {
           FTS_SEARCH_PROVIDER: provider,
-        } as unknown as NodeJS.ProcessEnv),
+        }),
       ).resolves.toBeUndefined();
     });
   });

@@ -50,9 +50,9 @@ describe('chunkRouter.semanticSearch', () => {
       model: 'text-embedding-3-large',
       provider: 'custom-embedding',
     });
-    vi.mocked(initModelRuntimeFromDB).mockResolvedValue({
+    vi.mocked(initModelRuntimeFromDB, { partial: true }).mockResolvedValue({
       embeddings,
-    } as Awaited<ReturnType<typeof initModelRuntimeFromDB>>);
+    });
 
     const caller = chunkRouter.createCaller({ userId: 'user_test' } as Parameters<
       typeof chunkRouter.createCaller

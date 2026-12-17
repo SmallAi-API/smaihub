@@ -23,7 +23,7 @@ describe('SMAI GPT Image 2.6 GIF model card', () => {
     'extracts PNG defaults with animation settings ready on %s',
     (id) => {
       const card = smaiImageModels.find((model) => model.id === id);
-      expect(extractDefaultValues(card!.parameters)).toMatchObject({
+      expect(extractDefaultValues(ModelParamsMetaSchema.parse(card?.parameters))).toMatchObject({
         frameCount: 9,
         frameDurationMs: 200,
         imageUrls: [],

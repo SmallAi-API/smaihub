@@ -20,7 +20,8 @@ const confirmDeleteMock = vi.hoisted(() => vi.fn());
 vi.mock('@/features/DeleteTopicConfirm', () => ({ confirmRemoveTopic: confirmDeleteMock }));
 vi.mock('@/hooks/useActiveLocation', () => ({ useActiveLocation: () => locationFixture }));
 
-const scopeFixture = vi.hoisted(() => ({ enabled: false }));
+const agentMapFixture = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+const scopeFixture = vi.hoisted(() => ({ enabled: false, providerType: null as string | null }));
 const refreshProjectMock = vi.hoisted(() => vi.fn());
 const navigateMock = vi.hoisted(() => vi.fn());
 const autoRenameMock = vi.hoisted(() => vi.fn());
@@ -35,7 +36,13 @@ const completeMock = vi.hoisted(() => vi.fn());
 const cloneMock = vi.hoisted(() => vi.fn());
 vi.mock('../../useScopedTopics', () => ({
   useScopedTopic: () =>
-    scopeFixture.enabled ? { id: 'topic-1', agentId: 'agent-other' } : undefined,
+    scopeFixture.enabled
+      ? {
+          agentHeterogeneousProviderType: scopeFixture.providerType,
+          id: 'topic-1',
+          agentId: 'agent-other',
+        }
+      : undefined,
   useScopedTopics: () => ({
     scope: scopeFixture.enabled ? { projectId: 'project-1' } : null,
     refresh: refreshProjectMock,
@@ -129,7 +136,7 @@ vi.mock('@/hooks/usePermission', () => ({
 
 vi.mock('@/store/agent', () => ({
   useAgentStore: (selector: (state: Record<string, unknown>) => unknown) =>
-    selector({ activeAgentId: 'agent-1' }),
+    selector({ activeAgentId: 'agent-1', agentMap: agentMapFixture.value }),
 }));
 
 vi.mock('@/store/chat', () => ({
@@ -163,6 +170,8 @@ const getMenuItem = (
 describe('useTopicItemDropdownMenu', () => {
   beforeEach(() => {
     scopeFixture.enabled = false;
+    scopeFixture.providerType = null;
+    agentMapFixture.value = {};
     vi.clearAllMocks();
     permissionMock.create_content = true;
     permissionMock.edit_own_content = true;

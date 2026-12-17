@@ -39,7 +39,7 @@ describe('durable context replay', () => {
     const snapshot = (invocationId: string): ContextReplaySnapshot => ({
       changes: sources.map((key) => ({
         key,
-        messages: [{ content: key, role: 'user' }],
+        messages: [{ content: key, id: key, role: 'user' }],
         sourceIds: [],
       })),
       invocationId,
