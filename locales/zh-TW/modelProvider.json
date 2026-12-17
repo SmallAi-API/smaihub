@@ -92,6 +92,7 @@
   "createNewAiProvider.basicTitle": "基本資訊",
   "createNewAiProvider.configTitle": "設定資訊",
   "createNewAiProvider.confirm": "新建",
+  "createNewAiProvider.createError": "無法建立服務商。請檢查 ID 和設定後再試一次。",
   "createNewAiProvider.createSuccess": "新建成功",
   "createNewAiProvider.description.placeholder": "服務商簡介（選填）",
   "createNewAiProvider.description.title": "服務商描述",

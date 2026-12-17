@@ -4056,6 +4056,7 @@
   "workingPanel.overview.changes.none": "沒有變更",
   "workingPanel.overview.ci.failure": "檢查失敗",
   "workingPanel.overview.ci.pending": "檢查運行中",
+  "workingPanel.overview.deviceDetail": "設備詳細資訊",
   "workingPanel.overview.deviceError": "無法載入設備狀態",
   "workingPanel.overview.empty": "工作區活動和輸出將在代理工作時顯示在這裡。",
   "workingPanel.overview.emptyTitle": "準備工作",
