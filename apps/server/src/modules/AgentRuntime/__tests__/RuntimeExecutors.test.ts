@@ -150,6 +150,10 @@ vi.mock('@lobechat/model-runtime', async () => {
   };
 });
 
+vi.mock('@lobechat/business-const/branding', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  BRANDING_PROVIDER: 'lobehub',
+}));
 vi.mock('@/business/client/model-bank/loadModels', () => ({
   loadModels: vi.fn().mockResolvedValue(mockBuiltinModels),
 }));
@@ -1074,11 +1078,7 @@ describe('RuntimeExecutors', { timeout: 60_000 }, () => {
         });
         vi.mocked(initModelRuntimeFromDB).mockResolvedValueOnce({ chat: mockChat } as any);
 
-        const ctxWithConfig: RuntimeExecutorContext = {
-          ...ctx,
-        };
-
-        const executors = createRuntimeExecutors(ctxWithConfig);
+        const executors = createRuntimeExecutors({ ...ctx });
         const state = createMockState({
           world: {
             agent: {

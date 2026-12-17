@@ -7,6 +7,14 @@ import { testProvider } from '../../providerTestUtils';
 import models from './fixtures/models.json';
 import { LobePPIOAI } from './index';
 
+vi.mock('model-bank', async (importOriginal) => {
+  const { default: cards } = await import('../../../../model-bank/src/aiModels/ppio');
+  return {
+    ...(await importOriginal<object>()),
+    LOBE_DEFAULT_MODEL_LIST: cards.map((card) => ({ ...card, providerId: 'ppio' })),
+  };
+});
+
 const provider = ModelProvider.PPIO;
 const defaultBaseURL = 'https://api.ppinfra.com/v3/openai';
 
@@ -21,7 +29,7 @@ testProvider({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobePPIOAI>;
 
 beforeEach(() => {
   instance = new LobePPIOAI({ apiKey: 'test' });

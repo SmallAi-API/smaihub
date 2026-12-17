@@ -5,6 +5,18 @@ import { testProvider } from '../../providerTestUtils';
 import { AgentRuntimeErrorType } from '../../types/error';
 import { LobeGroq, params } from './index';
 
+vi.mock('model-bank', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  LOBE_DEFAULT_MODEL_LIST: [
+    {
+      displayName: 'Llama 3.1 70B Versatile',
+      enabled: true,
+      id: 'llama-3.1-70b-versatile',
+      providerId: 'groq',
+    },
+  ],
+}));
+
 testProvider({
   provider: 'groq',
   defaultBaseURL: 'https://api.groq.com/openai/v1',
@@ -16,7 +28,7 @@ testProvider({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobeGroq>;
 
 beforeEach(() => {
   instance = new LobeGroq({ apiKey: 'test' });

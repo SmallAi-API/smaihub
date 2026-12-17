@@ -4,6 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LobeCohereAI, params } from './index';
 
+vi.mock('model-bank', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  LOBE_DEFAULT_MODEL_LIST: [
+    {
+      displayName: 'Command R Plus',
+      enabled: true,
+      id: 'command-r-plus',
+      providerId: 'cohere',
+    },
+  ],
+}));
+
 const createCommandRPlusModel = () => ({
   name: 'command-r-plus',
   context_length: 128000,
@@ -14,7 +26,7 @@ const createCommandRPlusModel = () => ({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobeCohereAI>;
 
 beforeEach(() => {
   instance = new LobeCohereAI({ apiKey: 'test' });

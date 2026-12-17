@@ -131,26 +131,27 @@ describe('durable context replay', () => {
   });
 
   it('keeps replaying the date an earlier invocation recorded', async () => {
+    const contextReplay: ContextReplaySnapshot = {
+      changes: [
+        {
+          key: 'SystemDateProvider',
+          messages: [
+            { content: 'Current date: 2026-11-25 (UTC)', id: 'context:a1:0:0', role: 'user' },
+          ],
+          sourceIds: [],
+        },
+      ],
+      invocationId: 'a1',
+      sessionKey: 'openai:gpt-4:default:agent',
+      sourceIds: [],
+      system: [{ content: 'Original persona', role: 'system' }],
+      version: 1,
+    };
     const previous = {
       id: 'a1',
       content: 'answer',
       role: 'assistant',
-      metadata: {
-        contextReplay: {
-          changes: [
-            {
-              key: 'SystemDateProvider',
-              messages: [{ content: 'Current date: 2026-11-25 (UTC)', role: 'user' }],
-              sourceIds: [],
-            },
-          ],
-          invocationId: 'a1',
-          sessionKey: 'openai:gpt-4:default:agent',
-          sourceIds: [],
-          system: [{ content: 'Original persona', role: 'system' }],
-          version: 1,
-        },
-      },
+      metadata: { contextReplay },
     } as UIChatMessage;
     const next = await process('a2', [user('u1'), previous, user('u2')]);
 

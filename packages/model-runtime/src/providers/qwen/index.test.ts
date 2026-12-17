@@ -25,7 +25,7 @@ testProvider({
   },
 });
 
-let instance: any;
+let instance: InstanceType<typeof LobeQwenAI>;
 
 beforeEach(() => {
   instance = new LobeQwenAI({ apiKey: 'test' });

@@ -3,10 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LobeMistralAI, params } from './index';
 
+vi.mock('model-bank', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  LOBE_DEFAULT_MODEL_LIST: [
+    {
+      displayName: 'Mistral Large',
+      enabled: true,
+      id: 'mistral-large-latest',
+      providerId: 'mistral',
+    },
+  ],
+}));
+
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobeMistralAI>;
 
 beforeEach(() => {
   instance = new LobeMistralAI({ apiKey: 'test' });

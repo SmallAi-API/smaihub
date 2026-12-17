@@ -16,7 +16,7 @@ testProvider({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobePerplexityAI>;
 
 beforeEach(() => {
   instance = new LobePerplexityAI({ apiKey: 'test' });

@@ -16,7 +16,7 @@ testProvider({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobeWenxinAI>;
 
 beforeEach(() => {
   instance = new LobeWenxinAI({ apiKey: 'test' });

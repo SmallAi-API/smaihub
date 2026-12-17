@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WorkspaceSystemRoleName } from './rbac';
 import {
   canWorkspaceRoleBeTaskAssignee,
   legacyRoleToWorkspaceRole,
   PERSONAL_DEFAULT_PERMISSIONS,
   WORKSPACE_ROLE_PERMISSIONS,
   WORKSPACE_SYSTEM_ROLES,
+  type WorkspaceSystemRoleName,
 } from './rbac';
 
 describe('workspace built-in roles', () => {

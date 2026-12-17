@@ -20,7 +20,7 @@ testProvider({
   },
 });
 
-let instance: any;
+let instance: InstanceType<typeof LobeTaichuAI>;
 
 beforeEach(() => {
   instance = new LobeTaichuAI({ apiKey: 'test' });

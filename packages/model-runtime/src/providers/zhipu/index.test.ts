@@ -10,7 +10,7 @@ vi.mock('@lobechat/business-model-bank/model-config', () => ({
 // Mock the console.error to avoid polluting test output
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-let instance: any;
+let instance: InstanceType<typeof LobeZhipuAI>;
 
 beforeEach(() => {
   instance = new LobeZhipuAI({ apiKey: 'test' });

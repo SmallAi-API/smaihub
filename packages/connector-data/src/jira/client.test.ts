@@ -1,9 +1,10 @@
+import type { Mock } from 'vitest';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ComposioTools } from '../composio';
 import { createJiraConnectorClient } from './client';
 
-const createClient = (execute: ComposioTools['execute']) =>
+const createClient = (execute: Mock<ComposioTools['execute']>) =>
   createJiraConnectorClient({
     composio: { tools: { execute } },
     connectedAccountId: 'ca_jira',
@@ -111,7 +112,7 @@ describe('createJiraConnectorClient', () => {
   });
 
   it('skips the search when there is no project to scope it to', async () => {
-    const execute = vi.fn();
+    const execute = vi.fn<ComposioTools['execute']>();
 
     await expect(createClient(execute).listRecentIssues({ projectKeys: [] })).resolves.toEqual([]);
     expect(execute).not.toHaveBeenCalled();

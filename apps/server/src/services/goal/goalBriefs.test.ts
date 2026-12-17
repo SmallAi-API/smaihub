@@ -23,6 +23,7 @@ import {
   taskTopics,
   users,
   userSettings,
+  workspaceMembers,
   workspaces,
 } from '@/database/schemas';
 import type { LobeChatDatabase } from '@/database/type';
@@ -298,6 +299,10 @@ describe('pending gates in a shared workspace', () => {
       .insert(workspaces)
       .values({ name: 'ws', primaryOwnerId: userId, slug: 'goal-brief-gate-ws' })
       .returning();
+    await serverDB.insert(workspaceMembers).values([
+      { role: 'owner', userId, workspaceId: workspace.id },
+      { role: 'member', userId: memberId, workspaceId: workspace.id },
+    ]);
     const service = new GoalService(serverDB, userId, workspace.id);
     const taskModel = new TaskModel(serverDB, userId, workspace.id);
     const graph = await service.create({ tasks: ['Risky task'], title: 'Shared goal' });
