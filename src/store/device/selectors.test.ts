@@ -5,7 +5,7 @@ import {
 } from '@lobechat/types';
 import { describe, expect, it } from 'vitest';
 
-import type { DeviceState } from './initialState';
+import { type DeviceState, initialState } from './initialState';
 import { canHostStream, canHostTerminal, deviceSelectors } from './selectors';
 
 const device = (overrides: Partial<DeviceListItem>): DeviceListItem =>
