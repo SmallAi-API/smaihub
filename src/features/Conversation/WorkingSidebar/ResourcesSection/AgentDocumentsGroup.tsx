@@ -11,7 +11,7 @@ import * as stylex from '@stylexjs/stylex';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import type { LucideIcon } from 'lucide-react';
-import { FileTextIcon, GlobeIcon, Trash2Icon } from 'lucide-react';
+import { EyeIcon, FileTextIcon, GlobeIcon, Trash2Icon } from 'lucide-react';
 import type { CSSProperties, DragEvent, MouseEvent } from 'react';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,11 +26,13 @@ import {
   DocumentExplorerTree,
 } from '@/features/AgentDocumentsExplorer';
 import { buildAgentProfileTabPath } from '@/features/AgentProfileTabs/tabOptions';
+import { createAgentSkillModal } from '@/features/AgentSkillModal';
 import { startSkillDrag } from '@/features/ChatInput/InputEditor/ActionTag/skillDragData';
 import { startDocumentDrag } from '@/features/ChatInput/InputEditor/ReferDocument/documentDragData';
 import {
   filterSkillItems,
   type SkillListItem,
+  SkillRowActions,
   SkillSection,
   SkillsList,
   SkillsSearchBar,
@@ -504,6 +506,78 @@ const AgentDocumentsGroup = memo<AgentDocumentsGroupProps>(
       [openAgentDocument, skillBundleViews],
     );
 
+    const findSkillBundleView = useCallback(
+      (item: SkillListItem) => skillBundleViews.find(({ bundle }) => bundle.documentId === item.id),
+      [skillBundleViews],
+    );
+
+    const previewAgentSkill = useCallback(
+      (item: SkillListItem) => {
+        const view = findSkillBundleView(item);
+        if (!agentId || !view) return;
+        createAgentSkillModal({ agentDocumentId: view.bundle.id, agentId, title: item.name });
+      },
+      [agentId, findSkillBundleView],
+    );
+
+    const confirmDeleteAgentSkill = useCallback(
+      (item: SkillListItem) => {
+        const view = findSkillBundleView(item);
+        if (!agentId || !view) return;
+        const { bundle, pathToDocumentId } = view;
+        const deleteSkill = async () => {
+          try {
+            const { deleted } = await agentDocumentService.removeDocument({
+              agentId,
+              documentId: bundle.documentId,
+              id: bundle.id,
+              withChildren: true,
+            });
+            if (!deleted) {
+              toast.error(t('workingPanel.skills.delete.error'));
+              return;
+            }
+            useChatStore
+              .getState()
+              .removeDocumentViews(new Set([bundle.documentId, ...pathToDocumentId.values()]));
+            toast.success(t('workingPanel.skills.delete.success'));
+          } catch (error) {
+            toast.error(
+              error instanceof Error ? error.message : t('workingPanel.skills.delete.error'),
+            );
+          }
+        };
+
+        confirmModal({
+          cancelText: t('cancel', { ns: 'common' }),
+          content: t('workingPanel.skills.delete.content'),
+          okButtonProps: { danger: true },
+          okText: t('delete', { ns: 'common' }),
+          onOk: deleteSkill,
+          title: t('workingPanel.skills.delete.title', { name: item.name }),
+        });
+      },
+      [agentId, findSkillBundleView, t],
+    );
+
+    const handleAgentSkillContextMenu = useCallback(
+      (item: SkillListItem, event: MouseEvent) => {
+        if (!agentId || !findSkillBundleView(item)) return;
+        event.preventDefault();
+        showContextMenu([
+          {
+            danger: true,
+            icon: <Trash2Icon size={ICON_SIZE.sm} />,
+            key: 'delete',
+            label: t('delete', { ns: 'common' }),
+            onClick: () => confirmDeleteAgentSkill(item),
+            sfSymbol: 'trash',
+          },
+        ]);
+      },
+      [agentId, confirmDeleteAgentSkill, findSkillBundleView, t],
+    );
+
     const getAgentSkillIdentifier = useCallback(
       (item: SkillListItem) => {
         const filename = skillBundleViews.find((view) => view.bundle.documentId === item.id)?.bundle
@@ -571,9 +645,40 @@ const AgentDocumentsGroup = memo<AgentDocumentsGroupProps>(
       [handleAgentSkillDragStart, handleOwnedSkillDragStart, isOwned],
     );
 
+    // Document skills get the same hover actions as registry ones: preview in a
+    // modal, and delete when the viewer may manage this agent's skills.
     const renderMergedAgentSkillExtra = useCallback(
-      (item: SkillListItem) => (isOwned(item) ? renderOwnedSkillExtra(item) : null),
-      [isOwned, renderOwnedSkillExtra],
+      (item: SkillListItem) => {
+        if (isOwned(item)) return renderOwnedSkillExtra(item);
+        return (
+          <SkillRowActions>
+            <ActionIcon
+              aria-label={t('agentOwnedSkill.action.preview')}
+              icon={EyeIcon}
+              size={'small'}
+              title={t('agentOwnedSkill.action.preview')}
+              onClick={() => previewAgentSkill(item)}
+            />
+            {canManageUserSkills && (
+              <ActionIcon
+                aria-label={t('delete', { ns: 'common' })}
+                icon={Trash2Icon}
+                size={'small'}
+                title={t('delete', { ns: 'common' })}
+                onClick={() => confirmDeleteAgentSkill(item)}
+              />
+            )}
+          </SkillRowActions>
+        );
+      },
+      [
+        canManageUserSkills,
+        confirmDeleteAgentSkill,
+        isOwned,
+        previewAgentSkill,
+        renderOwnedSkillExtra,
+        t,
+      ],
     );
 
     if (!agentId) return null;
