@@ -46,6 +46,8 @@ export const STORE_DEFAULTS: ElectronMainStore = {
   remoteDebuggingEnabled: false,
   shortcuts: DEFAULT_ELECTRON_DESKTOP_SHORTCUTS,
   storagePath: appStorageDir,
+  streamingUnattendedViewers: {},
+  streamingViewerCredentials: {},
   themeMode: 'system',
   updateChannel: UPDATE_CHANNEL,
   windowsShellMode: 'auto',
