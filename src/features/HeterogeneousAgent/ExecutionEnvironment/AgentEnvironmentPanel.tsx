@@ -54,7 +54,7 @@ import { densityTokens } from '@/styles/density.stylex';
 import CloudMachineSummaryCard from './CloudMachineSummaryCard';
 import type { ExecutionScope } from './executionScope';
 
-type EnvironmentMode = 'device' | 'none' | 'sandbox';
+type EnvironmentMode = 'auto' | 'device' | 'none' | 'sandbox';
 
 const styles = stylex.create({
   card: {
@@ -203,6 +203,7 @@ const resolveInitialMode = ({
   if (!target) return null;
   if (target === 'device' && boundDevice && isManagedCloudDevice(boundDevice)) return 'cloud';
   if (target === 'sandbox') return 'sandbox';
+  if (target === 'auto') return 'auto';
   // Only a heterogeneous device-only provider still resolves `none`: its
   // pending selection, where no card is active until the user picks a device.
   if (target === 'none') return 'none';
@@ -211,7 +212,7 @@ const resolveInitialMode = ({
 
 /**
  * Full-page visual execution-environment selector for an Agent:
- * lays out Cloud Machine, Cloud Sandbox, and My Devices as scannable
+ * lays out Auto-select (LobeHub agents only), Cloud Machine, Cloud Sandbox, and My Devices as scannable
  * decision cards, followed by the contextual configuration / summary panel for
  * the selected mode.
  */
@@ -321,6 +322,12 @@ const AgentEnvironmentPanel = ({
   const handleChooseMode = (mode: EnvironmentMode) => {
     if (isPending || !isSelectable) return;
 
+    if (mode === 'auto') {
+      setPreviewMode(null);
+      void selectExecutionTarget('auto');
+      return;
+    }
+
     if (mode === 'sandbox') {
       if (!supportsSandbox) return;
       setPreviewMode(null);
@@ -330,7 +337,7 @@ const AgentEnvironmentPanel = ({
 
     // mode === 'device'
     setPreviewMode('device');
-    if (target !== 'local' && target !== 'auto' && !(target === 'device' && !selectedCloudDevice)) {
+    if (target !== 'local' && !(target === 'device' && !selectedCloudDevice)) {
       if (offersThisComputer) {
         setPreviewMode(null);
         void selectExecutionTarget('local');
@@ -352,6 +359,17 @@ const AgentEnvironmentPanel = ({
     key: EnvironmentMode;
     title: string;
   }[] = [
+    // Auto-select is its own run mode, listed first like in the chat picker, not a row under My Devices.
+    ...(builtin
+      ? [
+          {
+            desc: t('chat:heteroAgent.executionTarget.autoDesc'),
+            icon: <ExecutionTargetIcon size={ICON_SIZE.md} target={'auto'} />,
+            key: 'auto' as const,
+            title: t('chat:heteroAgent.executionTarget.auto'),
+          },
+        ]
+      : []),
     {
       badge: supportsSandbox ? (
         <Tag color={'green'} size={'small'} style={{ flex: 'none' }}>
@@ -587,44 +605,6 @@ const AgentEnvironmentPanel = ({
                   </Text>
                 </Flexbox>
                 {target === 'local' && (
-                  <Icon
-                    icon={CheckIcon}
-                    size={ICON_SIZE.md}
-                    style={{ color: 'var(--lobe-color-primary)' }}
-                  />
-                )}
-              </button>
-            )}
-
-            {builtin && (
-              <button
-                aria-checked={target === 'auto'}
-                disabled={isPending || !isSelectable}
-                role={'radio'}
-                type={'button'}
-                {...stylex.props(
-                  styles.deviceRow,
-                  target === 'auto' && styles.deviceRowActive,
-                  (isPending || !isSelectable) && styles.deviceRowDisabled,
-                )}
-                onClick={() => {
-                  if (isPending || !isSelectable) return;
-                  setPreviewMode(null);
-                  void selectExecutionTarget('auto');
-                }}
-              >
-                <span {...stylex.props(styles.rowIcon)}>
-                  <ExecutionTargetIcon size={ICON_SIZE.sm} target={'auto'} />
-                </span>
-                <Flexbox flex={1} gap={2} style={{ minWidth: 0 }}>
-                  <Text fontSize={14} weight={500}>
-                    {t('chat:heteroAgent.executionTarget.auto')}
-                  </Text>
-                  <Text fontSize={12} type={'secondary'}>
-                    {t('chat:heteroAgent.executionTarget.autoDesc')}
-                  </Text>
-                </Flexbox>
-                {target === 'auto' && (
                   <Icon
                     icon={CheckIcon}
                     size={ICON_SIZE.md}
