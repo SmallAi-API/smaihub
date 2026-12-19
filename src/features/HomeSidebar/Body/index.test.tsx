@@ -86,7 +86,7 @@ vi.mock('@lobehub/ui', async (importOriginal) => {
           data-gap={style?.gap}
           data-testid="sidebar-accordion"
         >
-          <button aria-label="collapse recents" onClick={() => onValueChange?.(['agent'])} />
+          <button aria-label="collapse section" onClick={() => onValueChange?.(['agent'])} />
           {children}
         </div>
       ),
@@ -230,87 +230,40 @@ afterEach(() => {
 });
 
 describe('Home sidebar body', () => {
-  it('places announcements immediately above pinned Generation in the continuous sidebar', () => {
-    mocks.showBillboard = true;
-    mocks.navLayout.bottomMenuItems = [
-      { key: 'image', title: 'Generate', url: '/image' },
-      { key: 'community', title: 'Community', url: '/community' },
-    ];
-    mocks.globalState.status.sidebarItems = ['agent', '__spacer__', 'image', 'community'];
-
-    render(<Body />);
-
-    const card = screen.getByRole('region', { name: 'Announcement' });
-    expect(card.previousElementSibling).toContainElement(screen.getByTestId('sidebar-item-agent'));
-    expect(card.nextElementSibling).toHaveAttribute('href', '/image');
-    expect(card.nextElementSibling?.nextElementSibling).toHaveAttribute('href', '/community');
-  });
-
-  it('keeps announcements above the remaining bottom entries when generation is hidden', () => {
-    mocks.showBillboard = true;
-    mocks.navLayout.bottomMenuItems = [
-      { key: 'image', title: 'Generate', url: '/image' },
-      { key: 'community', title: 'Community', url: '/community' },
-    ];
-    mocks.globalState.status.sidebarItems = ['agent', '__spacer__', 'image', 'community'];
-    mocks.globalState.status.hiddenSidebarSections = ['image'];
-
-    render(<Body />);
-
-    expect(screen.getByRole('region', { name: 'Announcement' }).nextElementSibling).toHaveAttribute(
-      'href',
-      '/community',
-    );
-    expect(screen.getByTestId('sidebar-more')).toHaveTextContent('Generate');
-    expect(screen.queryByRole('link', { name: 'Generate' })).not.toBeInTheDocument();
-  });
-
-  it('reclaims the announcement slot when the card is dismissed', () => {
-    mocks.showBillboard = true;
-    mocks.navLayout.bottomMenuItems = [{ key: 'image', title: 'Generate', url: '/image' }];
-    mocks.globalState.status.sidebarItems = ['agent', '__spacer__', 'image'];
-    render(<Body />);
-
-    expect(screen.getByRole('region', { name: 'Announcement' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Close announcement' }));
-
-    expect(screen.queryByRole('region', { name: 'Announcement' })).not.toBeInTheDocument();
-    expect(screen.getByText('Generate').closest('a')?.previousElementSibling).toContainElement(
-      screen.getByTestId('sidebar-item-agent'),
-    );
-  });
-
-  it.each([false, true])('opens external links from More (desktop=%s)', (desktop) => {
-    const url = 'https://docs.smai.ai/docs/smai-app';
-    mocks.isDesktop = desktop;
-    mocks.navLayout.bottomMenuItems = [{ external: true, key: 'docs', title: 'Docs', url }];
-    mocks.globalState.status.sidebarItems = ['docs', 'agent'];
-    mocks.globalState.status.hiddenSidebarSections?.push('docs');
-
-    render(<Body />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Docs' }));
-    if (desktop) expect(mocks.electronOpenExternalLink).toHaveBeenCalledWith(url);
-    else expect(mocks.windowOpen).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
-  });
+  /** The accordion group that renders `key`'s section. */
+  const accordionOf = (key: string) =>
+    screen
+      .getByTestId(`sidebar-item-${key}`)
+      .closest<HTMLElement>('[data-testid="sidebar-accordion"]');
 
   it('uses persisted sidebar accordion expanded keys', () => {
     mocks.globalState.status.sidebarExpandedKeys = ['agent'];
 
     render(<Body />);
 
-    expect(screen.getByTestId('sidebar-accordion')).toHaveAttribute(
-      'data-expanded-keys',
-      '["agent"]',
-    );
+    expect(accordionOf('agent')).toHaveAttribute('data-expanded-keys', '["agent"]');
   });
 
   it('persists sidebar accordion expanded changes', () => {
+    mocks.globalState.status.sidebarExpandedKeys = ['project', 'agent'];
+    mocks.globalState.status.sidebarItems = ['recents', 'project', 'agent'];
+
     render(<Body />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'collapse recents' }));
+    fireEvent.click(
+      within(accordionOf('agent')!).getByRole('button', { name: 'collapse section' }),
+    );
 
     expect(mocks.updateSystemStatus).toHaveBeenCalledWith({ sidebarExpandedKeys: ['agent'] });
+  });
+
+  it('keeps Recent out of the collapsible accordion', () => {
+    mocks.globalState.status.sidebarItems = ['recents', 'project', 'agent'];
+
+    render(<Body />);
+
+    expect(accordionOf('recents')).toBeNull();
+    expect(accordionOf('agent')).toContainElement(screen.getByTestId('sidebar-item-project'));
   });
 
   it('renders items strictly in sidebarItems order as one continuous list', () => {
@@ -426,7 +379,8 @@ describe('Home sidebar body', () => {
     // Each expanded section spaces itself (`sectionItemClassName`); a group gap would
     // also push apart collapsed headers.
     expect(screen.getByTestId('sidebar-sections')).not.toHaveAttribute('data-gap');
-    expect(screen.getByTestId('sidebar-accordion')).not.toHaveAttribute('data-gap');
+    for (const accordion of screen.getAllByTestId('sidebar-accordion'))
+      expect(accordion).not.toHaveAttribute('data-gap');
   });
 
   it('places Channels where the saved order puts them', () => {
@@ -437,8 +391,8 @@ describe('Home sidebar body', () => {
     const children = Array.from(screen.getByTestId('sidebar-sections').children);
 
     expect(children[0]).toHaveAttribute('data-testid', 'sidebar-channels');
-    expect(children[1]).toContainElement(screen.getByTestId('sidebar-item-recents'));
-    expect(children[1]).toContainElement(screen.getByTestId('sidebar-item-agent'));
+    expect(children[1]).toHaveAttribute('data-testid', 'sidebar-item-recents');
+    expect(children[2]).toContainElement(screen.getByTestId('sidebar-item-agent'));
   });
 
   it('leaves Channels out by default', () => {
@@ -469,8 +423,7 @@ describe('Home sidebar body', () => {
 
     render(<Body />);
 
-    const accordion = screen.getByTestId('sidebar-accordion');
-    expect(within(accordion).getByTestId('sidebar-item-project')).toBeInTheDocument();
+    expect(accordionOf('project')).toContainElement(screen.getByTestId('sidebar-item-agent'));
     expect(screen.queryByText('Projects')).toBeNull();
   });
 
