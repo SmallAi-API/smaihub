@@ -72,13 +72,10 @@ export class LobeComfyUI implements LobeRuntimeAI, AuthenticatedImageRuntime {
     log('🎨 Creating image with model: %s', payload.model);
 
     try {
-      // Determine app URL with Vercel support
-      const isInVercel = process.env.VERCEL === '1';
-      const vercelUrl = `https://${process.env.VERCEL_URL}`;
       const appUrl =
         process.env.INTERNAL_APP_URL ||
         process.env.APP_URL ||
-        (isInVercel ? vercelUrl : `http://localhost:${process.env.PORT || 3010}`);
+        `http://localhost:${process.env.PORT || 3010}`;
 
       // Build headers with authentication
       const headers: Record<string, string> = {

@@ -13,7 +13,6 @@ import RemoteServerConfigCtr from '@/controllers/RemoteServerConfigCtr';
 import { backendProxyProtocolManager } from '@/core/infrastructure/BackendProxyProtocolManager';
 import { getRemoteDebuggingRendererArgs } from '@/modules/remoteDebugging';
 import {
-  appendVercelCookie,
   deleteRequestHeader,
   hasRequestHeader,
   setRequestHeader,
@@ -839,8 +838,6 @@ export default class Browser {
         originMap.set(details.id, requestHeaders['Origin']);
         delete requestHeaders['Origin'];
       }
-
-      appendVercelCookie(requestHeaders);
 
       await this.applyFileProxyAuthHeader(details.url, requestHeaders);
 

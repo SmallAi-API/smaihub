@@ -1,8 +1,8 @@
-import { EdgeConfig } from '@lobechat/edge-config';
 import debug from 'debug';
 import { z } from 'zod';
 
 import { appEnv } from '@/envs/app';
+import { EdgeConfig } from '@/server/services/edgeConfig';
 import type { GlobalBillboard, GlobalBillboardItem } from '@/types/serverConfig';
 
 const log = debug('lobe-server:billboard');

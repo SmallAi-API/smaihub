@@ -86,8 +86,7 @@ export interface EdgeConfigData extends BusinessEdgeConfigData {
   assistant_whitelist?: string[];
 
   /**
-   * Billboard snapshot. 每个 Vercel 部署读自己 store 里的 `billboards` key——
-   * dev 部署指向 dev store，prod 部署指向 prod store，LobeHub 侧无感知。
+   * 各部署环境从自己的内部 Redis 读取 billboards 公告快照。
    */
   billboards?: BillboardSnapshot;
 }

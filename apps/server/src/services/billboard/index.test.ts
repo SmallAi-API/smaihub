@@ -5,16 +5,12 @@ import { getBillboard, getInitialBillboard, parseBillboard } from './index';
 
 const mocks = vi.hoisted(() => ({
   env: { BILLBOARD_URL: undefined as string | undefined },
-  getBillboards: vi.fn(),
-  isEnabled: vi.fn(),
+  read: vi.fn(),
+  redisEnv: { INTERNAL_REDIS_URL: undefined as string | undefined },
 }));
 vi.mock('@/envs/app', () => ({ appEnv: mocks.env }));
-vi.mock('@lobechat/edge-config', () => ({
-  EdgeConfig: class {
-    static isEnabled = mocks.isEnabled;
-    getBillboards = mocks.getBillboards;
-  },
-}));
+vi.mock('@/envs/redis', () => ({ redisEnv: mocks.redisEnv }));
+vi.mock('@/server/services/redis', () => ({ redisService: { edgeConfig: { read: mocks.read } } }));
 
 const feed = () => ({
   endAt: '2026-10-25T00:00:00Z',
@@ -40,8 +36,8 @@ const feed = () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.env.BILLBOARD_URL = 'https://new-api.example.com/api/billboard/active';
-  mocks.isEnabled.mockReturnValue(true);
-  mocks.getBillboards.mockResolvedValue(feed());
+  mocks.redisEnv.INTERNAL_REDIS_URL = 'redis://edge-config.internal:6379';
+  mocks.read.mockResolvedValue({ billboards: feed() });
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(feed())));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -123,14 +119,13 @@ describe('getBillboard', () => {
         signal: expect.any(AbortSignal),
       }),
     );
-    expect(mocks.isEnabled).not.toHaveBeenCalled();
-    expect(mocks.getBillboards).not.toHaveBeenCalled();
+    expect(mocks.read).not.toHaveBeenCalled();
   });
 
   it('returns null on withdrawal without falling back to Edge Config', async () => {
     vi.mocked(fetch).mockResolvedValue(Response.json(null));
     expect(await getBillboard()).toBeNull();
-    expect(mocks.getBillboards).not.toHaveBeenCalled();
+    expect(mocks.read).not.toHaveBeenCalled();
   });
 
   it.each(['http', 'network', 'timeout', 'json', 'schema'])(
@@ -144,7 +139,7 @@ describe('getBillboard', () => {
       if (failure === 'json') vi.mocked(fetch).mockResolvedValue(new Response('not JSON'));
       if (failure === 'schema') vi.mocked(fetch).mockResolvedValue(Response.json({ data: feed() }));
       await expect(getBillboard()).rejects.toThrow('Billboard is temporarily unavailable');
-      expect(mocks.getBillboards).not.toHaveBeenCalled();
+      expect(mocks.read).not.toHaveBeenCalled();
       // Initial config must remain usable even when the independent poll fails.
       expect(await getInitialBillboard()).toBeNull();
     },
@@ -185,8 +180,9 @@ describe('getBillboard', () => {
         null,
       ],
     };
-    mocks.getBillboards.mockResolvedValue(legacy);
+    mocks.read.mockResolvedValue({ billboards: legacy });
     expect(await getBillboard()).toEqual({ ...legacy, items: [legacy.items[0]] });
+    expect(mocks.read).toHaveBeenCalledWith(['billboards']);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -194,21 +190,21 @@ describe('getBillboard', () => {
     'ignores invalid legacy payload %j',
     async (value) => {
       mocks.env.BILLBOARD_URL = undefined;
-      mocks.getBillboards.mockResolvedValue(value);
+      mocks.read.mockResolvedValue({ billboards: value });
       expect(await getBillboard()).toBeNull();
     },
   );
 
   it('returns null when no source is configured', async () => {
     mocks.env.BILLBOARD_URL = undefined;
-    mocks.isEnabled.mockReturnValue(false);
+    mocks.redisEnv.INTERNAL_REDIS_URL = undefined;
     expect(await getInitialBillboard()).toBeNull();
-    expect(mocks.getBillboards).not.toHaveBeenCalled();
+    expect(mocks.read).not.toHaveBeenCalled();
   });
 
   it('also isolates Edge Config failures from initial global config', async () => {
     mocks.env.BILLBOARD_URL = undefined;
-    mocks.getBillboards.mockRejectedValue(new Error('edge error'));
+    mocks.read.mockRejectedValue(new Error('edge error'));
     expect(await getInitialBillboard()).toBeNull();
   });
 
