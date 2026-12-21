@@ -3959,6 +3959,7 @@
   "workspace.billingPage.unifiedPlans.confirm.title": "确认更改套餐",
   "workspace.billingPage.unifiedPlans.confirm.upgrade": "立即升级到 {{plan}}，当前套餐未使用的部分将抵扣。",
   "workspace.billingPage.unifiedPlans.cta.renewalTarget": "续费后生效",
+  "workspace.billingPage.unifiedPlans.legacy.desc": "您的旧版套餐价格保持不变。您可以随时升级到更高档位的新版套餐，只需补付本计费周期剩余时间的差价；本周期已使用的额度不会从新套餐中扣除。",
   "workspace.billingPage.unifiedPlans.legacy.early": "你可以现在从下方卡片升级；更低的套餐或按月付费将在续费后生效。",
   "workspace.billingPage.unifiedPlans.legacy.ends": "有效期至 {{date}}，不会自动续费。请在下方选择套餐，以便到期后继续使用付费套餐。",
   "workspace.billingPage.unifiedPlans.legacy.pricePerMonth": "{{price}}/月",

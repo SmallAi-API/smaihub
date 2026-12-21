@@ -3959,6 +3959,7 @@
   "workspace.billingPage.unifiedPlans.confirm.title": "確認計劃變更",
   "workspace.billingPage.unifiedPlans.confirm.upgrade": "現在升級至 {{plan}}。您目前計劃未使用的部分會折抵。",
   "workspace.billingPage.unifiedPlans.cta.renewalTarget": "續訂時開始",
+  "workspace.billingPage.unifiedPlans.legacy.desc": "您的舊版計劃維持原價。您可以隨時升級至較高階的新計劃，只需支付本計費週期剩餘期間的差額；本期已使用的額度不會扣除。",
   "workspace.billingPage.unifiedPlans.legacy.early": "您可以從下方卡片立即升級。較低階的計劃或按月週期會在續訂時開始。",
   "workspace.billingPage.unifiedPlans.legacy.ends": "其會維持啟用至 {{date}}，且不會續訂。請在下方選擇計劃，以便之後繼續使用付費計劃。",
   "workspace.billingPage.unifiedPlans.legacy.pricePerMonth": "{{price}}／月",
