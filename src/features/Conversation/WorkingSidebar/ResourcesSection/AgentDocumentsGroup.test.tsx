@@ -20,12 +20,13 @@ const documentListState = (): {
   mutate?: (...args: unknown[]) => unknown;
 } => documentListMock() ?? {};
 const useProjectSkillsMock = vi.hoisted(() => vi.fn());
+const showContextMenuMock = vi.hoisted(() => vi.fn());
+const removeDocumentViews = vi.hoisted(() => vi.fn());
 const modalConfirm = vi.hoisted(() => vi.fn());
 const messageError = vi.hoisted(() => vi.fn());
 const messageSuccess = vi.hoisted(() => vi.fn());
 const navigateMock = vi.hoisted(() => vi.fn());
 const openDocumentMock = vi.hoisted(() => vi.fn());
-const showContextMenuMock = vi.hoisted(() => vi.fn());
 const editorMock = vi.hoisted(() => ({ dispatchCommand: vi.fn(), focus: vi.fn() }));
 const removeDocumentMock = vi.hoisted(() => vi.fn());
 const useParamsMock = vi.hoisted(() => vi.fn());
@@ -88,10 +89,6 @@ vi.mock('@/store/agentOwnedSkill', () => ({
 vi.mock('@/features/AgentOwnedSkillModal/loader', () => ({
   openAgentOwnedSkillModal: openOwnedSkillModalMock,
   openPromoteAgentOwnedSkillModal: openPromoteModalMock,
-}));
-
-vi.mock('@/libs/contextMenu', () => ({
-  showContextMenu: showContextMenuMock,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -209,6 +206,8 @@ vi.mock('@/features/ChatInput/InputEditor/ActionTag/skillDragData', () => ({
   startSkillDrag: () => undefined,
 }));
 
+vi.mock('@/libs/contextMenu', () => ({ showContextMenu: showContextMenuMock }));
+
 vi.mock('@/services/agentDocument', () => ({
   agentDocumentService: {
     getDocuments: vi.fn(),
@@ -225,12 +224,15 @@ vi.mock('@/store/agent', () => ({
 }));
 
 vi.mock('@/store/chat', () => ({
-  useChatStore: (
-    selector: (state: {
-      mainInputEditor: { instance: typeof editorMock };
-      openDocument: typeof openDocumentMock;
-    }) => unknown,
-  ) => selector({ mainInputEditor: { instance: editorMock }, openDocument: openDocumentMock }),
+  useChatStore: Object.assign(
+    (
+      selector: (state: {
+        mainInputEditor: { instance: typeof editorMock };
+        openDocument: typeof openDocumentMock;
+      }) => unknown,
+    ) => selector({ mainInputEditor: { instance: editorMock }, openDocument: openDocumentMock }),
+    { getState: () => ({ removeDocumentViews }) },
+  ),
 }));
 
 vi.mock('react-router', async () => {
@@ -537,6 +539,8 @@ describe('AgentDocumentsGroup', () => {
     userSkillInventory.enabledIds = ['writing'];
     render(<AgentDocumentsGroup />);
 
+    fireEvent.contextMenu(screen.getByText('Writing skill'));
+    expect(showContextMenuMock).not.toHaveBeenCalled();
     const header = screen.getByRole('button', { name: /User skills/ });
     const settings = screen.getByRole('button', { name: 'Manage user skills' });
     expect(header).toHaveAttribute('aria-expanded', 'true');
@@ -696,6 +700,9 @@ describe('AgentDocumentsGroup', () => {
     expect(screen.getByTestId('skill-section-Device skills')).toBeInTheDocument();
     expect(screen.getByText('project-writer')).toBeInTheDocument();
     expect(screen.getByText('device-writer')).toBeInTheDocument();
+    fireEvent.contextMenu(screen.getByText('device-writer'));
+    fireEvent.contextMenu(screen.getByText('project-writer'));
+    expect(showContextMenuMock).not.toHaveBeenCalled();
   });
 
   it('keeps the filesystem skill scan inert while the pane is disabled', () => {
@@ -766,7 +773,7 @@ describe('AgentDocumentsGroup', () => {
     ).toEqual(['agentOwnedSkill.action.preview', 'agentOwnedSkill.action.more']);
     expect(within(list).queryByText('1')).not.toBeInTheDocument();
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-    expect(showContextMenuMock).not.toHaveBeenCalled();
+    expect(showContextMenuMock).toHaveBeenCalledOnce();
     expect(editorMock.dispatchCommand).not.toHaveBeenCalled();
     expect(openDocumentMock).not.toHaveBeenCalled();
     expect(modalConfirm).not.toHaveBeenCalled();

@@ -30,6 +30,7 @@ import { useParams } from 'react-router';
 import AsyncError from '@/components/AsyncError';
 import { withErrorBoundary } from '@/components/ErrorBoundary';
 import { SkeletonList } from '@/components/Skeleton/NavPanel/List';
+import { ICON_SIZE } from '@/const/iconSize';
 import { buildAgentDocumentPath } from '@/features/AgentDocumentPage/navigation';
 import {
   type AgentDocumentListMutator,
@@ -49,6 +50,7 @@ import {
   useProjectSkills,
 } from '@/features/SkillsList';
 import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwareNavigate';
+import { showContextMenu } from '@/libs/contextMenu';
 import { agentDocumentService } from '@/services/agentDocument';
 import { useAgentStore } from '@/store/agent';
 import { chatConfigByIdSelectors } from '@/store/agent/selectors';
@@ -544,27 +546,25 @@ const AgentDocumentsGroup = memo<AgentDocumentsGroupProps>(
               withChildren: true,
             });
             if (!deleted) {
-              toast.error(t('workingPanel.skills.delete.error'));
+              toast.error(t('agentOwnedSkill.delete.error'));
               return;
             }
             useChatStore
               .getState()
               .removeDocumentViews(new Set([bundle.documentId, ...pathToDocumentId.values()]));
-            toast.success(t('workingPanel.skills.delete.success'));
+            toast.success(t('agentOwnedSkill.delete.success', { name: item.name }));
           } catch (error) {
-            toast.error(
-              error instanceof Error ? error.message : t('workingPanel.skills.delete.error'),
-            );
+            toast.error(error instanceof Error ? error.message : t('agentOwnedSkill.delete.error'));
           }
         };
 
         confirmModal({
           cancelText: t('cancel', { ns: 'common' }),
-          content: t('workingPanel.skills.delete.content'),
+          content: t('workingPanel.resources.deleteConfirm'),
           okButtonProps: { danger: true },
           okText: t('delete', { ns: 'common' }),
           onOk: deleteSkill,
-          title: t('workingPanel.skills.delete.title', { name: item.name }),
+          title: t('agentOwnedSkill.delete.title', { name: item.name }),
         });
       },
       [agentId, findSkillBundleView, t],
@@ -642,9 +642,10 @@ const AgentDocumentsGroup = memo<AgentDocumentsGroupProps>(
 
     const handleMergedAgentSkillContextMenu = useCallback(
       (item: SkillListItem, event: MouseEvent) => {
-        if (isOwned(item)) handleOwnedSkillContextMenu(item, event);
+        if (isOwned(item)) return handleOwnedSkillContextMenu(item, event);
+        if (canManageUserSkills) handleAgentSkillContextMenu(item, event);
       },
-      [handleOwnedSkillContextMenu, isOwned],
+      [canManageUserSkills, handleAgentSkillContextMenu, handleOwnedSkillContextMenu, isOwned],
     );
 
     const handleMergedAgentSkillDragStart = useCallback(

@@ -30,6 +30,11 @@ vi.mock('react-i18next', () => ({
 // first `chip` is the composer's.
 vi.mock('@lobehub/ui', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  Button: ({ children, onClick }: { children: ReactNode; onClick?: () => void }) => (
+    <button type="button" onClick={onClick}>
+      {children}
+    </button>
+  ),
   Popover: ({ children, content }: { children: ReactNode; content: ReactNode }) => (
     <div>
       <div data-testid="chip">{children}</div>

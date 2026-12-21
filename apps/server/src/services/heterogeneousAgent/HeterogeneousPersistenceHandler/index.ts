@@ -104,16 +104,6 @@ const isMainStreamStart = (event: AgentStreamEvent): boolean =>
 const needsSpineMessage = (event: AgentStreamEvent): boolean =>
   isSteerReplay(event) || (isMainStreamStart(event) && !!event.data?.newStep);
 
-/** `parentToolCallId`s of the subagent runs a batch writes to. */
-const subagentParentsOf = (events: AgentStreamEvent[]): Set<string> => {
-  const parents = new Set<string>();
-  for (const event of events) {
-    const scope = getEventScope(event);
-    if (scope.kind === 'subagent') parents.add(scope.ctx.parentToolCallId);
-  }
-  return parents;
-};
-
 /** The raw text a CLI would have echoed into the answer for this failure. */
 const errorEchoText = (error: { body?: Record<string, unknown>; message?: string }): string => {
   const body = error.body ?? {};
@@ -218,7 +208,7 @@ export class HeterogeneousPersistenceHandler {
       }
       await refreshMainStateFromDb(this.deps, state, refreshSpine);
     }
-    await refreshSubagentRunsFromDb(this.deps, state, subagentParents);
+    await refreshSubagentRunsFromDb(this.deps, state);
     // Only a batch that opens a signal turn needs the tool anchor; skip the
     // lookup for the rest. Re-read it even when warm: another replica may have
     // persisted a newer tool since this one last saw the run.
