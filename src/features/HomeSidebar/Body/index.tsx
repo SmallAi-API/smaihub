@@ -28,7 +28,10 @@ import { electronSystemService } from '@/services/electron/system';
 import { useGlobalStore } from '@/store/global';
 import { SidebarTabKey } from '@/store/global/initialState';
 import { systemStatusSelectors } from '@/store/global/selectors';
-import { setSidebarSectionHidden, SIDEBAR_SPACER_ID } from '@/store/global/selectors/systemStatus';
+import {
+  setSidebarSectionHidden,
+  SIDEBAR_SENTINEL_IDS,
+} from '@/store/global/selectors/systemStatus';
 import { useUserStore } from '@/store/user';
 import { isModifierClick } from '@/utils/navigation';
 
@@ -156,9 +159,12 @@ const Body = memo(() => {
   );
 
   const visibleKeys = useMemo(
-    // The saved order may still hold the retired bottom spacer; the list is continuous now.
+    // The saved order may still hold the retired bottom spacer (and the Recents
+    // migration marker); neither renders, the list is continuous now.
     () =>
-      sidebarItems.filter((k) => !HEADER_KEYS.has(k) && k !== SIDEBAR_SPACER_ID && isVisible(k)),
+      sidebarItems.filter(
+        (k) => !HEADER_KEYS.has(k) && !SIDEBAR_SENTINEL_IDS.has(k) && isVisible(k),
+      ),
     [sidebarItems, isVisible],
   );
 

@@ -20,6 +20,7 @@ import {
   routeOverlayWrites,
   setSidebarSectionHidden,
   SIDEBAR_ACCORDION_KEYS,
+  SIDEBAR_RECENTS_LAST_MARKER,
   SIDEBAR_SPACER_ID,
   systemStatusSelectors,
 } from './systemStatus';
@@ -278,8 +279,9 @@ describe('systemStatusSelectors', () => {
   describe('sidebarItems', () => {
     it('should return DEFAULT_SIDEBAR_ITEMS when no data is set', () => {
       expect(systemStatusSelectors.sidebarItems(null)(initialState)).toEqual(DEFAULT_SIDEBAR_ITEMS);
+      // Recents is the last section by default.
       expect(DEFAULT_SIDEBAR_ITEMS.indexOf('recents')).toBe(
-        DEFAULT_SIDEBAR_ITEMS.indexOf('agent') + 1,
+        DEFAULT_SIDEBAR_ITEMS.indexOf(SIDEBAR_SPACER_ID) - 1,
       );
     });
 
@@ -330,6 +332,7 @@ describe('systemStatusSelectors', () => {
         'image',
         'community',
         'resource',
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -356,20 +359,22 @@ describe('systemStatusSelectors', () => {
       // The former Private section is merged into Agents; Channels, saved
       // before they joined the layout, keep their spot right below Agents.
       // Projects, saved as a link, move into the block right above Agents.
+      // The sections then follow a former default, so Recents moves to the bottom.
       expect(systemStatusSelectors.sidebarItems(null)(s)).toEqual([
         'pages',
         'goals',
         'dashboard',
         'favorites',
-        'recents',
         'project',
         'agent',
         'channels',
+        'recents',
         SIDEBAR_SPACER_ID,
         'image',
         'tasks',
         'community',
         'resource',
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -399,11 +404,12 @@ describe('systemStatusSelectors', () => {
         'image',
         'community',
         'favorites',
-        'recents',
         'project',
         'agent',
         'channels',
+        'recents',
         SIDEBAR_SPACER_ID,
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -434,12 +440,14 @@ describe('systemStatusSelectors', () => {
         'image',
         'community',
         'favorites',
-        'recents',
-        // Projects saved inside the block keep their spot there.
+        // Projects saved inside the block keep their spot there; the block then
+        // follows a former default, so Recents moves to the bottom.
         'project',
         'agent',
         'channels',
+        'recents',
         SIDEBAR_SPACER_ID,
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -480,7 +488,9 @@ describe('systemStatusSelectors', () => {
       );
       const firstSection = items.findIndex((key) => SIDEBAR_ACCORDION_KEYS.has(key));
 
-      expect(items.slice(items.indexOf(SIDEBAR_SPACER_ID) + 1)).toEqual([]);
+      expect(items.slice(items.indexOf(SIDEBAR_SPACER_ID) + 1)).toEqual([
+        SIDEBAR_RECENTS_LAST_MARKER,
+      ]);
       // They land in default order, below the links that lead the list.
       expect(items.indexOf('tasks')).toBeLessThan(items.indexOf('resource'));
       expect(items.indexOf('resource')).toBeLessThan(items.indexOf('image'));
@@ -497,7 +507,11 @@ describe('systemStatusSelectors', () => {
         merge(initialState, { status: { sidebarItems: stored } }),
       );
       const spacerIdx = items.indexOf(SIDEBAR_SPACER_ID);
-      expect(items.slice(spacerIdx + 1)).toEqual(['image', 'community']);
+      expect(items.slice(spacerIdx + 1)).toEqual([
+        'image',
+        'community',
+        SIDEBAR_RECENTS_LAST_MARKER,
+      ]);
     });
 
     it('should leave a hand-arranged bottom group in place and only drop Memory', () => {
@@ -506,7 +520,7 @@ describe('systemStatusSelectors', () => {
         merge(initialState, { status: { sidebarItems: stored } }),
       );
       const spacerIdx = items.indexOf(SIDEBAR_SPACER_ID);
-      expect(items.slice(spacerIdx + 1)).toEqual(['tasks', 'image']);
+      expect(items.slice(spacerIdx + 1)).toEqual(['tasks', 'image', SIDEBAR_RECENTS_LAST_MARKER]);
       expect(items).not.toContain('memory');
     });
 
@@ -557,10 +571,10 @@ describe('systemStatusSelectors', () => {
       const spacerIdx = items.indexOf(SIDEBAR_SPACER_ID);
       expect(items.slice(spacerIdx - 5, spacerIdx)).toEqual([
         'favorites',
-        'recents',
         'project',
         'agent',
         'channels',
+        'recents',
       ]);
       expect(items.filter((key) => key === 'project')).toHaveLength(1);
     });
@@ -630,6 +644,7 @@ describe('systemStatusSelectors', () => {
         'channels',
         'recents',
         SIDEBAR_SPACER_ID,
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -651,6 +666,7 @@ describe('systemStatusSelectors', () => {
         'agent',
         'channels',
         SIDEBAR_SPACER_ID,
+        SIDEBAR_RECENTS_LAST_MARKER,
       ]);
     });
 
@@ -667,6 +683,7 @@ describe('systemStatusSelectors', () => {
             'docs',
             'support',
             'memory',
+            SIDEBAR_RECENTS_LAST_MARKER,
           ],
           sidebarSectionOrder: ['agent', 'recents'],
         },
