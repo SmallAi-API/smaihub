@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import {
-  AiModelReasoningConfigWriteSchema,
+  AiModelChatConfigWriteSchema,
   type AiModelSettingsWrite,
   AiModelSettingsWriteSchema,
   AiModelTypeSchema,
@@ -293,7 +293,7 @@ export const aiModelRouter = router({
       z.object({
         id: z.string(),
         providerId: configurableProviderId,
-        value: AiModelReasoningConfigWriteSchema,
+        value: AiModelChatConfigWriteSchema,
       }),
     )
     .mutation(async ({ input, ctx }) => {
