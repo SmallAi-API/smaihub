@@ -163,8 +163,6 @@ const styles = stylex.create({
 });
 
 interface CloudMachineSummaryCardProps {
-  /** Optional business slot for creating another cloud machine (Cloud build). */
-  createAction?: ReactNode;
   device: DeviceListItem;
   /** All cloud machines in the pool; renders a compact switcher strip only when > 1. */
   devices?: DeviceListItem[];
@@ -180,7 +178,6 @@ interface CloudMachineSummaryCardProps {
  * wake/terminal/manage actions, and hardware & working-directory metrics.
  */
 const CloudMachineSummaryCard = ({
-  createAction,
   device,
   devices,
   isDeviceDisabled,
@@ -318,12 +315,9 @@ const CloudMachineSummaryCard = ({
               );
             })}
           </Flexbox>
-          <Flexbox horizontal align={'center'} gap={8}>
-            {createAction}
-            <Button size={'small'} type={'text'} onClick={() => navigate('/settings/devices')}>
-              {t('settingAgent.envPage.cloud.manageAction')}
-            </Button>
-          </Flexbox>
+          <Button size={'small'} type={'text'} onClick={() => navigate('/settings/devices')}>
+            {t('settingAgent.envPage.cloud.manageAction')}
+          </Button>
         </Flexbox>
       )}
 
@@ -405,7 +399,6 @@ const CloudMachineSummaryCard = ({
           >
             {t('settingAgent.envPage.cloud.manageDetail')}
           </Button>
-          {!hasMultiple && createAction}
         </Flexbox>
       </Flexbox>
 

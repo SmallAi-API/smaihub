@@ -1,7 +1,7 @@
 'use client';
 
 import { isDesktop } from '@lobechat/const';
-import type { DeviceListItem, DeviceScope, DeviceVisibility } from '@lobechat/types';
+import type { DeviceListItem, DeviceScope } from '@lobechat/types';
 import { duplicateNameIdFragments } from '@lobechat/utils/deviceLabel';
 import {
   ActionIcon,
@@ -33,8 +33,6 @@ import {
 import { memo, use, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import ManagedDeviceCreateEntry from '@/business/client/features/ManagedDeviceCreateEntry';
-import { useManagedDeviceFeatured } from '@/business/client/hooks/useManagedDeviceFeatured';
 import AsyncBoundary from '@/components/AsyncBoundary';
 import VisibilityFilter from '@/components/VisibilityFilter';
 import { ICON_DISPLAY_SIZE, ICON_SIZE } from '@/const/iconSize';
@@ -43,7 +41,6 @@ import SettingsPageActions, {
 } from '@/features/Settings/features/SettingsPageActions';
 import { useDeviceList } from '@/store/device';
 import { useElectronStore } from '@/store/electron';
-import { serverConfigSelectors, useServerConfigStore } from '@/store/serverConfig';
 import { densityVars } from '@/styles/densityVars';
 
 import DeviceCard from './DeviceCard';
@@ -150,16 +147,6 @@ const styles = createStaticStyles(({ css }) => ({
       grid-template-columns: 1fr;
     }
   `,
-  optionGridStandalone: css`
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: ${cssVar.colorBorderSecondary};
-
-    @media (max-width: 640px) {
-      grid-template-columns: 1fr;
-    }
-  `,
   optionIcon: css`
     display: flex;
     flex-shrink: 0;
@@ -173,12 +160,6 @@ const styles = createStaticStyles(({ css }) => ({
     color: ${cssVar.colorTextSecondary};
 
     background: ${cssVar.colorFillTertiary};
-  `,
-  secondaryRow: css`
-    padding: 20px;
-    border: 1px solid ${cssVar.colorBorderSecondary};
-    border-radius: ${cssVar.borderRadiusLG};
-    background: ${cssVar.colorBgContainer};
   `,
   sectionCount: css`
     padding-block: 1px;
@@ -303,14 +284,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const { onConnect, onOpenDevice, scope } = props;
   const { t } = useTranslation('setting');
   const isWorkspace = scope === 'workspace';
-  // The `managed_cloud_device` flag gates only the entry that creates a managed
-  // device. Managed devices that already exist still list and open here.
-  const showManagedDeviceCreate = useServerConfigStore(
-    serverConfigSelectors.enableManagedCloudDevice,
-  );
-  const managedFeatured = useManagedDeviceFeatured(scope);
-  const isManagedFeatured = showManagedDeviceCreate && managedFeatured;
-
   // The device replica every device-listing surface reads (see `useDeviceList`):
   // a reload paints the persisted cards first, presence pending.
   const deviceList = useDeviceList();
@@ -337,8 +310,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const idFragments = useMemo(() => duplicateNameIdFragments(devices), [devices]);
   const isSearching = keyword.trim().length > 0;
   const showSearch = devices.length >= 4 || isSearching;
-  // A device connected from here starts private; its card menu publishes it.
-  const createVisibility: DeviceVisibility | undefined = isWorkspace ? 'private' : undefined;
   // A persisted copy with no row for this scope is not proof the pool is
   // empty: wait for the server (or its error) before showing onboarding.
   const boundary = getDeviceListBoundary(deviceList, devices.length === 0);
@@ -358,66 +329,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   // a single primary button instead of the personal page's connect-method
   // cards + capabilities. The copy is pool-agnostic; only the hero icon forks
   // between the workspace (server) and personal (own machine) pages.
-  const emptyState = isManagedFeatured ? (
-    <Flexbox gap={24}>
-      <ManagedDeviceCreateEntry placement={'empty'} scope={scope} visibility={createVisibility} />
-
-      <Flexbox gap={12}>
-        <Text fontSize={12} type={'secondary'} weight={500}>
-          {t(isWorkspace ? 'workspaceSetting.devices.orConnectOwn' : 'devices.empty.orConnectOwn')}
-        </Text>
-        {isWorkspace ? (
-          <Flexbox
-            horizontal
-            align={'center'}
-            className={styles.secondaryRow}
-            gap={16}
-            justify={'space-between'}
-            wrap={'wrap'}
-          >
-            <Flexbox horizontal align={'center'} flex={1} gap={16} style={{ minWidth: 220 }}>
-              <span className={styles.optionIcon}>
-                <Icon icon={TerminalIcon} size={ICON_SIZE.xl} />
-              </span>
-              <Flexbox flex={1} gap={4} style={{ minWidth: 0 }}>
-                <Text weight={500}>{t('devices.empty.methodCli.title')}</Text>
-                <Text color={cssVar.colorTextTertiary} fontSize={12}>
-                  {t('devices.empty.methodCli.desc')}
-                </Text>
-              </Flexbox>
-            </Flexbox>
-            <Button
-              icon={<Icon icon={TerminalIcon} />}
-              style={{ flex: 'none' }}
-              variant={'outline'}
-              onClick={() => onConnect('cli')}
-            >
-              {t('devices.empty.methodCli.title')}
-            </Button>
-          </Flexbox>
-        ) : (
-          <Flexbox className={styles.emptyCard}>
-            <div className={styles.optionGridStandalone}>
-              <ConnectOption
-                desc={t('devices.empty.methodDesktop.desc')}
-                icon={MonitorDownIcon}
-                title={t('devices.empty.methodDesktop.title')}
-                onClick={() => onConnect('desktop')}
-              />
-              <ConnectOption
-                desc={t('devices.empty.methodCli.desc')}
-                icon={TerminalIcon}
-                title={t('devices.empty.methodCli.title')}
-                onClick={() => onConnect('cli')}
-              />
-            </div>
-          </Flexbox>
-        )}
-      </Flexbox>
-
-      {!isWorkspace && <Capabilities />}
-    </Flexbox>
-  ) : (
+  const emptyState = (
     <Flexbox gap={32}>
       <Flexbox className={styles.emptyCard}>
         <Flexbox align={'center'} className={styles.emptyHero} gap={12}>
@@ -439,13 +351,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
             >
               {t('devices.empty.methodCli.title')}
             </Button>
-          )}
-          {showManagedDeviceCreate && (
-            <ManagedDeviceCreateEntry
-              placement={'empty'}
-              scope={scope}
-              visibility={createVisibility}
-            />
           )}
         </Flexbox>
 
@@ -496,19 +401,11 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       {showVisibilityFilter && (
         <VisibilityFilter value={visibilityFilter} onChange={setVisibilityFilter} />
       )}
-      {showManagedDeviceCreate && (!isManagedFeatured || devices.length > 0) && (
-        <ManagedDeviceCreateEntry
-          placement={'toolbar'}
-          scope={scope}
-          size={size}
-          visibility={createVisibility}
-        />
-      )}
       {isWorkspace ? (
         <Button
           icon={<Icon icon={TerminalIcon} />}
           size={size}
-          variant={isManagedFeatured ? 'outline' : 'primary'}
+          variant={'primary'}
           onClick={() => onConnect('cli')}
         >
           {t('devices.empty.methodCli.title')}
@@ -517,7 +414,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
         <Button
           icon={<Icon icon={MonitorUpIcon} />}
           size={size}
-          variant={isManagedFeatured ? 'outline' : 'primary'}
+          variant={'primary'}
           onClick={() => onConnect()}
         >
           {t('devices.connectWizard.button')}
@@ -526,13 +423,13 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       {/* Last, as on the subscription accounts page: refreshing is secondary to
           adding a device. */}
       <ActionIcon
+        icon={RefreshCwIcon}
         loading={isValidating}
         size={size}
-        title={t('devices.actions.refresh')}
-        onClick={() => mutate()}
-        icon={RefreshCwIcon}
         // A row that runs short of width shrinks its children; the icon keeps its square.
         style={{ flex: 'none' }}
+        title={t('devices.actions.refresh')}
+        onClick={() => mutate()}
       />
     </Flexbox>
   );
@@ -618,14 +515,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       onOpen={() => onOpenDevice(device.deviceId)}
     />
   );
-  const companionCard = isManagedFeatured && !isSearching && (
-    <ManagedDeviceCreateEntry
-      key={managedCount}
-      placement={'card'}
-      scope={scope}
-      visibility={createVisibility}
-    />
-  );
 
   const list = (
     <AsyncBoundary
@@ -662,19 +551,11 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   {t('devices.sections.cloudHint')}
                 </Text>
               )}
-              <DeviceGrid>
-                {managedDevices.map(renderDevice)}
-                {companionCard}
-              </DeviceGrid>
+              <DeviceGrid>{managedDevices.map(renderDevice)}</DeviceGrid>
             </Flexbox>
           )}
 
-          {showOwn && (
-            <DeviceGrid>
-              {ownDevices.map(renderDevice)}
-              {managedCount === 0 && companionCard}
-            </DeviceGrid>
-          )}
+          {showOwn && <DeviceGrid>{ownDevices.map(renderDevice)}</DeviceGrid>}
           {hasBothKinds && !showCloud && !showOwn && (
             // The filters left this tab empty while the other still matches.
             <Empty

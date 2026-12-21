@@ -23,11 +23,9 @@ import {
 import { type ReactElement, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import ManagedDeviceCreateEntry from '@/business/client/features/ManagedDeviceCreateEntry';
 import AsyncError from '@/components/AsyncError';
 import { ICON_SIZE } from '@/const/iconSize';
 import { useSelectExecutionTarget } from '@/features/ChatInput/hooks/useSelectExecutionTarget';
-import { resolveAgentManagedDeviceVisibility } from '@/features/DeviceManager/BindAgent';
 import {
   isCurrentMachineDevice,
   splitPickerDevices,
@@ -46,7 +44,6 @@ import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwar
 import { isHeterogeneousSandboxExecutionAvailable } from '@/helpers/executionTarget';
 import { useAgentStore } from '@/store/agent';
 import { useDeviceList } from '@/store/device';
-import { serverConfigSelectors, useServerConfigStore } from '@/store/serverConfig';
 import { useUserStore } from '@/store/user';
 import { userProfileSelectors } from '@/store/user/selectors';
 import { densityTokens } from '@/styles/density.stylex';
@@ -232,23 +229,11 @@ const AgentEnvironmentPanel = ({
 
   const agent = useAgentStore((s) => s.agentMap[agentId]);
   const isWorkspaceAgent = !!agent?.workspaceId;
-  const scope = isWorkspaceAgent ? 'workspace' : 'personal';
   const { canManageAgent } = useAgentManagementAccess(agentId);
   const selectExecutionTarget = useSelectExecutionTarget(agentId, { scope: executionScope });
   const offersThisComputer = isDesktop && executionScope !== 'workspace';
-  const agentDefaultDeviceName = agent ? agentDisplayName(agent, '') || undefined : undefined;
-  const createVisibility = resolveAgentManagedDeviceVisibility({
-    agentVisibility: agent?.visibility,
-    canManageAgent,
-    isWorkspaceAgent,
-    scope: executionScope,
-  });
   const supportsSandbox = isHeterogeneousSandboxExecutionAvailable(providerType);
   const builtin = !providerType;
-  const showManagedDeviceCreate = useServerConfigStore(
-    serverConfigSelectors.enableManagedCloudDevice,
-  );
-  const canCreateAndBindCloudDevice = showManagedDeviceCreate && isSelectable && !isPending;
 
   const { data: devices, error, isConfirmed, mutate } = useDeviceList();
   const pool = devicePoolForAgent(devices, isWorkspaceAgent);
@@ -537,22 +522,6 @@ const AgentEnvironmentPanel = ({
           isDeviceDisabled={() => isPending || !isSelectable || !isConfirmed}
           isDeviceLocked={isDeviceBlocked}
           renderLockedDevice={renderBlockedDevice}
-          createAction={
-            canCreateAndBindCloudDevice ? (
-              <ManagedDeviceCreateEntry
-                defaultName={agentDefaultDeviceName}
-                placement={'toolbar'}
-                scope={scope}
-                size={'small'}
-                surface={'agent_env'}
-                visibility={createVisibility}
-                onCreated={(created) => {
-                  setPreviewMode(null);
-                  void selectExecutionTarget('device', created.deviceId);
-                }}
-              />
-            ) : null
-          }
           onSelectDevice={(nextDeviceId) => {
             setPreviewMode(null);
             void selectExecutionTarget('device', nextDeviceId);

@@ -420,10 +420,10 @@ describe('HeteroDeviceSwitcher — local sandbox entry on desktop', () => {
     expect(state.useLocalSandboxCapability).toHaveBeenCalledWith(true);
   });
 
-  it('ends with the cloud machine card without rendering the no-other-devices hint', () => {
+  it('omits cloud machine creation and the no-other-devices hint', () => {
     render(<HeteroDeviceSwitcher agentId="agent-1" />);
 
-    expect(screen.getByTestId('managed-device-create-entry')).toBeInTheDocument();
+    expect(screen.queryByTestId('managed-device-create-entry')).not.toBeInTheDocument();
     expect(screen.queryByText('heteroAgent.executionTarget.noDevices')).toBeNull();
   });
 });

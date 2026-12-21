@@ -123,20 +123,17 @@ describe('DeviceGroupSubmenu', () => {
     expect(screen.queryByRole('button', { expanded: false })).toBeNull();
   });
 
-  it('pins the footer under the machines, after the offline toggle', () => {
+  it('lists existing cloud machines without a create action', () => {
     render(
       <DeviceGroupSubmenu
         devices={devices}
-        footer={<button type={'button'}>New cloud machine</button>}
         kind={'cloud'}
         label={'Cloud machines'}
         renderDevice={(d) => <div key={d.deviceId}>row:{d.deviceId}</div>}
       />,
     );
 
-    expect(screen.getByTestId('device-group-cloud').textContent).toBe('Cloud machines');
-    const submenu = screen.getByTestId('submenu').textContent ?? '';
-    expect(submenu.endsWith('New cloud machine')).toBe(true);
-    expect(submenu.indexOf('row:zeabur')).toBeLessThan(submenu.indexOf('New cloud machine'));
+    expect(screen.getByText('Cloud machines')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /create cloud machine/i })).toBeNull();
   });
 });

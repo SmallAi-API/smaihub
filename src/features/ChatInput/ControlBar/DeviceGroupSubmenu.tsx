@@ -27,8 +27,6 @@ interface DeviceGroupSubmenuProps {
   /** The device the agent is set to run on, when it is one of this group's. */
   activeDeviceId?: string;
   devices: DeviceListItem[];
-  /** Pinned under the machines, such as the entry that creates another cloud machine. */
-  footer?: ReactNode;
   kind: DeviceGroupKind;
   label: string;
   renderDevice: (device: DeviceListItem) => ReactNode;
@@ -40,7 +38,7 @@ interface DeviceGroupSubmenuProps {
  * lengthens the submenu, not the menu the other environments live in.
  */
 const DeviceGroupSubmenu = memo<DeviceGroupSubmenuProps>(
-  ({ activeDeviceId, devices, footer, kind, label, renderDevice }) => {
+  ({ activeDeviceId, devices, kind, label, renderDevice }) => {
     const { activeDevice } = summarizeDeviceGroup(devices, activeDeviceId);
     const [showOffline, setShowOffline] = useState(false);
     // Reachable machines and wakeable cloud machines stay visible; only truly offline
@@ -53,7 +51,6 @@ const DeviceGroupSubmenu = memo<DeviceGroupSubmenuProps>(
     return (
       <GroupSubmenu
         active={!!activeDevice}
-        footer={footer}
         hint={activeDevice ? activeDevice.friendlyName || activeDevice.hostname : undefined}
         icon={<Icon icon={GROUP_ICONS[kind]} size={ICON_SIZE.xs} />}
         label={label}
