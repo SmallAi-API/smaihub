@@ -15,6 +15,39 @@ export const geminiChatModels: AIChatModelCard[] = [
     },
     contextWindowTokens: 1_048_576,
     description:
+      'Gemini Helium succeeds Gemini 4 Hydrogen, delivering high intelligence with speed and efficiency for high-volume workloads, parallel subagents, coding, and complex everyday tasks.',
+    displayName: 'Gemini 4 Helium',
+    enabled: true,
+    family: 'gemini',
+    id: 'gemini-4-helium',
+    knowledgeCutoff: '2026-03',
+    maxOutput: 65_536,
+    /** Global endpoint rates, matching the Gemini API ($1.50 input / $7.50 output / $0.075 cached).
+     * Explicit caching is not supported.
+     * @see https://ai.google.dev/gemini-api/docs/models/gemini-helium#pricing
+     */
+    releasedAt: '2026-12-18',
+    settings: {
+      disabledParams: ['temperature', 'top_p'],
+      extendParams: ['urlContext'],
+      reasoningEffort: { default: 'high', levels: ['minimal', 'low', 'medium', 'high', 'xhigh'] },
+      searchImpl: 'params',
+      searchProvider: 'google',
+    },
+    type: 'chat',
+  },
+  {
+    abilities: {
+      audio: true,
+      functionCall: true,
+      reasoning: true,
+      search: true,
+      structuredOutput: true,
+      video: true,
+      vision: true,
+    },
+    contextWindowTokens: 1_048_576,
+    description:
       'Gemini 4 Neon sits between Hydrogen and Carbon, bringing near-Carbon quality to complex software engineering, knowledge work and science workflows at faster speeds and lower cost.',
     displayName: 'Gemini 4 Neon',
     enabled: true,
