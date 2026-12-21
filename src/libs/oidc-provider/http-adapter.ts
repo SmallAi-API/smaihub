@@ -2,12 +2,12 @@ import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { Readable } from 'node:stream';
 
 import debug from 'debug';
-import { cookies } from 'next/headers';
-import { type NextRequest } from 'next/server';
 import urlJoin from 'url-join';
 
 import { appEnv } from '@/envs/app';
 import { OIDC_DISCOVERY_PATH } from '@/libs/oidc-provider/routes';
+import { requestCookies } from '@/server/utils/requestScope';
+import type { RouteRequest } from '@/server/utils/routeRequest';
 
 import { setRequestIssuer } from './grantIssuer';
 import { legacyOidcIssuerUrl, oidcIssuerOrigin } from './issuer';
@@ -17,7 +17,7 @@ const log = debug('lobe-oidc:http-adapter');
 const methodsWithBody = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /**
- * 将 Next.js 请求头转换为标准 Node.js HTTP 头格式
+ * 将 Fetch 请求头转换为标准 Node.js HTTP 头格式
  */
 export const convertHeadersToNodeHeaders = (nextHeaders: Headers): Record<string, string> => {
   const headers: Record<string, string> = {};
@@ -76,8 +76,8 @@ const legacyDiscoveryOrigin = (providerPath: string, headers: Record<string, str
   return requestedHost(headers) === legacy.host.toLowerCase() ? legacy.origin : undefined;
 };
 
-export const createNodeRequest = async (req: NextRequest): Promise<IncomingMessage> => {
-  // 构建 URL 对象
+export const createNodeRequest = async (req: RouteRequest): Promise<IncomingMessage> => {
+  // Build URL object
   const url = new URL(req.url);
 
   // 计算相对于前缀的路径
@@ -128,6 +128,15 @@ export const createNodeRequest = async (req: NextRequest): Promise<IncomingMessa
   const request = nodeRequest as unknown as IncomingMessage;
   if (legacyOrigin) setRequestIssuer(request, legacyOidcIssuerUrl());
   return request;
+};
+
+// A comma-joined Set-Cookie value is one cookie to a browser, so every cookie gets its own header.
+export const toFetchHeaders = (headers: Record<string, string | string[]>): Headers => {
+  const result = new Headers();
+  for (const [name, value] of Object.entries(headers)) {
+    for (const item of Array.isArray(value) ? value : [value]) result.append(name, String(item));
+  }
+  return result;
 };
 
 /**
@@ -270,12 +279,9 @@ export const createContextForInteractionDetails = async (
   const hostName = parsedUrl.host;
   const protocol = parsedUrl.protocol.replace(':', '');
 
-  // 1. 获取真实的 Cookies
-  const cookieStore = await cookies();
-  const realCookies: Record<string, string> = {};
-  cookieStore.getAll().forEach((cookie) => {
-    realCookies[cookie.name] = cookie.value;
-  });
+  // 1. Get real cookies
+  const cookieStore = requestCookies();
+  const realCookies = Object.fromEntries(cookieStore);
   log('Real cookies found: %o', Object.keys(realCookies));
 
   // 特别检查交互会话cookie
@@ -302,17 +308,16 @@ export const createContextForInteractionDetails = async (
     log('No cookies found to set in header');
   }
 
-  // 3. 创建模拟的 NextRequest
-  // 注意：这里的 IP, geo, ua 等信息可能是 oidc-provider 某些特性需要的，
-  // 如果遇到相关问题，可能需要从真实请求头中提取 (e.g., 'x-forwarded-for', 'user-agent')
+  // 3. Create a mock request
+  // Note: IP, geo, ua and other fields here may be required by certain oidc-provider features.
+  // If related issues arise, they may need to be extracted from real request headers (e.g., 'x-forwarded-for', 'user-agent')
   const interactionUrl = urlJoin(baseUrl, `/oauth/consent/${uid}`);
   log('Creating interaction URL: %s', interactionUrl);
 
-  const mockNextRequest = {
+  const mockRequest = {
     cookies: {
-      // 模拟 NextRequestCookies 接口
-      get: (name: string) => cookieStore.get(name)?.value,
-      getAll: () => cookieStore.getAll(),
+      get: (name: string) => cookieStore.get(name),
+      getAll: () => [...cookieStore].map(([name, value]) => ({ name, value })),
       has: (name: string) => cookieStore.has(name),
     },
     geo: {},
@@ -323,13 +328,13 @@ export const createContextForInteractionDetails = async (
     page: { name: undefined, params: undefined },
     ua: undefined,
     url: new URL(interactionUrl),
-  } as unknown as NextRequest;
-  log('Mock NextRequest created for url: %s', mockNextRequest.url);
+  } as unknown as RouteRequest;
+  log('Mock request created for url: %s', mockRequest.url);
 
-  // 4. 使用 createNodeRequest 创建模拟的 Node.js IncomingMessage
-  // pathPrefix 设置为 '/' 因为我们的 URL 已经是 Provider 期望的路径格式 /interaction/:uid
-  const req: IncomingMessage = await createNodeRequest(mockNextRequest);
-  // @ts-ignore - 将解析出的 cookies 附加到模拟的 Node.js 请求上
+  // 4. Use createNodeRequest to create a mock Node.js IncomingMessage
+  // pathPrefix is set to '/' because our URL is already in the path format expected by the Provider: /interaction/:uid
+  const req: IncomingMessage = await createNodeRequest(mockRequest);
+  // @ts-ignore - Attach parsed cookies to the mock Node.js request
   req.cookies = realCookies;
   log('Node.js IncomingMessage created, attached real cookies');
 

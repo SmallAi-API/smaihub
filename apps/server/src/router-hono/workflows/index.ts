@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { noStore } from '../middlewares/noStore';
 import agentEvalRunApp from './agent-eval-run';
 import agentSignalApp from './agent-signal';
+import { cronDispatcher } from './cronDispatcher';
 import expertiseHistoryApp from './expertise-history';
 import expertiseRejectionApp from './expertise-rejection';
 import goalApp from './goal';
@@ -22,6 +23,7 @@ const app = new Hono().basePath('/api/workflows');
 app.use('*', noStore());
 app.use('*', workflowAuth());
 
+app.post('/cron-dispatcher', cronDispatcher);
 app.route('/agent-eval-run', agentEvalRunApp);
 app.route('/agent-signal', agentSignalApp);
 app.route('/expertise-history', expertiseHistoryApp);
