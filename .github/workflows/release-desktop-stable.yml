@@ -89,6 +89,7 @@ jobs:
       oss_sha: ${{ steps.cloud-ref.outputs.oss_sha }}
       sources_hash: ${{ steps.cloud-ref.outputs.sources_hash }}
       build_required: ${{ steps.cloud-ref.outputs.build_required }}
+      core_seq: ${{ steps.core_seq.outputs.seq }}
       is_stable: ${{ steps.check.outputs.is_stable }}
       version: ${{ steps.check.outputs.version }}
       tag: ${{ steps.cloud-ref.outputs.tag }}
@@ -156,6 +157,21 @@ jobs:
           WRITE_SOURCES: ${{ github.event_name == 'release' || !inputs.skip_github_release || !inputs.skip_s3_upload }}
         run: |
           node .github/scripts/desktopReleaseCli.mjs resolve
+
+      # Resolve once using the workflow checkout, before any platform installs dependencies.
+      - name: Resolve core seq
+        id: core_seq
+        if: steps.cloud-ref.outputs.build_required == 'true'
+        uses: ./.github/actions/desktop-core-seq
+        with:
+          app-version: ${{ steps.check.outputs.version }}
+          channel: stable
+          update-server-url: ${{ secrets.UPDATE_SERVER_URL }}
+          aws-access-key-id: ${{ secrets.UPDATE_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.UPDATE_AWS_SECRET_ACCESS_KEY }}
+          s3-bucket: ${{ secrets.UPDATE_S3_BUCKET }}
+          s3-region: ${{ secrets.UPDATE_S3_REGION }}
+          s3-endpoint: ${{ secrets.UPDATE_S3_ENDPOINT }}
 
       - name: Preserve source selection diagnostics
         if: always()
@@ -265,14 +281,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Resolve core seq
-        id: core_seq
-        uses: ./.github/actions/desktop-core-seq
-        with:
-          app-version: ${{ needs.check-stable.outputs.version }}
-          channel: stable
-          update-server-url: ${{ secrets.UPDATE_SERVER_URL }}
-
       - name: Set package version
         id: app_version
         run: npm run workflow:set-desktop-version ${{ needs.check-stable.outputs.version }} stable
@@ -305,7 +313,7 @@ jobs:
           UPDATE_SERVER_URL: ${{ secrets.UPDATE_SERVER_URL }}
           RENDERER_OTA_PUBLIC_KEY: ${{ secrets.RENDERER_OTA_PUBLIC_KEY }}
           SPARKLE_ED_PUBLIC_KEY: ${{ secrets.SPARKLE_ED_PUBLIC_KEY }}
-          CORE_SEQ: ${{ steps.core_seq.outputs.seq }}
+          CORE_SEQ: ${{ needs.check-stable.outputs.core_seq }}
           RELEASE_NOTES: ${{ needs.check-stable.outputs.release_notes }}
           APP_URL: http://localhost:3015
           DATABASE_URL: 'postgresql://postgres@localhost:5432/postgres'
@@ -331,7 +339,7 @@ jobs:
           UPDATE_CHANNEL: stable
           UPDATE_SERVER_URL: ${{ secrets.UPDATE_SERVER_URL }}
           RENDERER_OTA_PUBLIC_KEY: ${{ secrets.RENDERER_OTA_PUBLIC_KEY }}
-          CORE_SEQ: ${{ steps.core_seq.outputs.seq }}
+          CORE_SEQ: ${{ needs.check-stable.outputs.core_seq }}
           RELEASE_NOTES: ${{ needs.check-stable.outputs.release_notes }}
           APP_URL: http://localhost:3015
           DATABASE_URL: 'postgresql://postgres@localhost:5432/postgres'
@@ -374,7 +382,7 @@ jobs:
           UPDATE_CHANNEL: stable
           UPDATE_SERVER_URL: ${{ secrets.UPDATE_SERVER_URL }}
           RENDERER_OTA_PUBLIC_KEY: ${{ secrets.RENDERER_OTA_PUBLIC_KEY }}
-          CORE_SEQ: ${{ steps.core_seq.outputs.seq }}
+          CORE_SEQ: ${{ needs.check-stable.outputs.core_seq }}
           RELEASE_NOTES: ${{ needs.check-stable.outputs.release_notes }}
           APP_URL: http://localhost:3015
           DATABASE_URL: 'postgresql://postgres@localhost:5432/postgres'

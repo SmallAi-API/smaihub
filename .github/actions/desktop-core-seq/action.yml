@@ -11,6 +11,26 @@ inputs:
   update-server-url:
     description: 'Update server URL (with or without channel suffix)'
     required: true
+  s3-bucket:
+    description: 'Read published manifests directly from this bucket instead of the public feed'
+    required: false
+    default: ''
+  s3-region:
+    description: 'Publishing bucket region'
+    required: false
+    default: 'us-east-1'
+  s3-endpoint:
+    description: 'Custom S3 endpoint'
+    required: false
+    default: ''
+  aws-access-key-id:
+    description: 'AWS access key ID'
+    required: false
+    default: ''
+  aws-secret-access-key:
+    description: 'AWS secret access key'
+    required: false
+    default: ''
 
 outputs:
   seq:
@@ -30,6 +50,11 @@ runs:
         APP_VERSION: ${{ inputs.app-version }}
         CHANNEL: ${{ inputs.channel }}
         UPDATE_SERVER_URL: ${{ inputs.update-server-url }}
+        S3_BUCKET: ${{ inputs.s3-bucket }}
+        S3_ENDPOINT: ${{ inputs.s3-endpoint }}
+        AWS_REGION: ${{ inputs.s3-region || 'us-east-1' }}
+        AWS_ACCESS_KEY_ID: ${{ inputs.aws-access-key-id }}
+        AWS_SECRET_ACCESS_KEY: ${{ inputs.aws-secret-access-key }}
       run: |
         set -euo pipefail
         BASE="${UPDATE_SERVER_URL%/}"
@@ -54,14 +79,39 @@ runs:
           done
           echo "$status"
         }
+        if [ -n "${S3_BUCKET:-}" ]; then
+          # Match the publisher's COS addressing and signing settings.
+          aws configure set default.s3.addressing_style virtual
+          aws configure set default.s3.payload_signing_enabled true
+          ENDPOINT_ARGS=()
+          if [ -n "$S3_ENDPOINT" ]; then ENDPOINT_ARGS=(--endpoint-url "$S3_ENDPOINT"); fi
+        fi
         MAX_SEQ=-1
         for p in darwin win32 linux; do
-          HTTP_STATUS=$(fetch_status "$BASE/$CHANNEL/$APP_VERSION/core-v4/$p/latest.json" "$RUNNER_TEMP/latest-$p.json")
-          case "$HTTP_STATUS" in
-            200) SEQ=$(jq -er '.seq | select(type == "number")' "$RUNNER_TEMP/latest-$p.json") ;;
-            404) SEQ=-1 ;;
-            *) echo "::error::$p latest.json fetch failed: HTTP $HTTP_STATUS"; exit 1 ;;
-          esac
+          key="$CHANNEL/$APP_VERSION/core-v4/$p/latest.json"
+          file="$RUNNER_TEMP/latest-$p.json"
+          if [ -n "${S3_BUCKET:-}" ]; then
+            if error=$(aws s3api get-object --bucket "$S3_BUCKET" --key "$key" "${ENDPOINT_ARGS[@]}" "$file" 2>&1 >/dev/null); then
+              found=true
+            elif [[ "$error" == *"(NoSuchKey)"* ]]; then
+              found=false
+            else
+              echo "::error::$p latest.json S3 read failed: $error"
+              exit 1
+            fi
+          else
+            HTTP_STATUS=$(fetch_status "$BASE/$key" "$file")
+            case "$HTTP_STATUS" in
+              200) found=true ;;
+              404) found=false ;;
+              *) echo "::error::$p latest.json fetch failed: HTTP $HTTP_STATUS"; exit 1 ;;
+            esac
+          fi
+          SEQ=-1
+          if [ "$found" = true ]; then
+            SEQ=$(jq -ser 'select(length == 1) | .[0].seq | select(type == "number" and . >= 0 and . < 9007199254740991 and . == floor)' "$file") \
+              || { echo "::error::Invalid seq in $key"; exit 1; }
+          fi
           echo "$APP_VERSION/core-v4/$p latest seq: $SEQ"
           if [ "$SEQ" -gt "$MAX_SEQ" ]; then MAX_SEQ=$SEQ; fi
         done

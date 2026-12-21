@@ -10,6 +10,22 @@ import { parse } from 'yaml';
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+// Git Bash prepends its own curl to PATH. Prefer the fixture and keep jq output LF-only.
+const runAction = (root, script, env) =>
+  spawnSync(
+    'bash',
+    [
+      '-c',
+      'export PATH="$PWD:$PATH"\nif [[ "$OSTYPE" == msys* ]]; then jq() { command jq -b "$@"; }; fi\n' +
+        script,
+    ],
+    {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    },
+  );
+
 test('v4 publication verifies packs before advancing latest and never writes the v3 feed', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'pack-publish-'));
   try {
@@ -62,23 +78,18 @@ if(args[0]==='s3api') {
       ['2.0.0-canary.1', '0'],
     ]) {
       const log = path.join(root, `calls-${appVersion}-${bad}.jsonl`);
-      const result = spawnSync('bash', ['-c', script], {
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          APP_VERSION: appVersion,
-          AWS_CALLS: log,
-          BAD_PACK: bad,
-          CHANNEL: 'stable',
-          CORE_DIR: 'core-v4',
-          GITHUB_OUTPUT: path.join(root, 'output'),
-          PACK_FILE: path.join(dir, packPath),
-          PATH: `${root}:${process.env.PATH}`,
-          RELEASE_DIR: path.join(root, 'release'),
-          S3_BUCKET: 'fixture',
-          S3_ENDPOINT: '',
-          SHELL_JSON: '',
-        },
+      const result = runAction(root, script, {
+        APP_VERSION: appVersion,
+        AWS_CALLS: log,
+        BAD_PACK: bad,
+        CHANNEL: 'stable',
+        CORE_DIR: 'core-v4',
+        GITHUB_OUTPUT: path.join(root, 'output'),
+        PACK_FILE: path.join(dir, packPath),
+        RELEASE_DIR: path.join(root, 'release'),
+        S3_BUCKET: 'fixture',
+        S3_ENDPOINT: '',
+        SHELL_JSON: '',
       });
       const calls = (await readFile(log, 'utf8'))
         .trim()
@@ -119,6 +130,94 @@ if(args[0]==='s3api') {
   }
 });
 
+test('Stable shares the publishing bucket and one core seq across all builds', async () => {
+  const { jobs } = parse(
+    await readFile(new URL('../workflows/release-desktop-stable.yml', import.meta.url), 'utf8'),
+  );
+  const check = jobs['check-stable'];
+  const resolve = check.steps.find((step) => step.uses === './.github/actions/desktop-core-seq');
+  const publish = jobs['publish-s3'].steps.find(
+    (step) => step.uses === './.github/actions/desktop-publish-s3',
+  );
+  for (const input of [
+    's3-bucket',
+    's3-region',
+    's3-endpoint',
+    'aws-access-key-id',
+    'aws-secret-access-key',
+  ]) {
+    assert.ok(resolve.with[input]);
+    assert.equal(resolve.with[input], publish.with[input]);
+  }
+  assert.equal(check.outputs.core_seq, '${{ steps.core_seq.outputs.seq }}');
+  const platforms = jobs.build.steps.filter((step) => step.env?.CORE_SEQ);
+  assert.equal(platforms.length, 3);
+  for (const step of platforms)
+    assert.equal(step.env.CORE_SEQ, '${{ needs.check-stable.outputs.core_seq }}');
+});
+
+test('Stable resolves one seq from the publishing bucket when the public feed returns 451', async (t) => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'stable-seq-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const action = parse(
+    await readFile(new URL('../actions/desktop-core-seq/action.yml', import.meta.url), 'utf8'),
+  );
+  const script = `
+    curl() { echo 451; }
+    aws() {
+      if [[ "$1" == configure ]]; then return 0; fi
+      [[ "$1 $2" == "s3api get-object" && "$*" == *"--bucket fixture"* &&
+         "$*" == *"--endpoint-url https://storage.test"* ]] || return 2
+      while [[ "$1" != --key ]]; do shift; done
+      case "$2" in
+        stable/1.9.91/core-v4/darwin/latest.json) seq=7 ;;
+        stable/1.9.91/core-v4/win32/latest.json) seq=3 ;;
+        stable/1.9.91/core-v4/linux/latest.json) seq=missing ;;
+        *) return 2 ;;
+      esac
+      if [[ "$SCENARIO" == denied || "$SCENARIO" == empty || "$seq" == missing ]]; then
+        code=NoSuchKey
+        if [[ "$SCENARIO" == denied ]]; then code=AccessDenied; fi
+        echo "An error occurred ($code) when calling the GetObject operation" >&2
+        return 254
+      fi
+      if [[ "$SCENARIO" == invalid ]]; then seq=null; fi
+      printf '{"seq":%s}' "$seq" > "\${!#}"
+    }
+    ${action.runs.steps[0].run}
+  `;
+  for (const [scenario, expected] of [
+    ['existing', 8],
+    ['empty', 0],
+    ['denied', null],
+    ['invalid', null],
+    ['public', null],
+  ]) {
+    const result = runAction(root, script, {
+      APP_VERSION: '1.9.91',
+      AWS_ACCESS_KEY_ID: 'fixture',
+      AWS_REGION: 'us-east-1',
+      AWS_SECRET_ACCESS_KEY: 'fixture',
+      CHANNEL: 'stable',
+      GITHUB_OUTPUT: scenario,
+      RUNNER_TEMP: '.',
+      S3_BUCKET: scenario === 'public' ? '' : 'fixture',
+      S3_ENDPOINT: 'https://storage.test',
+      SCENARIO: scenario,
+      UPDATE_SERVER_URL: 'https://updates.test/stable',
+    });
+    const output = path.join(root, scenario);
+    if (expected === null) {
+      assert.equal(result.status, 1, result.stderr);
+      await assert.rejects(readFile(output), { code: 'ENOENT' });
+      if (scenario === 'public') assert.match(result.stdout, /HTTP 451/);
+    } else {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(await readFile(output, 'utf8'), new RegExp(`^seq=${expected}$`, 'm'));
+    }
+  }
+});
+
 test('v4 seq allocation only reads the owning app version across platforms', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'pack-seq-'));
   try {
@@ -143,18 +242,14 @@ fs.writeFileSync(args[args.indexOf('-o')+1],JSON.stringify({seq:match[2]==='darw
     ]) {
       const output = path.join(root, `output-${appVersion}`);
       const log = path.join(root, `urls-${appVersion}`);
-      const result = spawnSync('bash', ['-c', action.runs.steps[0].run], {
-        encoding: 'utf8',
-        env: {
-          ...process.env,
-          APP_VERSION: appVersion,
-          CHANNEL: 'stable',
-          UPDATE_SERVER_URL: 'https://updates.test/stable',
-          RUNNER_TEMP: root,
-          GITHUB_OUTPUT: output,
-          URL_LOG: log,
-          PATH: `${root}:${process.env.PATH}`,
-        },
+      const result = runAction(root, action.runs.steps[0].run, {
+        APP_VERSION: appVersion,
+        CHANNEL: 'stable',
+        UPDATE_SERVER_URL: 'https://updates.test/stable',
+        RUNNER_TEMP: root,
+        GITHUB_OUTPUT: output,
+        URL_LOG: log,
+        S3_BUCKET: '',
       });
       assert.equal(result.status, 0, result.stderr);
       assert.match(await readFile(output, 'utf8'), new RegExp(`seq=${expected}\\n`));
