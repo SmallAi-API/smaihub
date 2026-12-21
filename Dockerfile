@@ -95,9 +95,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm config set child-concurrency 1 && \
     pnpm install --frozen-lockfile=false
 
-# Fail the build when ffmpeg cannot run on this platform
-RUN --mount=type=bind,from=ffmpeg,source=/ffmpeg,target=/tmp/ffmpeg \
-    /tmp/ffmpeg -hide_banner -version > /dev/null
+# Fail the build when ffmpeg cannot run on this platform. Copied instead of bind-mounted: Railway's
+# Dockerfile builder accepts only cache mounts. The builder stage is not shipped.
+COPY --from=ffmpeg /ffmpeg /tmp/ffmpeg
+RUN /tmp/ffmpeg -hide_banner -version > /dev/null && rm /tmp/ffmpeg
 
 COPY . .
 
