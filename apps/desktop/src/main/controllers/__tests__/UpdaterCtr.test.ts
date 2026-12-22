@@ -29,7 +29,12 @@ const mockSwitchChannel = vi.fn();
 const mockStoreGet = vi.fn();
 const mockStoreSet = vi.fn();
 
+const mockCliSwitchChannel = vi.fn();
+
 const mockApp = {
+  cliUpdateManager: {
+    switchChannel: mockCliSwitchChannel,
+  },
   coreUpdateManager: {
     switchChannel: mockRendererSwitchChannel,
   },
@@ -104,6 +109,7 @@ describe('UpdaterCtr', () => {
 
       expect(mockStoreSet).toHaveBeenCalledWith('updateChannel', 'stable');
       expect(mockRendererSwitchChannel).toHaveBeenCalledWith('stable');
+      expect(mockCliSwitchChannel).toHaveBeenCalledWith('stable');
       expect(mockSwitchChannel).toHaveBeenCalledWith('stable');
     });
 
@@ -112,6 +118,7 @@ describe('UpdaterCtr', () => {
 
       expect(mockStoreSet).not.toHaveBeenCalled();
       expect(mockRendererSwitchChannel).not.toHaveBeenCalled();
+      expect(mockCliSwitchChannel).not.toHaveBeenCalled();
       expect(mockSwitchChannel).not.toHaveBeenCalled();
     });
   });
