@@ -3,8 +3,8 @@ import type { HomeNewModelItem } from '@/business/client/hooks/useHomeNewModels'
 // Chat
 export const NEW_GPT_MODEL = 'gpt-6.3-astra';
 export const NEW_GPT_MODEL_NAME = 'GPT-6.3 Astra';
-export const NEW_CLAUDE_MODEL = 'claude-fable-5-2';
-export const NEW_CLAUDE_MODEL_NAME = 'Claude Fable 5.2';
+export const NEW_CLAUDE_MODEL = 'claude-opus-5-6';
+export const NEW_CLAUDE_MODEL_NAME = 'Claude Opus 5.6';
 export const NEW_GEMINI_MODEL = 'gemini-4-helium';
 export const NEW_GEMINI_MODEL_NAME = 'Gemini 4 Helium';
 export const NEW_DEEPSEEK_MODEL = 'deepseek-v4.1-flash';
@@ -26,7 +26,7 @@ export const BUSINESS_HOME_NEW_MODELS = [
     type: 'chat',
   },
   {
-    model: NEW_DEEPSEEK_MODEL,
+    model: NEW_CLAUDE_MODEL,
     provider: BUSINESS_CHAT_PROVIDER,
     title: NEW_GEMINI_MODEL_NAME,
     type: 'chat',
@@ -53,9 +53,9 @@ export const OSS_HOME_NEW_MODELS = [
     type: 'chat',
   },
   {
-    model: NEW_DEEPSEEK_MODEL,
-    provider: OSS_DEEPSEEK_PROVIDER,
-    title: NEW_DEEPSEEK_MODEL_NAME,
+    model: NEW_CLAUDE_MODEL,
+    provider: OSS_CLAUDE_PROVIDER,
+    title: NEW_CLAUDE_MODEL_NAME,
     type: 'chat',
   },
   {
