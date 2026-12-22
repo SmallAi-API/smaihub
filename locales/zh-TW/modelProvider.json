@@ -266,6 +266,8 @@
   "providerModels.item.modelConfig.imageOutput.extra": "此設定僅會啟用模型生成圖片的能力，具體效果完全取決於模型本身，請自行測試該模型是否具備可用的圖片生成能力",
   "providerModels.item.modelConfig.imageOutput.title": "支援圖像生成",
   "providerModels.item.modelConfig.modalTitle": "自訂模型設定",
+  "providerModels.item.modelConfig.preserveThinking.extra": "將先前的推理內容傳回模型作為上下文。可能會消耗更多 Token。此設定適用於您所有使用此模型的代理程式和話題。",
+  "providerModels.item.modelConfig.preserveThinking.title": "保留歷史思考內容",
   "providerModels.item.modelConfig.reasoning.extra": "此配置將僅開啟模型深度思考的能力，具體效果完全取決於模型本身，請自行測試該模型是否具備可用的深度思考能力",
   "providerModels.item.modelConfig.reasoning.title": "支援深度思考",
   "providerModels.item.modelConfig.reasoningEffort.controlsThinking": "推理強度也會切換思考功能：選擇「關閉」會停用思考，其他等級則會啟用思考",
