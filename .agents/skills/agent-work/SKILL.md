@@ -89,7 +89,7 @@ registerWorksForOperation (registerWorksForOperation.ts)
   └─ file Work scan                  aggregate per-path fold + sandbox export pipeline (NOT a scanner)
 ```
 
-Command parsing is split the same way: `packages/database/src/models/work/shellCommandParsing.ts` holds the command-agnostic layer (POSIX-ish tokenizer, control-operator segmenting, codex `/bin/zsh -lc` wrapper expansion — `parseShellCommandSegments`), while `githubToolResult.ts` holds only the gh-specific `parseGhSegment` + field mapping.
+Command parsing is split the same way: `packages/utils/src/shellCommandParsing.ts` holds the command-agnostic layer (POSIX-ish tokenizer, control-operator segmenting, codex `/bin/zsh -lc` wrapper expansion — `parseShellCommandSegments`), while `githubToolResult.ts` holds only the gh-specific `parseGhSegment` + field mapping.
 
 ### Cost granularity: execution-time vs completion-time
 
@@ -154,7 +154,7 @@ The whole scan returns `{attempted, failed}` and the completion backstop (`Compl
 | Type registry + read gate                            | `packages/database/src/models/work/registry.ts`                          |
 | WorkModel facade + provider normalizer map           | `packages/database/src/models/work/index.ts`                             |
 | gh CLI + structured github normalizer                | `packages/database/src/models/work/githubToolResult.ts`                  |
-| Command-agnostic shell parsing                       | `packages/database/src/models/work/shellCommandParsing.ts`               |
+| Command-agnostic shell parsing                       | `packages/utils/src/shellCommandParsing.ts`                              |
 | Completion scan orchestrator (file + shell + anchor) | `apps/server/src/services/workRegistration/registerWorksForOperation.ts` |
 | Shell scan engine                                    | `apps/server/src/services/workRegistration/shellWorkRegistration.ts`     |
 | Desktop-local run scan (client-reported)             | `apps/server/src/services/workRegistration/localRunWorkRegistration.ts`  |
