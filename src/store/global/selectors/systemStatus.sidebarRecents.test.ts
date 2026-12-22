@@ -23,6 +23,8 @@ describe('sidebarItems Recents order migration', () => {
       'tasks',
       'goals',
       'resource',
+      'skills',
+      'memories',
       'community',
       'api',
       'support',

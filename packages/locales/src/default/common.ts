@@ -647,6 +647,7 @@ export default {
   'tab.search': 'Search',
   'tab.setting': 'Settings',
   'tab.shop': 'Shop',
+  'tab.skills': 'Skills',
   'tab.support': 'Support',
   'tab.tasks': 'Tasks',
   'tab.video': 'Video',

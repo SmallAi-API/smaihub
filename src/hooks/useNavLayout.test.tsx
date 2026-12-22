@@ -88,7 +88,8 @@ describe('useNavLayout', () => {
     const { useNavLayout } = await import('./useNavLayout');
     const { result } = renderHook(() => useNavLayout());
 
-    const memoryItem = result.current.bottomMenuItems.find((item) => item.key === 'memory');
+    const memoryItem = result.current.bottomMenuItems.find((item) => item.key === 'memories');
+    expect(memoryItem).toMatchObject({ activeTab: 'memory', url: '/memory' });
 
     expect(memoryItem?.hidden).not.toBe(true);
   });
@@ -105,14 +106,17 @@ describe('useNavLayout', () => {
     expect(navKeys).toContain('resource');
   });
 
-  it('hides Memory in workspace mode', async () => {
+  it('lists Skills and Memory in a workspace too', async () => {
     mocks.activeWorkspaceSlug = 'lobe-team';
 
     const { useNavLayout } = await import('./useNavLayout');
     const { result } = renderHook(() => useNavLayout());
+    const byKey = (key: string) => result.current.bottomMenuItems.find((item) => item.key === key);
 
-    const memoryItem = result.current.bottomMenuItems.find((item) => item.key === 'memory');
-
-    expect(memoryItem?.hidden).toBe(true);
+    expect(byKey('skills')).toMatchObject({ url: '/skills' });
+    expect(byKey('skills')?.hidden).toBeFalsy();
+    // Keyed apart from the retired `memory` layout id; active on `/memory/*`.
+    expect(byKey('memories')).toMatchObject({ activeTab: 'memory', url: '/memory' });
+    expect(byKey('memories')?.hidden).toBeFalsy();
   });
 });
