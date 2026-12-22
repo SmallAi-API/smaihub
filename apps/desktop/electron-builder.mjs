@@ -282,6 +282,8 @@ const config = {
 
     const appPath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
     const resourcesPath = path.join(appPath, 'Contents', 'Resources');
+    const signSparkleBundle =
+      context.electronPlatformName === 'darwin' && useSparkle && !hasAppleCertificate;
 
     const uuidChanges = await uniquifyAppExecutableUuids(
       appPath,
@@ -289,8 +291,9 @@ const config = {
     );
     for (const { changes, file } of uuidChanges) {
       console.info(`🔑 ${file}: ${changes.map(({ from, to }) => `${from} → ${to}`).join(', ')}`);
-      // Unsigned builds are not re-signed later, and the edit broke Electron's linker signature.
-      if (!hasAppleCertificate) {
+      // Signing the launcher alone fails on Intel while Electron Framework is unsigned.
+      // Only repair linker signatures here if no later step signs the complete bundle.
+      if (!hasAppleCertificate && !signSparkleBundle) {
         execSync(`codesign --force --sign - "${path.join(appPath, file)}"`, { stdio: 'inherit' });
       }
     }
@@ -324,7 +327,7 @@ const config = {
     // archive failing `codesign --verify --deep --strict`. Ad-hoc signing is
     // enough for Sparkle; a real certificate signs via afterSign instead, so
     // re-signing here would only discard it. Must run after Assets.car lands.
-    if (useSparkle && !hasAppleCertificate) {
+    if (signSparkleBundle) {
       await adHocSignAfterPack(context);
       console.info('✅ Ad-hoc signed the app bundle for Sparkle');
     }

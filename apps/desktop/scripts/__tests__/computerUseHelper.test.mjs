@@ -109,10 +109,10 @@ describe('Computer Use helper packaging', () => {
     ).rejects.toThrow(/Checksum mismatch/);
   });
 
-  it('accepts only the notarized LobeHub identity at the expected version', async () => {
+  it('accepts only the notarized LobeHub identity at the expected version', () => {
     const appPath = '/x/LobeHub Computer Use.app';
     const execute = createExecute();
-    await verifyComputerUseHelper(appPath, { execute, version: '0.0.33' });
+    verifyComputerUseHelper(appPath, { execute, version: '0.0.33' });
     expect(execute.mock.calls.map(([command, args]) => [command, args[0]])).toEqual([
       ['codesign', '--verify'],
       ['codesign', '--display'],
@@ -120,17 +120,17 @@ describe('Computer Use helper packaging', () => {
       ['plutil', '-extract'],
     ]);
 
-    await expect(
+    expect(() =>
       verifyComputerUseHelper(appPath, {
         execute: createExecute({ signature: SIGNATURE.replace('4684H589ZU', 'OTHERTEAM1') }),
       }),
-    ).rejects.toThrow(/Unexpected Computer Use helper signature/);
-    await expect(
+    ).toThrow(/Unexpected Computer Use helper signature/);
+    expect(() =>
       verifyComputerUseHelper(appPath, {
         execute: createExecute({ version: '0.0.32' }),
         version: '0.0.33',
       }),
-    ).rejects.toThrow(/expected 0.0.33/);
+    ).toThrow(/expected 0.0.33/);
   });
 
   it('retries stapler validate when the ticket lookup loses its network connection', () => {

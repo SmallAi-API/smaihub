@@ -11,9 +11,9 @@ const buildElectron = await readFile(
   new URL('../../scripts/electronWorkflow/buildElectron.ts', import.meta.url),
   'utf8',
 );
-const platformScripts = [
-  ...buildElectron.matchAll(/npm run (package:\w+) --prefix=\.\/apps\/desktop/g),
-].map((match) => match[1]);
+const platformScripts = [...buildElectron.matchAll(/buildCommand = 'npm run (package:\w+)'/g)].map(
+  (match) => match[1],
+);
 
 const expand = (scripts, name, platform) => {
   const script = scripts[name];
@@ -32,6 +32,7 @@ const expand = (scripts, name, platform) => {
 };
 
 test('every desktop package entry point builds the main bundle once', () => {
+  assert.match(buildElectron, /execSync\(buildCommand, \{ cwd: desktopRoot,/);
   assert.deepEqual(platformScripts, ['package:mac', 'package:win', 'package:linux']);
   for (const [entry, platforms] of [
     ['desktop:package:app', platformScripts],
