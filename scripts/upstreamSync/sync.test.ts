@@ -67,6 +67,112 @@ function resolvedConflict() {
 }
 
 describe('upstreamSync', () => {
+  it('auto-commits a complete migration while excluding translations', () => {
+    const { root, write, git, ready } = setup();
+    const dir = 'packages/database/migrations/';
+    mkdirSync(nodePath.join(root, dir, 'meta'), { recursive: true });
+    mkdirSync(nodePath.join(root, 'locales'));
+    write('locales/de', 'translation');
+    write(
+      dir + 'meta/_journal.json',
+      JSON.stringify({ entries: [{ idx: 0, tag: '0000_initial', when: 3 }] }),
+    );
+    write(dir + 'meta/0000_snapshot.json', JSON.stringify({ id: 'first', tables: {} }));
+    write(dir + '0000_initial.sql', 'SELECT 1;');
+    git('add', 'packages', 'locales');
+    git('commit', '-m', 'initial migration');
+    const end = git('rev-parse', 'HEAD');
+    const sync = ready();
+    sync.start({ ...sync.preview(), end });
+    expect(sync.step(), sync.state.batch.error).toBe(true);
+    expect(sync.status().migration).toEqual({ latest: '0000_initial' });
+    expect(git('ls-tree', 'HEAD', 'locales')).toBe('');
+    expect(git('log', '-1', '--format=%B')).toContain(end);
+  }, 30000);
+
+  it('stops a clean Git pick with a missing snapshot and rechecks the staged repair', async () => {
+    const { root, write, git, ready, local, create } = setup();
+    const dir = 'packages/database/migrations/';
+    mkdirSync(nodePath.join(root, dir, 'meta'), { recursive: true });
+    const journal = dir + 'meta/_journal.json';
+    const snapshot = dir + 'meta/0000_snapshot.json';
+    const sql = dir + '0000_create_users.sql';
+    const entry = { idx: 0, tag: '0000_create_users', when: 100 };
+    write(journal, JSON.stringify({ entries: [entry] }));
+    write(sql, 'CREATE TABLE users(id int);');
+    git('add', dir);
+    git('commit', '-m', 'missing snapshot');
+    const end = git('rev-parse', 'HEAD');
+    const sync = ready();
+    sync.start({ ...sync.preview(), end });
+    expect(sync.step()).toBe(false);
+    expect(git('rev-parse', 'HEAD')).toBe(local);
+    expect(sync.status().conflicts).toEqual([]);
+    expect(sync.status().migration?.error).toContain('0000_snapshot.json');
+    write(snapshot, JSON.stringify({ id: 'a', tables: {} }));
+    expect(sync.status().migration?.error).toContain('0000_snapshot.json');
+    git('add', snapshot);
+    const resumed = create();
+    expect(resumed.step('continue')).toBe(true);
+    expect(git('log', '-1', '--format=%B')).toContain(end);
+    const target = git('rev-parse', 'HEAD');
+    git('rm', snapshot);
+    git('commit', '-m', 'lost snapshot');
+    await expect(resumed.finish(false, git('rev-parse', 'HEAD'))).rejects.toThrow(/快照/);
+    expect(git('rev-parse', 'main')).toBe(local);
+    expect(resumed.state.batch.head).toBe(target);
+  }, 30000);
+
+  it('rejects renumbered history and accepts only the linked migration repair after conflict', () => {
+    const { root, write, git, ready, create } = setup();
+    const dir = 'packages/database/migrations/';
+    const journal = dir + 'meta/_journal.json';
+    const vault = { idx: 0, tag: '0000_vault', when: 100 };
+    const user = { idx: 0, tag: '0000_user_bio', when: 101 };
+    const addMigration = (entry: typeof user, id: string) => {
+      mkdirSync(nodePath.join(root, dir, 'meta'), { recursive: true });
+      write(journal, JSON.stringify({ entries: [entry] }));
+      write(dir + entry.tag + '.sql', 'SELECT 1;');
+      write(dir + 'meta/0000_snapshot.json', JSON.stringify({ id, tables: {} }));
+      git('add', dir);
+      git('commit', '-m', entry.tag);
+    };
+    addMigration(user, 'upstream');
+    const end = git('rev-parse', 'HEAD');
+    git('switch', 'main');
+    addMigration(vault, 'local');
+    const sync = ready();
+    sync.start({ ...sync.preview(), end });
+    expect(sync.step()).toBe(false);
+    write(journal, JSON.stringify({ entries: [user, { ...vault, idx: 1 }] }));
+    write(dir + 'meta/0000_snapshot.json', JSON.stringify({ id: 'local', tables: {} }));
+    git('add', dir);
+    expect(sync.status().conflicts).toEqual([]);
+    expect(sync.status().migration?.error).toMatch(/0000_vault/);
+    expect(sync.status().migration?.error).toContain('编号重复');
+    expect(sync.status().migration?.error).toContain('时间戳没有递增');
+    expect(sync.step('continue')).toBe(false);
+    expect(sync.state.batch.error).toMatch(/0001_snapshot/);
+    const fixed = { ...user, idx: 1, tag: '0001_user_bio' };
+    git('mv', dir + user.tag + '.sql', dir + fixed.tag + '.sql');
+    write(journal, JSON.stringify({ entries: [vault, fixed] }));
+    const snapshot = dir + 'meta/0001_snapshot.json';
+    write(snapshot, JSON.stringify({ id: 'next', prevId: 'upstream', tables: {} }));
+    git('add', dir);
+    expect(sync.step('continue')).toBe(false);
+    expect(sync.state.batch.error).toContain('prevId');
+    write(snapshot, JSON.stringify({ id: 'next', prevId: 'local', tables: {} }));
+    mkdirSync(nodePath.join(root, 'packages/database/tests'), { recursive: true });
+    write('packages/database/tests/userBioMigration.test.ts', '// regression');
+    write('unrelated', 'keep out');
+    git('add', 'packages', 'unrelated');
+    expect(sync.step('continue')).toBe(false);
+    expect(sync.state.batch.error).toContain('额外文件');
+    git('stash', 'push', '--', 'unrelated');
+    expect(create().step('continue')).toBe(true);
+    expect(git('log', '-1', '--format=%B')).toContain(end);
+  }, 30000);
+
   it('records a resolved conflict without a trailer only after explicit confirmation', () => {
     const { create, git, local, source, target, end } = resolvedConflict();
     const sync = create();

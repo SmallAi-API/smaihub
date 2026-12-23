@@ -1799,6 +1799,13 @@
       "when": 1798002263998,
       "tag": "0256_personal_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 257,
+      "version": "7",
+      "when": 1798079467876,
+      "tag": "0257_user_bio",
+      "breakpoints": true
     }
   ],
   "version": "6"

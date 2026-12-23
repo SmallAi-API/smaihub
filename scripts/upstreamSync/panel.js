@@ -189,6 +189,21 @@ function render() {
       });
     if (row)
       detail.append(node('p', '第 ' + (b.index + 1) + ' 条　' + short(row.sha) + '　' + row.title));
+    const migration = state.migration;
+    if (migration?.error) {
+      el('badge').textContent = '迁移检查未通过';
+      detail.append(node('pre', migration.error));
+      detail.append(
+        node(
+          'p',
+          done
+            ? '在同步分支提交修复后，点击「检查状态」。'
+            : '暂存修复后，点击「检查状态」重新核对。',
+        ),
+      );
+    } else if (migration) {
+      detail.append(node('p', '迁移日志与快照检查通过 · ' + migration.latest));
+    }
     if (state.checking) {
       el('badge').textContent = '检查中';
       el('actions').replaceChildren();
@@ -246,13 +261,14 @@ function render() {
             ),
           );
         detail.append(node('p', '合入前自动运行全仓类型检查。检查失败时保留当前批次和同步分支。'));
-        command(
-          check?.output ? '重新检查并合入 main' : '合入 main',
-          'finish',
-          (fixes.length ? '本次包含 ' + fixes.length + ' 条额外提交。' : '') +
-            '确认运行全仓类型检查并在通过后更新本地 main 和同步点？' +
-            (skipped.length ? '略过的 ' + skipped.length + ' 条不再自动排队。' : ''),
-        );
+        if (!migration?.error)
+          command(
+            check?.output ? '重新检查并合入 main' : '合入 main',
+            'finish',
+            (fixes.length ? '本次包含 ' + fixes.length + ' 条额外提交。' : '') +
+              '确认运行全仓类型检查并在通过后更新本地 main 和同步点？' +
+              (skipped.length ? '略过的 ' + skipped.length + ' 条不再自动排队。' : ''),
+          );
       } else if (state.recovery) {
         renderRecovery(detail, row, state.recovery);
       } else if (own) {
@@ -268,7 +284,7 @@ function render() {
         button('在 VS Code 打开项目', () => {
           window.location.href = state.editor;
         });
-        command('继续同步', 'continue', '确认仅提交本次解决的文件并继续？');
+        if (!migration?.error) command('继续同步', 'continue', '确认仅提交本次解决的文件并继续？');
         if (!conflicts.length && !staged.length)
           command('确认无差异', 'empty', '确认这条提交无需改动？将记录原因并继续。', false);
       } else if (row.duplicate)

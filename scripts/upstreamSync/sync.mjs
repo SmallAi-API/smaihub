@@ -2,7 +2,10 @@ import { execFile, execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import nodePath from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+
+import { inspectMigrations, migrations } from './migrations.mjs';
 
 async function typeCheck(cwd) {
   const windows = process.platform === 'win32';
@@ -37,7 +40,7 @@ const requireState = (ok, message) => {
 
 export function createSync(cwd, seed = initial) {
   const git = (...args) => invoke({}, ...args);
-  function invoke({ input, author }, ...args) {
+  function invoke({ input, author, checkMigration }, ...args) {
     try {
       return execFileSync('git', args, {
         cwd,
@@ -49,7 +52,10 @@ export function createSync(cwd, seed = initial) {
         env: {
           ...process.env,
           ...author,
-          GIT_EDITOR: 'true',
+          GIT_EDITOR: checkMigration ? 'node "$SMAI_MIGRATION_CHECK"' : 'true',
+          SMAI_MIGRATION_CHECK: fileURLToPath(
+            new URL('./migrations.mjs', import.meta.url),
+          ).replaceAll('\\', '/'),
           GIT_TERMINAL_PROMPT: '0',
           GIT_OPTIONAL_LOCKS: '0',
         },
@@ -168,7 +174,7 @@ export function createSync(cwd, seed = initial) {
     save();
   }
   const isTool = (path) =>
-    /^(Upstream-Sync\.cmd|scripts\/upstreamSync\/(server\.mjs|sync\.mjs|sync\.test\.ts|index\.html|panel\.js|panel\.css|README\.md))$/.test(
+    /^(Upstream-Sync\.cmd|scripts\/upstreamSync\/(server\.mjs|sync\.mjs|migrations\.mjs|sync\.test\.ts|index\.html|panel\.js|panel\.css|README\.md))$/.test(
       path,
     );
   const untracked = () =>
@@ -184,6 +190,7 @@ export function createSync(cwd, seed = initial) {
       (entry) =>
         !(
           (entry.startsWith('?? ') && isTool(entry.slice(3))) ||
+          (state.batch && entry.startsWith(' M ') && isTool(entry.slice(3))) ||
           ((entry.startsWith('?? ') || entry.startsWith(' ')) && isLocale(entry.slice(3)))
         ),
     );
@@ -282,6 +289,14 @@ export function createSync(cwd, seed = initial) {
     row.paths = [...new Set([...staged(), ...row.conflicts])];
     save();
   }
+  function migrationStatus(base, target, paths) {
+    try {
+      const check = inspectMigrations(git, base, target, paths);
+      return check && { latest: check.latest };
+    } catch (error) {
+      return { error: error.message };
+    }
+  }
   function recovery(b, currentBranch) {
     const row = b?.queue[b.index];
     if (!row || !b.pending || currentBranch !== b.branch || picking()) return null;
@@ -293,6 +308,7 @@ export function createSync(cwd, seed = initial) {
       idle();
       const [parent, name, email, message] = metadata(target);
       requireState(parent === b.head, '父提交不匹配。请核对同步分支是否多了提交或合并记录。');
+      inspectMigrations(git, parent, target, row.paths);
       if (lines(message).includes('(cherry picked from commit ' + source + ')'))
         return { source, target, marked: true };
 
@@ -365,16 +381,12 @@ export function createSync(cwd, seed = initial) {
         requireState(!conflicts().length, '请在 VS Code 解决冲突并暂存已解决的文件。');
         requireState(
           !files(git('diff', '--name-only', '--no-renames', '-z')).some(
-            (path) => !isLocale(path),
+            (path) => !isLocale(path) && !isTool(path),
           ) && !untracked().length,
           '还有未暂存或未跟踪的文件，请先检查。',
         );
         const paths = staged();
         ensureNoLocales(paths);
-        requireState(
-          paths.every((path) => row.paths?.includes(path)),
-          '暂存区包含额外文件，请移出后重试。',
-        );
         if (action === 'empty') {
           requireState(!paths.length, '暂存区不为空，无法跳过。');
           git('cherry-pick', '--quit');
@@ -382,7 +394,12 @@ export function createSync(cwd, seed = initial) {
           return true;
         }
         requireState(paths.length, '没有待提交差异，请核对后确认空提交。');
-        git('cherry-pick', '--continue');
+        const check = inspectMigrations(git, b.head, '', row.paths);
+        requireState(
+          paths.every((path) => row.paths?.includes(path) || check?.allowed.has(path)),
+          '暂存区包含额外文件，请移出后重试。',
+        );
+        invoke({ checkMigration: Boolean(check) }, 'cherry-pick', '--continue');
       } else {
         clean();
         if (row.duplicate) {
@@ -401,8 +418,17 @@ export function createSync(cwd, seed = initial) {
         b.pending = true;
         b.error = '';
         save();
-        if (pick === row.sha) git('cherry-pick', '-x', ...(row.merge ? ['-m', '1'] : []), pick);
-        else git('cherry-pick', pick);
+        const checkMigration = Boolean(
+          git('diff', '--name-only', pick + '^1', pick, '--', migrations),
+        );
+        invoke(
+          { checkMigration },
+          'cherry-pick',
+          ...(checkMigration ? ['--edit'] : []),
+          ...(pick === row.sha ? ['-x'] : []),
+          ...(pick === row.sha && row.merge ? ['-m', '1'] : []),
+          pick,
+        );
       }
       const current = head();
       requireState(
@@ -464,6 +490,7 @@ export function createSync(cwd, seed = initial) {
     if (branch() === 'main' && head() === b.head && b.check?.passed && b.check.target === b.head)
       return finalize(false);
     validate();
+    inspectMigrations(git, b.main, target);
     checking = true;
     try {
       const output = await typeCheck(cwd);
@@ -492,6 +519,7 @@ export function createSync(cwd, seed = initial) {
     clean();
     requireState(cancel || b.index === b.queue.length, '尚未执行完毕。');
     if (!cancel) {
+      inspectMigrations(git, b.main, b.head);
       requireState(
         !git('diff', '--name-only', b.main, b.head, '--', 'locales'),
         '本批已提交的改动包含 locales/，请核对同步分支，已阻止合入。',
@@ -523,16 +551,26 @@ export function createSync(cwd, seed = initial) {
       active === (b.queue[b.index]?.pick || b.queue[b.index]?.sha) &&
       currentBranch === b.branch,
     );
+    const unresolved = own ? conflicts() : [];
+    const paths = own ? staged() : [];
+    const next = b && b.index === b.queue.length ? candidate(b) : null;
+    const migration =
+      own && !unresolved.length && paths.length
+        ? migrationStatus(b.head, '', b.queue[b.index].paths)
+        : next
+          ? migrationStatus(b.main, next.target)
+          : null;
     return {
       ...state,
       checking,
-      candidate: b && b.index === b.queue.length ? candidate(b) : null,
+      migration,
+      candidate: next,
       legacy: b && b.index === b.queue.length ? legacyPaths(b) : [],
       editor: 'vscode://file/' + cwd.replaceAll('\\', '/').replace(/^\//, ''),
       branch: currentBranch,
       recovery: match?.marked ? null : match,
-      conflicts: own ? conflicts() : [],
-      staged: own ? staged() : [],
+      conflicts: unresolved,
+      staged: paths,
       own,
     };
   }
