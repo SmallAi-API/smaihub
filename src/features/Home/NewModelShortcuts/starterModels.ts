@@ -26,12 +26,6 @@ export const BUSINESS_HOME_NEW_MODELS = [
     type: 'chat',
   },
   {
-    model: NEW_CLAUDE_MODEL,
-    provider: BUSINESS_CHAT_PROVIDER,
-    title: NEW_GEMINI_MODEL_NAME,
-    type: 'chat',
-  },
-  {
     model: NEW_GEMINI_MODEL,
     provider: BUSINESS_CHAT_PROVIDER,
     title: NEW_GEMINI_MODEL_NAME,
@@ -50,12 +44,6 @@ export const OSS_HOME_NEW_MODELS = [
     model: NEW_GPT_MODEL,
     provider: OSS_GPT_PROVIDER,
     title: NEW_GPT_MODEL_NAME,
-    type: 'chat',
-  },
-  {
-    model: NEW_CLAUDE_MODEL,
-    provider: OSS_CLAUDE_PROVIDER,
-    title: NEW_CLAUDE_MODEL_NAME,
     type: 'chat',
   },
   {
