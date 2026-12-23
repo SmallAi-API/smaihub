@@ -1250,6 +1250,7 @@ export default {
   'credits.budgetPage.allocate.title': 'Shared allowances',
   'credits.budgetPage.limit.desc': 'Cap what each member and externally shared agents can use.',
   'credits.budgetPage.limit.title': 'Spending limits',
+  'credits.budgetPage.locked.hint': 'Available on Pro and above. Upgrade to set this up.',
   'credits.budgetPage.tabs.agent': 'Agent budgets',
   'credits.budgetPage.tabs.agentShare': 'Shared agents',
   'credits.budgetPage.tabs.dedicated': 'Dedicated budgets',
