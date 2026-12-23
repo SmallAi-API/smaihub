@@ -31,6 +31,7 @@ import {
 } from '@lobechat/types';
 
 import { getActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
+import { businessServerOnlyToolIds } from '@/business/client/serverOnlyToolIds';
 import { applyToolNameMaxLength } from '@/helpers/applyToolNameMaxLength';
 import { isToolAvailableInCurrentEnv } from '@/helpers/toolAvailability';
 import { getRunConnectors } from '@/services/runConnectors';
@@ -324,6 +325,7 @@ export const createAgentToolsEngine = (
       ...getFeatureDisabledToolIds(getServerConfigStoreState()?.featureFlags),
       // This engine serves runs the browser executes; server-only tools have nothing to run here.
       ...serverOnlyToolIds,
+      ...businessServerOnlyToolIds,
       // This engine serves runs the browser executes; server-only tools have nothing to run here.
     ],
     executionTarget: chatConfigByIdSelectors.getExecutionTargetById(targetAgentId)(agentState),
