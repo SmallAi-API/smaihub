@@ -282,19 +282,69 @@ export function createSync(cwd, seed = initial) {
     row.paths = [...new Set([...staged(), ...row.conflicts])];
     save();
   }
+  function recovery(b, currentBranch) {
+    const row = b?.queue[b.index];
+    if (!row || !b.pending || currentBranch !== b.branch || picking()) return null;
+    const target = head();
+    if (target === b.head) return null;
+    const source = row.sha;
+    const metadata = (sha) => git('show', '-s', '--format=%P%x00%an%x00%ae%x00%B', sha).split('\0');
+    try {
+      idle();
+      const [parent, name, email, message] = metadata(target);
+      requireState(parent === b.head, '父提交不匹配。请核对同步分支是否多了提交或合并记录。');
+      if (lines(message).includes('(cherry picked from commit ' + source + ')'))
+        return { source, target, marked: true };
+
+      // An editor may have completed our conflicted pick without preserving Git's -x line.
+      requireState(
+        !/^\s*\(cherry picked from commit\b/im.test(message),
+        '本地提交有其他来源标记。',
+      );
+      const recorded = new Set(row.paths);
+      requireState(
+        row.pick && row.conflicts?.length && row.conflicts.every((path) => recorded.has(path)),
+        '缺少本条的完整冲突记录，无法核对本地提交。',
+      );
+      const [, author, address, original] = metadata(source);
+      requireState(name === author && email === address, '本地提交的作者与上游不一致。');
+      requireState(message.trimEnd() === original.trimEnd(), '本地提交信息与上游不一致。');
+      const paths = files(git('diff', '--no-renames', '--name-only', '-z', parent, target));
+      requireState(!paths.some(isLocale), '本地提交包含根目录 locales/ 改动。');
+      requireState(
+        paths.length === recorded.size && paths.every((path) => recorded.has(path)),
+        '本地提交的变更路径与冲突时记录的文件清单不一致。',
+      );
+      return { source, target, paths };
+    } catch (error) {
+      return { source, target, error: error.message };
+    }
+  }
+  function confirmResolved(source, target) {
+    const b = state.batch;
+    const match = recovery(b, branch());
+    requireState(
+      match && !match.marked && match.source === source && match.target === target,
+      '待确认的提交已变化，请点击「检查状态」重新核对。',
+    );
+    requireState(!match.error, match.error);
+    requireState(
+      branch() === b.branch && head() === target && !picking(),
+      '分支已变化，请重新核对。',
+    );
+    // Only acknowledge the reviewed commit. A separate continue runs the usual clean-worktree check.
+    advance(b, b.queue[b.index], target, '人工确认已合并');
+  }
   function step(action = 'pick') {
     const b = state.batch;
     if (!b || b.index === b.queue.length) return false;
     const row = b.queue[b.index];
     try {
       // A process may have stopped after Git committed but before the state rename.
-      if (b.pending && branch() === b.branch && head() !== b.head && !picking()) {
-        const [sha, parent, ...body] = git('log', '-1', '--format=%H%n%P%n%B').split('\n');
-        requireState(
-          parent === b.head && body.includes('(cherry picked from commit ' + row.sha + ')'),
-          '无法确认新增提交来源，请核对分支。',
-        );
-        advance(b, row, sha);
+      const match = b.pending && recovery(b, branch());
+      if (match) {
+        requireState(match.marked, match.error || '缺少来源标记，请核对本地提交后确认已合并。');
+        advance(b, row, match.target);
         return true;
       }
       guard(b);
@@ -465,11 +515,13 @@ export function createSync(cwd, seed = initial) {
   function status() {
     const b = state.batch;
     const active = b && picking();
+    const currentBranch = branch();
+    const match = recovery(b, currentBranch);
     const own = Boolean(
       active &&
       b.pending &&
       active === (b.queue[b.index]?.pick || b.queue[b.index]?.sha) &&
-      branch() === b.branch,
+      currentBranch === b.branch,
     );
     return {
       ...state,
@@ -477,11 +529,12 @@ export function createSync(cwd, seed = initial) {
       candidate: b && b.index === b.queue.length ? candidate(b) : null,
       legacy: b && b.index === b.queue.length ? legacyPaths(b) : [],
       editor: 'vscode://file/' + cwd.replaceAll('\\', '/').replace(/^\//, ''),
-      branch: branch(),
+      branch: currentBranch,
+      recovery: match?.marked ? null : match,
       conflicts: own ? conflicts() : [],
       staged: own ? staged() : [],
       own,
     };
   }
-  return { start, step, excludeLegacy, finish, preview, refresh, status, state };
+  return { start, step, confirmResolved, excludeLegacy, finish, preview, refresh, status, state };
 }

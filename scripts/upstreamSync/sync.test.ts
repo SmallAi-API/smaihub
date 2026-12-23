@@ -49,7 +49,85 @@ function setup() {
   };
   return { create, ready, write, commit, git, root, local, upstream };
 }
+function resolvedConflict() {
+  const repo = setup();
+  const { commit, git, write, ready } = repo;
+  write('also', 'included');
+  git('add', 'also');
+  const source = commit('base', 'conflicting change');
+  const end = commit('next', 'later');
+  const sync = ready();
+  sync.start({ ...sync.preview(), end });
+  expect(sync.step()).toBe(false);
+  expect(sync.status().conflicts).toEqual(['base']);
+  write('base', 'resolved with custom changes');
+  git('add', 'base');
+  git('commit', '-C', source);
+  return { ...repo, source, end, target: git('rev-parse', 'HEAD') };
+}
+
 describe('upstreamSync', () => {
+  it('records a resolved conflict without a trailer only after explicit confirmation', () => {
+    const { create, git, local, source, target, end } = resolvedConflict();
+    const sync = create();
+    expect(sync.step('continue')).toBe(false);
+    expect(sync.step('skip')).toBe(false);
+    expect(sync.status().recovery).toMatchObject({ source, target, paths: ['also', 'base'] });
+    expect(sync.state.batch.index).toBe(0);
+    sync.confirmResolved(source, target);
+    const resumed = create();
+    expect(resumed.state.batch.queue[0]).toMatchObject({ local: target, reason: '人工确认已合并' });
+    expect(resumed.state.batch.index).toBe(1);
+    expect(resumed.state.batch.pending).toBe(false);
+    expect(() => resumed.confirmResolved(source, target)).toThrow();
+    expect(git('rev-parse', 'HEAD')).toBe(target);
+    expect(resumed.step()).toBe(true);
+    expect(git('log', '-1', '--format=%B')).toContain(end);
+    expect(git('rev-parse', 'HEAD^')).toBe(target);
+    expect(git('rev-parse', 'main')).toBe(local);
+  }, 30000);
+  it('revalidates both SHAs, branch, parent and conflict evidence on confirmation', () => {
+    const { create, git, source, target, commit } = resolvedConflict();
+    const sync = create();
+    const batch = sync.state.batch;
+    expect(sync.status().recovery.target).toBe(target);
+    expect(() => sync.confirmResolved(batch.head, target)).toThrow();
+    expect(() => sync.confirmResolved(source, batch.head)).toThrow();
+    batch.queue[0].conflicts = [];
+    expect(() => sync.confirmResolved(source, target)).toThrow(/冲突/);
+    batch.queue[0].conflicts = ['base'];
+    git('switch', '-c', 'other');
+    expect(() => sync.confirmResolved(source, target)).toThrow();
+    git('switch', batch.branch);
+    const extra = commit('extra', 'extra');
+    expect(() => sync.confirmResolved(source, target)).toThrow();
+    expect(() => sync.confirmResolved(source, extra)).toThrow(/父提交/);
+    expect(create().state.batch.index).toBe(0);
+  }, 30000);
+  it('rejects mismatched metadata, foreign source trailers and unexpected paths', () => {
+    const { create, git, source, write, root } = resolvedConflict();
+    const sync = create();
+    function reject(pattern: RegExp) {
+      expect(sync.status().recovery.error).toMatch(pattern);
+      expect(() => sync.confirmResolved(source, git('rev-parse', 'HEAD'))).toThrow(pattern);
+      expect(sync.state.batch.index).toBe(0);
+    }
+    git('commit', '--amend', '-m', 'conflicting change', '-m', 'different body');
+    reject(/提交信息/);
+    const other = '(cherry picked from commit ' + sync.state.batch.head + ')';
+    git('commit', '--amend', '-m', 'conflicting change', '-m', other);
+    reject(/来源标记/);
+    git('commit', '--amend', '-C', source, '--author=Other <other@example.invalid>');
+    reject(/作者/);
+    git('rm', 'also');
+    git('commit', '--amend', '-C', source);
+    reject(/路径/);
+    mkdirSync(nodePath.join(root, 'locales'));
+    write('locales/unexpected', 'changed');
+    git('add', 'locales/unexpected');
+    git('commit', '--amend', '-C', source);
+    reject(/locales/);
+  }, 30000);
   it('blocks a failed check, persists diagnostics and rechecks an explicitly reviewed repair', async () => {
     const { commit, git, ready, create, local, upstream } = setup();
     const end = commit('broken', 'broken');

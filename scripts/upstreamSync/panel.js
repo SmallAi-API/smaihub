@@ -21,6 +21,10 @@ async function request(action = 'status') {
   el('fetch').textContent = action === 'fetch' ? '正在获取…' : '刷新上游';
   const { batch, plan } = state || {};
   const input = { action, id: batch?.id, index: batch?.index };
+  if (action === 'confirmResolved') {
+    input.source = state.recovery.source;
+    input.target = state.recovery.target;
+  }
   if (action === 'finish') {
     input.target = state.candidate?.target;
     el('badge').textContent = '检查中';
@@ -84,6 +88,33 @@ function command(label, action, message, primary = true) {
     },
     primary,
   );
+}
+function renderRecovery(detail, row, recovery) {
+  const { source, target, paths, error } = recovery;
+  const pair = '上游 ' + short(source) + ' → 本地 ' + short(target);
+  detail.append(node('p', pair));
+  if (error) {
+    detail.append(node('pre', error), node('p', '请在 VS Code 核对提交历史，再点「检查状态」。'));
+  } else {
+    el('badge').textContent = '待确认';
+    const list = node('details', '', 'skipped');
+    list.append(node('summary', '查看全部 ' + paths.length + ' 个变更路径'));
+    for (const path of paths) list.append(node('p', path));
+    detail.append(
+      node('p', '本地提交缺少来源标记。父提交、作者、提交信息和变更路径均与记录匹配。'),
+      node('p', '请核对以下 ' + row.conflicts.length + ' 个冲突文件的合并结果。'),
+    );
+    for (const path of row.conflicts) detail.append(node('p', path));
+    detail.append(list);
+    command(
+      '确认已合并',
+      'confirmResolved',
+      [pair, '已核对冲突处理结果？确认后只登记本条，后续同步和合入 main 需另行操作。'].join('\n'),
+    );
+  }
+  button('在 VS Code 打开项目', () => {
+    window.location.href = state.editor;
+  });
 }
 function render() {
   const { batch: b, plan: p, running, branch, conflicts, staged, own, last } = state;
@@ -222,6 +253,8 @@ function render() {
             '确认运行全仓类型检查并在通过后更新本地 main 和同步点？' +
             (skipped.length ? '略过的 ' + skipped.length + ' 条不再自动排队。' : ''),
         );
+      } else if (state.recovery) {
+        renderRecovery(detail, row, state.recovery);
       } else if (own) {
         detail.append(
           node(
@@ -241,14 +274,14 @@ function render() {
       } else if (row.duplicate)
         command('确认已纳入', 'duplicate', 'main 已记录相同的来源 SHA，确认跳过本条并继续？');
       else command('继续同步', 'continue');
-      if (row && !own && !row.skip)
+      if (row && !own && !row.skip && !state.recovery)
         command(
           '略过当前条并继续',
           'skip',
           '略过 ' + short(row.sha) + ' 并继续执行？合入后这条提交不再自动排队。',
           false,
         );
-      if (b.error) {
+      if (b.error && !state.recovery) {
         const more = node('details', '');
         more.append(node('summary', '查看 Git 提示'), node('pre', b.error));
         more.open = !own;
@@ -261,7 +294,7 @@ function render() {
             '要略过当前条或取消本批，请先保存需要保留的修改，在 VS Code 中中止当前 cherry-pick，再点击「检查状态」。',
           ),
         );
-      if (!own)
+      if (!own && !state.recovery)
         command(
           '取消本批',
           'cancel',
@@ -305,7 +338,8 @@ function renderList() {
         (row.merge ? '　合并提交' : '') +
         (row.excluded ? '　已排除 locales/' : '') +
         (row.duplicate ? '　已有来源记录' : '') +
-        (row.local ? '　→ ' + short(row.local) : ''),
+        (row.local ? '　→ ' + short(row.local) : '') +
+        (row.local && row.reason ? '　' + row.reason : ''),
     );
     content.append(node('div', row.title), meta);
     item.append(node('small', String(i + 1)), content);

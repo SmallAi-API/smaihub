@@ -46,6 +46,7 @@ export function createPanel(sync) {
         run('pick');
       } else if (action === 'pause') running = false;
       else if (b && ['continue', 'empty', 'duplicate', 'skip'].includes(action)) run(action);
+      else if (b && action === 'confirmResolved') sync.confirmResolved(input.source, input.target);
       else if (b && action === 'excludeLegacy') sync.excludeLegacy();
       else if (b && ['cancel', 'finish'].includes(action)) {
         await sync.finish(action === 'cancel', input.target);
