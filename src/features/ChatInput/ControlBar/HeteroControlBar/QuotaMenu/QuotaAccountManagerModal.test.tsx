@@ -1,7 +1,9 @@
 /**
  * @vitest-environment happy-dom
  */
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MotionProvider } from '@lobehub/ui';
+import { act, fireEvent, render as renderUI, screen, waitFor } from '@testing-library/react';
+import * as m from 'motion/react-m';
 import { type ReactElement } from 'react';
 import { SWRConfig } from 'swr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,6 +22,8 @@ import { useElectronStore } from '@/store/electron';
 
 import QuotaAccountManager from './QuotaAccountManagerModal';
 import { isolateQuotaReplica } from './testUtils';
+
+const render = (ui: ReactElement) => renderUI(<MotionProvider motion={m}>{ui}</MotionProvider>);
 
 const desktop = vi.hoisted(() => ({ value: false }));
 
@@ -397,6 +401,8 @@ describe('QuotaAccountManager on the desktop', () => {
 
     await waitFor(() =>
       expect(ingest).toHaveBeenCalledWith({
+        // The default profile reports no custom config dir.
+        configDir: null,
         // The login is attributed to this machine, so the pool counts it as a device holding it.
         deviceId: 'this-desktop',
         identity: expect.objectContaining({ externalAccountId: 'ext-default' }),
@@ -437,6 +443,8 @@ describe('QuotaAccountManager on the desktop', () => {
 
     await waitFor(() =>
       expect(ingest).toHaveBeenCalledWith({
+        // The default profile reports no custom config dir.
+        configDir: null,
         // The login is attributed to this machine, so the pool counts it as a device holding it.
         deviceId: 'this-desktop',
         identity: expect.objectContaining({ externalAccountId: 'ext-default' }),
