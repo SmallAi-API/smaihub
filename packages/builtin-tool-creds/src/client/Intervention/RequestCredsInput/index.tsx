@@ -8,8 +8,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
 import { usePermission } from '@/hooks/usePermission';
+import { refreshScopedCreds, useVaultSource } from '@/hooks/useScopedCreds';
 import { useClientDataSWR } from '@/libs/swr';
 import { lambdaClient } from '@/libs/trpc/client';
+import { useUserStore } from '@/store/user';
+import { userProfileSelectors } from '@/store/user/selectors';
 
 import type { RequestCredsInputParams } from '../../../types';
 import {
@@ -29,14 +32,18 @@ import {
  */
 const useScopedCredsClient = () => {
   const workspaceId = useActiveWorkspaceId();
+  const source = useVaultSource();
   return useMemo(
     () => ({
       client: (workspaceId
         ? lambdaClient.workspaceCreds
-        : lambdaClient.market.creds) as unknown as CredsWriteClient,
+        : source === 'local'
+          ? lambdaClient.personalCreds
+          : lambdaClient.market.creds) as unknown as CredsWriteClient,
       isWorkspace: !!workspaceId,
+      source,
     }),
-    [workspaceId],
+    [source, workspaceId],
   );
 };
 
@@ -51,14 +58,18 @@ const useScopedCredsClient = () => {
 const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCredsInputParams>>(
   ({ actionsPortalTarget, args, disabled, interactionMode, onInteractionAction }) => {
     const { t } = useTranslation('tool');
-    const { client, isWorkspace } = useScopedCredsClient();
+    const { client, isWorkspace, source } = useScopedCredsClient();
+    const owner = useUserStore(userProfileSelectors.userId);
     const { allowed: canManageWorkspaceCreds } = usePermission('manage_provider_key');
-    const canSave = canSaveCredsInput({ canManageWorkspaceCreds, isWorkspace });
+    const canSave =
+      !!source && !!owner && canSaveCredsInput({ canManageWorkspaceCreds, isWorkspace });
     const [error, setError] = useState<string>();
 
+    const key = args?.key;
+    const requestedFields = args?.fieldNames;
     const fieldNames = useMemo(
-      () => (Array.isArray(args?.fieldNames) ? args.fieldNames.filter(Boolean) : []),
-      [args?.fieldNames],
+      () => (Array.isArray(requestedFields) ? requestedFields.filter(Boolean) : []),
+      [requestedFields],
     );
     const name = args?.name || args?.key;
     const isInteractive = interactionMode === 'custom';
@@ -70,7 +81,7 @@ const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCreds
       isLoading: lookingUp,
     } = useClientDataSWR(
       isInteractive && canSave && args?.key
-        ? ['requestCredsInput:existing', args.key, isWorkspace]
+        ? ['requestCredsInput:existing', owner, source, args.key, isWorkspace]
         : null,
       () => findWritableCred(client, args.key, isWorkspace),
     );
@@ -85,7 +96,10 @@ const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCreds
           },
           onError: (stage) =>
             setError(t(stage === 'save' ? 'credsInput.saveFailed' : 'credsInput.approveFailed')),
-          save: (values) => saveCredsInput(client, args, isWorkspace, values),
+          save: async (values) => {
+            await saveCredsInput(client, args, isWorkspace, values);
+            void refreshScopedCreds();
+          },
         }),
       [args, client, isWorkspace, onInteractionAction, t],
     );
@@ -103,20 +117,22 @@ const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCreds
     // Submitting before the existing-key lookup settles would overwrite a
     // credential without the Update label or the overwrite warning.
     let blockedReason: string | undefined;
-    if (!canSave) blockedReason = t('credsInput.notice.noPermission');
+    if (!source) blockedReason = t('credsInput.notice.lookupFailed');
+    else if (!canSave) blockedReason = t('credsInput.notice.noPermission');
     else if (lookupError) blockedReason = t('credsInput.notice.lookupFailed');
     else if (typeMismatch)
       blockedReason = t('credsInput.notice.typeMismatch', { key: args.key, type: existing?.type });
 
     const handleCancel = useCallback(() => {
       let reason = 'The user chose not to enter this credential.';
-      if (!canSave)
+      if (!source) reason = 'The vault source could not be verified.';
+      else if (!canSave)
         reason =
           'The user cannot save workspace credentials: only workspace admins can. A workspace admin needs to add this credential in the workspace settings.';
       else if (typeMismatch)
-        reason = `A credential with key "${args.key}" already exists with a different type (${existing?.type}). Request it again under a different key.`;
+        reason = `A credential with key "${key}" already exists with a different type (${existing?.type}). Request it again under a different key.`;
       void onInteractionAction?.({ reason, type: 'skip' });
-    }, [args?.key, canSave, existing?.type, onInteractionAction, typeMismatch]);
+    }, [key, canSave, existing?.type, onInteractionAction, source, typeMismatch]);
 
     const header = (
       <Flexbox gap={4}>
@@ -158,7 +174,9 @@ const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCreds
           <Flexbox gap={8}>
             {header}
             <Text fontSize={12} type={'secondary'}>
-              {t(isWorkspace ? 'credsInput.notice.workspace' : 'credsInput.notice.personal')}
+              {source === 'local'
+                ? t('creds.local.notice', { ns: 'setting' })
+                : t(isWorkspace ? 'credsInput.notice.workspace' : 'credsInput.notice.personal')}
             </Text>
             {existing && !typeMismatch && (
               <Text fontSize={12} type={'warning'}>

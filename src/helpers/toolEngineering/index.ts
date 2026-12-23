@@ -2,6 +2,7 @@
  * Tools Engineering - Unified tools processing using ToolsEngine
  */
 import { AuvManifest } from '@lobechat/builtin-tool-auv';
+import { CredsIdentifier } from '@lobechat/builtin-tool-creds';
 import {
   getUnavailableBuiltinToolIds,
   getUserDisabledToolIds,
@@ -29,6 +30,7 @@ import {
   type WorkingModel,
 } from '@lobechat/types';
 
+import { getActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
 import { applyToolNameMaxLength } from '@/helpers/applyToolNameMaxLength';
 import { isToolAvailableInCurrentEnv } from '@/helpers/toolAvailability';
 import { getRunConnectors } from '@/services/runConnectors';
@@ -183,10 +185,30 @@ export const createToolsEngine = (config: ToolsEngineConfig = {}): ToolsEngine =
   // The pool rules (connector precedence, permission patching, context-aware
   // builtins, invalid manifest guard, disabled-id exclusion) are shared with
   // the server; the browser only reads its stores.
+  const vaultSource = getActiveWorkspaceId() ? 'market' : getServerConfigStoreState()?.vaultSource;
+  const credentialSource: BuiltinToolResolveContext['credentialSource'] =
+    vaultSource === 'market'
+      ? 'market'
+      : !vaultSource ||
+          manifestContext?.isSubAgent ||
+          manifestContext?.scope === 'task' ||
+          PRIVATE_CONNECTOR_EXCLUDED_SCOPES.has(manifestContext?.scope ?? '')
+        ? 'oauth-only'
+        : 'local-client';
   const { manifests } = assembleManifestPool(
     {
       additional: additionalManifests as LobeToolManifest[],
-      builtinTools: toolStoreState.builtinTools,
+      // The generic engine can be called without a manifest context. Trim only the
+      // vault in that case, preserving the default behavior of every other tool.
+      builtinTools: manifestContext
+        ? toolStoreState.builtinTools
+        : toolStoreState.builtinTools.map((tool) => {
+            if (tool.identifier !== CredsIdentifier || !tool.resolveManifest) return tool;
+            return {
+              ...tool,
+              manifest: tool.resolveManifest({ credentialSource }) ?? tool.manifest,
+            };
+          }),
       composio: composioStoreSelectors
         .composioAsLobeTools(toolStoreState)
         .filter((tool) => !composioOutsideRun.has(tool.identifier))
@@ -207,7 +229,7 @@ export const createToolsEngine = (config: ToolsEngineConfig = {}): ToolsEngine =
         ...disabledPluginIds,
         ...getFeatureDisabledToolIds(getServerConfigStoreState()?.featureFlags),
       ],
-      manifestContext,
+      manifestContext: manifestContext && { ...manifestContext, credentialSource },
     },
   );
 

@@ -1,6 +1,10 @@
 // @vitest-environment node
+import { MARKET_AUTH_REQUIRED_MESSAGE } from '@lobechat/desktop-bridge';
 import { MarketAPIError } from '@lobehub/market-sdk';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { localVault } = vi.hoisted(() => ({ localVault: vi.fn((ws?: string) => !ws) }));
+vi.mock('@/server/services/personalVault/source', () => ({ usesPersonalVault: localVault }));
 
 interface MockOrgCredRow {
   id: number;
@@ -69,6 +73,10 @@ vi.mock('@/business/server/trpc-middlewares/workspaceAuth', () => ({
 }));
 
 vi.mock('@/libs/trpc/lambda/middleware', () => ({
+  hasMarketAuth: vi.fn(() => true),
+  resolveMarketUserContext: vi.fn(async () => ({
+    marketUserInfo: { email: 'actor@example.com', name: 'Actor', userId: 'user-1' },
+  })),
   marketUserInfo: vi.fn(function (opts: any) {
     return opts.next({
       ctx: {
@@ -189,7 +197,51 @@ describe('credsRouter listForContext follows the runtime scope', () => {
     expect(result.data.map((c) => c.key)).toEqual(['ORG_SECRET']);
   });
 
-  it('lists personal creds outside a workspace', async () => {
+  it('reads personal metadata without a Market login or SDK request', async () => {
+    const { credsRouter } = await import('./creds');
+    const localRows = [{ key: 'local', name: 'Local', type: 'kv-header' }];
+    const query = { from: () => query, where: () => query, orderBy: async () => localRows };
+    const caller = credsRouter.createCaller({
+      serverDB: { select: () => query },
+      userId: 'user-1',
+    } as any);
+
+    const result = await caller.listForContext();
+
+    expect(mockPersonalCredsList).not.toHaveBeenCalled();
+    expect(mockOrgCredsList).not.toHaveBeenCalled();
+    expect(result.data).toMatchObject(localRows);
+    const { resolveMarketUserContext, marketUserInfo } =
+      await import('@/libs/trpc/lambda/middleware');
+    expect(resolveMarketUserContext).not.toHaveBeenCalled();
+    expect(marketUserInfo).not.toHaveBeenCalled();
+  });
+
+  it('keeps explicit cloud queries on Market with the local vault enabled', async () => {
+    const { credsRouter } = await import('./creds');
+    const caller = credsRouter.createCaller({ userId: 'user-1' } as any);
+    await caller.listMarketForContext();
+    expect(mockPersonalCredsList).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports a Market 401 as a sign-in requirement and does not fall back to personal credentials', async () => {
+    const { credsRouter } = await import('./creds');
+    const caller = credsRouter.createCaller({ userId: 'user-1' } as any);
+    const denied = new MarketAPIError(401, 'Unauthorized', { error: 'Missing bearer token' });
+    mockPersonalCredsList.mockRejectedValueOnce(denied).mockRejectedValueOnce(denied);
+    await expect(caller.listMarketForContext()).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+      message: MARKET_AUTH_REQUIRED_MESSAGE,
+    });
+    localVault.mockReturnValueOnce(false);
+    await expect(caller.listForContext()).rejects.toMatchObject({
+      code: 'UNAUTHORIZED',
+      message: MARKET_AUTH_REQUIRED_MESSAGE,
+    });
+  });
+
+  it('keeps Market as the explicit rollback source', async () => {
+    localVault.mockReturnValueOnce(false);
     const { credsRouter } = await import('./creds');
     const caller = credsRouter.createCaller({ isWorkspaceMember: false, userId: 'user-1' } as any);
 
@@ -339,7 +391,18 @@ describe('credsRouter inject routes to the topic sandbox', () => {
     vi.clearAllMocks();
   });
 
+  it('does not send local agent keys to the Market sandbox', async () => {
+    const { credsRouter } = await import('./creds');
+    const caller = credsRouter.createCaller({ userId: 'user-1' } as any);
+    await expect(
+      caller.inject({ agentId: 'agent-1', keys: ['sample'], topicId: 'topic-1' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN', message: expect.stringContaining('Personal') });
+    expect(mockResolveSandboxSessionConfig).not.toHaveBeenCalled();
+    expect(mockCredsInject).not.toHaveBeenCalled();
+  });
+
   it('refuses a mixed batch before contacting the sandbox or Market', async () => {
+    localVault.mockReturnValueOnce(false);
     const { credsRouter } = await import('./creds');
     const caller = credsRouter.createCaller({ userId: 'user-1' } as any);
     await expect(

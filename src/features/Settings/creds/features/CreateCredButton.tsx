@@ -6,10 +6,11 @@ import { ChevronDown } from 'lucide-react';
 import { type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CRED_TYPE_ICONS, CRED_TYPES } from './credTypes';
+import { CRED_TYPE_ICONS, CRED_TYPES, LOCAL_CRED_TYPES } from './credTypes';
 
 interface CreateCredButtonProps {
   disabled?: boolean;
+  local?: boolean;
   onCreate: (type: CredType) => void;
   size?: 'large';
 }
@@ -19,7 +20,7 @@ interface CreateCredButtonProps {
  * picking one opens that type's form directly, so creating a credential takes
  * no separate type step. Each form explains its type in its own field hints.
  */
-const CreateCredButton: FC<CreateCredButtonProps> = ({ disabled, onCreate, size }) => {
+const CreateCredButton: FC<CreateCredButtonProps> = ({ disabled, local, onCreate, size }) => {
   const { t } = useTranslation('setting');
 
   const button = (
@@ -36,7 +37,7 @@ const CreateCredButton: FC<CreateCredButtonProps> = ({ disabled, onCreate, size 
   return (
     <DropdownMenu
       placement={'bottomRight'}
-      items={CRED_TYPES.map((type) => ({
+      items={(local ? LOCAL_CRED_TYPES : CRED_TYPES).map((type) => ({
         icon: <Icon icon={CRED_TYPE_ICONS[type]} />,
         key: type,
         label: t(`creds.types.${type}`),

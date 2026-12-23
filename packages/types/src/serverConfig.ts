@@ -231,6 +231,7 @@ export interface GlobalServerConfig {
   enableMultimodalUnderstanding?: boolean;
   /** Pages collaborate live through the gateway's document rooms (LobeHub Cloud). */
   enablePageCollab?: boolean;
+  enablePersonalVault?: boolean;
   enableUploadFileToServer?: boolean;
   /** Workspace pages collaborate live through the gateway's durable rooms (LobeHub Cloud). */
   enableWorkspacePageCollab?: boolean;

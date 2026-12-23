@@ -13,7 +13,8 @@ import { useWorkspaceOptionLabel } from '@/business/client/hooks/useWorkspaceOpt
 import { useWorkspaces } from '@/business/client/hooks/useWorkspaces';
 import InlineErrorText from '@/components/InlineErrorText';
 import { type InlineErrorState, toInlineError } from '@/components/InlineErrorText/errorDetail';
-import { createWorkspaceLambdaClient, lambdaQuery } from '@/libs/trpc/client';
+import { usePersonalCreds } from '@/hooks/useScopedCreds';
+import { createWorkspaceLambdaClient } from '@/libs/trpc/client';
 import { densityTokens } from '@/styles/density.stylex';
 
 import { confirmCredModal } from './confirmCredModal';
@@ -58,10 +59,9 @@ const ShareCredContent = memo<ShareCredContentProps>(({ credId }) => {
   const workspaces = useWorkspaces();
   const renderWorkspaceLabel = useWorkspaceOptionLabel();
 
-  // Shares the personal list's query key, so a share here refreshes the page
-  // behind the modal too.
-  const { data, refetch } = lambdaQuery.market.creds.list.useQuery();
-  const cred = data?.data?.find((c) => c.id === credId);
+  // Revalidate the same Market list that owns the badge behind the modal.
+  const { data, mutate: refreshShares } = usePersonalCreds();
+  const cred = data?.find((c) => c.id === credId);
 
   const [targetId, setTargetId] = useState<string>();
   const [visibility, setVisibility] = useState<Visibility>('private');
@@ -153,7 +153,7 @@ const ShareCredContent = memo<ShareCredContentProps>(({ credId }) => {
         id: credId,
         visibility,
       });
-      await refetch();
+      await refreshShares();
       setTargetId(undefined);
       toast.success(tSetting('creds.share.success', { name: target.name }));
     } catch (error) {
@@ -175,7 +175,7 @@ const ShareCredContent = memo<ShareCredContentProps>(({ credId }) => {
             id: credId,
           });
           setShareError(null);
-          await refetch();
+          await refreshShares();
         } catch (error) {
           console.error('[ShareCredModal] Revoke failed:', error);
           setShareError(toInlineError(tSetting(credErrorKey(error, 'creds.share.error')), error));

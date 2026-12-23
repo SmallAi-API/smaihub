@@ -1,5 +1,6 @@
 import { AttachmentsManifest } from '@lobechat/builtin-tool-attachments';
 import { AuvManifest } from '@lobechat/builtin-tool-auv';
+import { CredsManifest, resolveCredsManifest } from '@lobechat/builtin-tool-creds';
 import { DashboardManifest } from '@lobechat/builtin-tool-dashboard';
 import { WebhookManifest } from '@lobechat/builtin-tool-webhook';
 import type * as ConstModule from '@lobechat/const';
@@ -40,22 +41,17 @@ vi.mock('@/store/tool', () => ({
       }));
     },
     builtinTools: [
-      { identifier: AuvManifest.identifier, manifest: AuvManifest, type: 'builtin' as const },
       {
-        identifier: DashboardManifest.identifier,
-        manifest: DashboardManifest,
+        identifier: CredsManifest.identifier,
+        manifest: CredsManifest,
+        resolveManifest: resolveCredsManifest,
         type: 'builtin' as const,
       },
-      {
-        identifier: AttachmentsManifest.identifier,
-        manifest: AttachmentsManifest,
+      ...[AuvManifest, DashboardManifest, AttachmentsManifest, WebhookManifest].map((manifest) => ({
+        identifier: manifest.identifier,
+        manifest,
         type: 'builtin' as const,
-      },
-      {
-        identifier: WebhookManifest.identifier,
-        manifest: WebhookManifest,
-        type: 'builtin' as const,
-      },
+      })),
       {
         identifier: 'search',
         manifest: {
@@ -211,12 +207,14 @@ vi.mock('@/store/tool/selectors', () => ({
   },
 }));
 
+let mockVaultSource: 'local' | 'market' | undefined;
 let mockServerConfig: { toolNameMaxLength?: number } = {};
 let mockFeatureFlags: { enableDashboard?: boolean; enableWebhook?: boolean } = {};
 
 vi.mock('@/store/serverConfig', () => ({
   getServerConfigStoreState: () => ({
     featureFlags: mockFeatureFlags,
+    vaultSource: mockVaultSource,
     serverConfig: mockServerConfig,
   }),
   // Connector manifests ask whether MCP Apps are on (`buildClientConnectorManifests`)
@@ -310,10 +308,27 @@ describe('toolEngineering', () => {
     mockIsCanUseFC = true;
     mockCurrentChatConfig = {};
     mockImageOutputSupport = false;
+    mockVaultSource = undefined;
     mockServerConfig = {};
     mockFeatureFlags = {};
     mockConnectors = [];
     mockCurrentAgentVisibility = undefined;
+  });
+
+  it('does not expose server credential binding to client tools, even without a manifest context', () => {
+    mockCurrentAgentPlugins = ['lobe-creds'];
+    const apis = () =>
+      createAgentToolsEngine({ model: 'gpt-4', provider: 'openai' })
+        .getEnabledPluginManifests(['lobe-creds'])
+        .get('lobe-creds')
+        ?.api.map((api) => api.name);
+    expect(apis()).not.toContain('requestCredsInput');
+    mockVaultSource = 'local';
+    expect(apis()).toContain('requestCredsInput');
+    expect(apis()).not.toContain('callConnectorWithCredential');
+    expect(apis()).not.toContain('injectCredsToSandbox');
+    mockVaultSource = 'market';
+    expect(apis()).toContain('injectCredsToSandbox');
   });
 
   describe('feature-flagged tools', () => {

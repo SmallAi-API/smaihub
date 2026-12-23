@@ -8,7 +8,7 @@ import { type FC, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { countCredsByType, type CredFilter, type CredTypeFilterValue } from './credFilter';
-import { CRED_TYPES } from './credTypes';
+import { CRED_TYPES, LOCAL_CRED_TYPES } from './credTypes';
 
 const styles = stylex.create({
   count: { marginInlineStart: '6px', color: cssVar.colorTextTertiary },
@@ -19,6 +19,7 @@ interface VaultFilterBarProps {
   children?: ReactNode;
   /** The rows the tabs count, already narrowed by any other page filter. */
   creds: UserCredSummary[];
+  local?: boolean;
   onChange: (filter: CredFilter) => void;
   value: CredFilter;
 }
@@ -28,7 +29,7 @@ interface VaultFilterBarProps {
  * credential type with its count on the left, the search box filling the rest
  * of the row (and any extra filters) on the right.
  */
-const VaultFilterBar: FC<VaultFilterBarProps> = ({ children, creds, onChange, value }) => {
+const VaultFilterBar: FC<VaultFilterBarProps> = ({ children, creds, local, onChange, value }) => {
   const { t } = useTranslation('setting');
   const counts = countCredsByType(creds, value.keyword);
 
@@ -37,15 +38,17 @@ const VaultFilterBar: FC<VaultFilterBarProps> = ({ children, creds, onChange, va
       <Segmented
         value={value.type ?? 'all'}
         variant={'outlined'}
-        options={(['all', ...CRED_TYPES] as CredTypeFilterValue[]).map((option) => ({
-          label: (
-            <span>
-              {t(`creds.types.${option}`)}
-              <span {...stylex.props(styles.count)}>{counts[option]}</span>
-            </span>
-          ),
-          value: option,
-        }))}
+        options={(['all', ...(local ? LOCAL_CRED_TYPES : CRED_TYPES)] as CredTypeFilterValue[]).map(
+          (option) => ({
+            label: (
+              <span>
+                {t(`creds.types.${option}`)}
+                <span {...stylex.props(styles.count)}>{counts[option]}</span>
+              </span>
+            ),
+            value: option,
+          }),
+        )}
         onChange={(next) => onChange({ ...value, type: next as CredTypeFilterValue })}
       />
       {/* Takes the rest of the row, the search box stretching across it, so

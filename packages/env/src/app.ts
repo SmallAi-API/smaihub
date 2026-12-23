@@ -67,6 +67,7 @@ export const getAppConfig = () => {
       SSRF_ALLOW_PRIVATE_IP_ADDRESS: z.boolean().optional(),
       SSRF_ALLOW_IP_ADDRESS_LIST: z.string().optional(),
 
+      SMAIHUB_PERSONAL_VAULT: z.enum(['local', 'market']).optional(),
       MARKET_BASE_URL: z.string().optional(),
       /**
        * Server-to-server Market endpoint, e.g. a private network address the
@@ -157,6 +158,7 @@ export const getAppConfig = () => {
 
       SSRF_ALLOW_PRIVATE_IP_ADDRESS: process.env.SSRF_ALLOW_PRIVATE_IP_ADDRESS === '1',
       SSRF_ALLOW_IP_ADDRESS_LIST: process.env.SSRF_ALLOW_IP_ADDRESS_LIST,
+      SMAIHUB_PERSONAL_VAULT: process.env.SMAIHUB_PERSONAL_VAULT || undefined,
       MARKET_BASE_URL: process.env.MARKET_BASE_URL,
       MARKET_INTERNAL_URL: process.env.MARKET_INTERNAL_URL?.trim() || undefined,
       MARKET_SKILL_INSTALL_BASE_URL: process.env.MARKET_SKILL_INSTALL_BASE_URL || undefined,

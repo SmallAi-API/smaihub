@@ -27,6 +27,12 @@ class CredsExecutor extends BaseExecutor<typeof CredsApiName> {
   readonly identifier = CredsIdentifier;
   protected readonly apiEnum = CredsApiName;
 
+  callConnectorWithCredential = async (): Promise<BuiltinToolResult> => ({
+    content:
+      'Personal vault connector calls require a server-side conversation. Do not ask for the secret.',
+    success: false,
+  });
+
   checkDeviceCredential = async (): Promise<BuiltinToolResult> => ({
     content: 'Managed computer credentials require a server-side run.',
     success: false,

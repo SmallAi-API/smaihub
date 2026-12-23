@@ -35,7 +35,7 @@ export const buildRequestCredsInputResult = (
         `Do NOT call requestCredsInput again for this key, and do NOT ask the user to paste the secret into the chat. There is no reopenable card for this call: once the approval resolves, the pending credential card is gone. The only working path is manual entry:\n` +
         `Ask the user to add the credential manually: Settings → Credentials, key "${args.key}"` +
         `${args.name ? ` ("${args.name}")` : ''} — values stay encrypted and never reach this chat.\n` +
-        `After the user confirms it is saved, verify with injectCredsToSandbox or a read-only credential lookup instead of calling requestCredsInput again.`,
+        `After the user confirms it is saved, check the available credentials instead of calling requestCredsInput again.`,
       error: {
         message: `Credential not found: ${args.key}`,
         type: 'CredentialNotFound',

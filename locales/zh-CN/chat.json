@@ -2315,6 +2315,7 @@
   "plus.vault.loading": "加载中…",
   "plus.vault.new": "新建凭证…",
   "plus.vault.sharedBy": "{{name}} 共享",
+  "plus.vault.storageOnly": "仅供保存",
   "plus.vault.title": "保险库",
   "plus.vault.workspace": "工作区",
   "privateAgentLink.desc": "这是你的私人助理，其他成员打不开这个链接。发布到工作区后就能分享。",

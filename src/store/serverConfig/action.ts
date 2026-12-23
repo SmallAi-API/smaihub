@@ -34,6 +34,7 @@ export const applyRuntimeConfig = (data: GlobalRuntimeConfig): Partial<ServerCon
     serverConfig: data.serverConfig,
     serverConfigInit: true,
     serverConfigLoaded: true,
+    vaultSource: data.serverConfig.enablePersonalVault ? 'local' : 'market',
   };
 };
 
@@ -64,7 +65,11 @@ export class ServerConfigActionImpl {
       {
         onError: () => {
           setDesktopBusinessFeaturesFlag(false);
-          this.#set({ serverConfigInit: true }, false, 'initServerConfigFallback');
+          this.#set(
+            { serverConfigInit: true, vaultSource: null },
+            false,
+            'initServerConfigFallback',
+          );
         },
         onSuccess: (data) => {
           this.#set(applyRuntimeConfig(data), false, 'initServerConfig');

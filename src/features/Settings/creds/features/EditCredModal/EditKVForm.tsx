@@ -1,7 +1,7 @@
 'use client';
 
 import { type UserCredSummary } from '@lobechat/types';
-import { Button, Flexbox, Input, Spin } from '@lobehub/ui';
+import { Button, Flexbox, Input, Spin, Text } from '@lobehub/ui';
 import { Form, useForm } from '@lobehub/ui/form';
 import { useMutation } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
@@ -9,15 +9,17 @@ import { useTranslation } from 'react-i18next';
 
 import { usePermission } from '@/hooks/usePermission';
 
+import { personalWriteErrorKey } from '../credError';
 import CredFormFooter from '../CredFormFooter';
 import { CredUsageField } from '../CredUsageField';
+import { type KVFormValues } from '../kvPairs';
 import KVPairsField from '../KVPairsField';
-import { type CredsApi } from '../useCredsApi';
+import { type VaultApi } from '../useCredsApi';
 import { buildKVUpdateInput } from './kvUpdateInput';
 
 interface EditKVFormProps {
   cred: UserCredSummary;
-  credsApi: CredsApi;
+  credsApi: VaultApi;
   onCancel: () => void;
   onSuccess: () => void;
   /**
@@ -27,22 +29,25 @@ interface EditKVFormProps {
   writeOnly?: boolean;
 }
 
-interface FormValues {
-  description?: string;
-  kvPairs: Array<{ key: string; value: string }>;
-  name: string;
-}
-
-const EditKVForm: FC<EditKVFormProps> = ({ cred, credsApi, onCancel, onSuccess, writeOnly }) => {
+const EditKVForm: FC<EditKVFormProps> = ({
+  cred,
+  credsApi,
+  onCancel,
+  onSuccess,
+  writeOnly: hidden,
+}) => {
+  const writeOnly = credsApi.local || hidden;
+  const type = cred.type === 'kv-header' ? 'kv-header' : 'kv-env';
   const { t } = useTranslation('setting');
   const { allowed: canManageCredentials } = usePermission('manage_provider_key');
-  const form = useForm<FormValues>({ onSubmit: (values) => handleSubmit(values) });
+  const form = useForm<KVFormValues>({ onSubmit: (values) => handleSubmit(values) });
+  const [validationError, setValidationError] = useState<string>();
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch decrypted values on mount
   useEffect(() => {
     const fetchDecryptedValues = async () => {
-      if (writeOnly) {
+      if (credsApi.local || writeOnly) {
         form.setValues({
           description: cred.description,
           kvPairs: [{ key: '', value: '' }],
@@ -91,20 +96,25 @@ const EditKVForm: FC<EditKVFormProps> = ({ cred, credsApi, onCancel, onSuccess, 
   }, [canManageCredentials, cred.id, cred.name, cred.description, credsApi, form, writeOnly]);
 
   const updateMutation = useMutation({
-    mutationFn: async (values: FormValues) => {
-      if (!canManageCredentials) return;
-
-      await credsApi.client.update.mutate(buildKVUpdateInput(cred.id, values, writeOnly));
+    gcTime: 0,
+    mutationFn: async (input: Parameters<typeof credsApi.client.update.mutate>[0]) => {
+      await credsApi.client.update.mutate(input);
     },
     onSuccess: () => {
       onSuccess();
     },
   });
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = (values: KVFormValues) => {
     if (!canManageCredentials) return;
 
-    updateMutation.mutate(values);
+    const input = buildKVUpdateInput(cred.id, values, writeOnly, type);
+    if ('error' in input) {
+      setValidationError(t(input.error, { row: input.row }));
+      return;
+    }
+    setValidationError(undefined);
+    updateMutation.mutate(input);
   };
 
   if (isLoading) {
@@ -124,11 +134,21 @@ const EditKVForm: FC<EditKVFormProps> = ({ cred, credsApi, onCancel, onSuccess, 
       <KVPairsField
         disabled={!canManageCredentials}
         hint={writeOnly ? t('creds.writeOnly.editHint') : undefined}
-        type={cred.type as 'kv-env' | 'kv-header'}
+        type={type}
       />
 
       <CredUsageField disabled={!canManageCredentials} />
 
+      {validationError ? (
+        <Text role="alert" type={'danger'}>
+          {validationError}
+        </Text>
+      ) : (
+        credsApi.local &&
+        updateMutation.isError && (
+          <Text type={'danger'}>{t(personalWriteErrorKey(updateMutation.error))}</Text>
+        )
+      )}
       <CredFormFooter>
         <Button variant="secondary" onClick={onCancel}>
           {t('creds.form.cancel')}

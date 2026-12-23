@@ -15,7 +15,7 @@ vi.mock('@lobechat/const', async (importOriginal) => ({
 
 vi.mock('@/hooks/useQueryRoute', () => ({ useQueryRoute: () => ({ push: vi.fn() }) }));
 
-vi.mock('@/hooks/useScopedCreds', () => ({ useCredsForContext: mockListForContext }));
+vi.mock('@/hooks/useScopedCreds', () => ({ useMarketCredsForContext: mockListForContext }));
 
 vi.mock('@/store/agent', () => ({
   useAgentStore: (selector: (s: unknown) => unknown) => selector({}),

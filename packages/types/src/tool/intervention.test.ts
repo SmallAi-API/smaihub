@@ -25,6 +25,12 @@ describe('classifyToolInterventionPresentation', () => {
   });
 
   it('keeps the secure credential form an approval that only its card can resolve', () => {
+    expect(
+      classifyToolInterventionPresentation('lobe-creds', 'callConnectorWithCredential'),
+    ).toEqual({
+      interactionKind: 'tool_approval',
+      surface: 'form',
+    });
     expect(classifyToolInterventionPresentation('lobe-creds', 'requestCredsInput')).toEqual({
       interactionKind: 'tool_approval',
       surface: 'form',

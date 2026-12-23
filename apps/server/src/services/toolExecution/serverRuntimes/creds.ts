@@ -11,6 +11,8 @@ import {
   checkDeviceCredential,
 } from '@/server/services/managedDeviceCredential/tools';
 import type { MarketService } from '@/server/services/market';
+import { PersonalVaultService } from '@/server/services/personalVault/credentials';
+import { usesPersonalVault } from '@/server/services/personalVault/source';
 import {
   getSandboxProviderKind,
   MarketSandboxProvider,
@@ -290,6 +292,56 @@ export const credsRuntime: ServerRuntimeRegistration = {
       workspaceId,
     );
 
+    if (usesPersonalVault(workspaceId)) {
+      if (!context.serverDB || context.agentShareVisitor)
+        throw new Error('Personal vault unavailable');
+      const vault = new PersonalVaultService(context.serverDB, context.userId);
+      const denied = async (): Promise<never> => {
+        throw new Error('Personal credentials cannot be sent to a sandbox or device.');
+      };
+      // OAuth still belongs to the official service. Resolve it only for an explicit OAuth action.
+      const oauth = async () => {
+        const settings = await new UserModel(context.serverDB!, context.userId!).getUserSettings();
+        return new ServerCredsService(
+          createSandboxMarketService(
+            context,
+            (settings?.market as { accessToken?: string } | undefined)?.accessToken,
+            undefined,
+            undefined,
+          ),
+        );
+      };
+      const service: ICredsService = {
+        getByKey: denied,
+        getOAuthAuthorizeUrl: async (...args) => (await oauth()).getOAuthAuthorizeUrl(...args),
+        getOAuthConnectionStatus: async (...args) =>
+          (await oauth()).getOAuthConnectionStatus(...args),
+        injectCreds: denied,
+        listCreds: vault.list,
+      };
+      const unavailable = async () => ({
+        content:
+          'This action is unavailable for personal vault credentials. Do not request a secret in chat.',
+        success: false,
+      });
+      return Object.assign(
+        new CredsExecutionRuntime(service, {
+          sandboxReachable: false,
+          topicId: context.topicId,
+          userId: context.userId,
+        }),
+        {
+          authorizeDeviceCredential: unavailable,
+          callConnectorWithCredential: async (args: unknown) => {
+            const { executeConnector } = await import('@/server/services/personalVault/connector');
+            return executeConnector(context, args);
+          },
+          checkDeviceCredential: unavailable,
+          injectCredsToSandbox: unavailable,
+        },
+      );
+    }
+
     // Read market accessToken from DB so server-side creds runtime can authenticate.
     let accessToken: string | undefined;
     if (context.serverDB) {
@@ -353,6 +405,10 @@ export const credsRuntime: ServerRuntimeRegistration = {
         userId: context.userId,
       }),
       {
+        callConnectorWithCredential: async () => ({
+          content: 'Personal credential unavailable in this scope.',
+          success: false,
+        }),
         authorizeDeviceCredential: (args: unknown) => authorizeDeviceCredential(context, args),
         checkDeviceCredential: (args: { key: string }) => checkDeviceCredential(context, args),
       },

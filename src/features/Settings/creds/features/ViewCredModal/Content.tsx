@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import SkeletonBar from '@/components/Skeleton/Bar';
 
 import { confirmCredModal } from '../confirmCredModal';
-import { type CredsApi } from '../useCredsApi';
+import { type VaultApi } from '../useCredsApi';
 
 // The theme's card border (light: colorFill, dark: colorFillSecondary), the
 // line Surface draws; colorBorderSecondary vanishes on a dark modal.
@@ -146,7 +146,7 @@ export interface ViewCredModalContentProps {
   /** Whether a key-value item's stored values may be decrypted and shown. */
   canReadValues?: boolean;
   cred: UserCredSummary;
-  credsApi: CredsApi;
+  credsApi: VaultApi;
   /** Host-specific fields after the item's own, e.g. the workspace visibility and owner. */
   extraItems?: CredDetailItem[];
   /** Removes the item after a confirmation; no Remove button when omitted. */
@@ -182,13 +182,14 @@ const ViewCredModalContent: FC<ViewCredModalContentProps> = ({
   const { t } = useTranslation('setting');
   const { close } = useModalContext();
   const isKV = cred.type === 'kv-env' || cred.type === 'kv-header';
-  const showValues = isKV && canReadValues;
+  const showValues = !credsApi.local && isKV && canReadValues;
   // Plaintext is decrypted only once the viewer asks for it, not on open.
   const [revealed, setRevealed] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     enabled: showValues && revealed,
-    queryFn: () => credsApi.client.get.query({ decrypt: true, id: cred.id }),
+    queryFn: () =>
+      credsApi.local ? null : credsApi.client.get.query({ decrypt: true, id: cred.id }),
     queryKey: ['cred-plaintext', cred.id],
   });
 
@@ -303,7 +304,14 @@ const ViewCredModalContent: FC<ViewCredModalContentProps> = ({
           )}
           {actions.filter((action) => action.danger).map(renderAction)}
         </Flexbox>
-        <Flexbox horizontal align={'center'} gap={8} style={{ marginInlineStart: 'auto' }}>
+        <Flexbox
+          horizontal
+          align={'center'}
+          gap={8}
+          justify={'flex-end'}
+          style={{ marginInlineStart: 'auto' }}
+          wrap={'wrap'}
+        >
           {actions.filter((action) => !action.danger).map(renderAction)}
           {onEdit && (
             <Button variant={'secondary'} onClick={handleEdit}>

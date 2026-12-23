@@ -12,6 +12,7 @@ export interface CredentialFact {
   /** Present only for a workspace's merged view: who the credential belongs to. */
   ownerDisplayName?: string;
   ownerType?: 'organization' | 'user';
+  source?: 'local';
   type: CredType;
 }
 
@@ -26,6 +27,7 @@ export interface CredentialFact {
  */
 export interface FrozenCredentialFacts {
   credentials: CredentialFact[];
+  source?: 'local';
   /**
    * The scope the list was read in. Inside a workspace an agent only sees the
    * workspace's shared credentials, so a snapshot taken in another scope must

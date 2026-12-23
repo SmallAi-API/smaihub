@@ -10,11 +10,20 @@ import {
 
 const { mockUseClientDataSWR } = vi.hoisted(() => ({ mockUseClientDataSWR: vi.fn() }));
 
+vi.mock('@/business/client/hooks/useActiveWorkspaceId', () => ({
+  useActiveWorkspaceId: () => undefined,
+}));
+vi.mock('@/store/user', () => ({ useUserStore: () => 'owner' }));
+vi.mock('@/store/user/selectors', () => ({ userProfileSelectors: { userId: vi.fn() } }));
+const config = vi.hoisted(() => ({ source: 'local' as 'local' | 'market' | null | undefined }));
+vi.mock('@/store/serverConfig', () => ({ useServerConfigStore: () => config.source }));
+
 vi.mock('@/libs/swr', () => ({ mutate: vi.fn(), useClientDataSWR: mockUseClientDataSWR }));
 vi.mock('@/libs/trpc/client', () => ({ lambdaClient: {} }));
 
 describe('useScopedCreds', () => {
   beforeEach(() => {
+    config.source = 'local';
     mockUseClientDataSWR.mockReset();
     mockUseClientDataSWR.mockReturnValue({ data: undefined, isLoading: false });
   });
@@ -26,9 +35,19 @@ describe('useScopedCreds', () => {
     renderHook(() => useCredsForContext());
 
     expect(mockUseClientDataSWR).toHaveBeenCalledWith(
-      [CREDS_FOR_CONTEXT_SWR_KEY],
+      [CREDS_FOR_CONTEXT_SWR_KEY, 'owner', 'local'],
       expect.any(Function),
     );
+  });
+
+  it('never falls back to a Market read when config is pending or failed', () => {
+    config.source = undefined;
+    const { result, rerender } = renderHook(() => useCredsForContext());
+    expect(result.current.isLoading).toBe(true);
+    config.source = null;
+    rerender();
+    expect(result.current.error).toBeDefined();
+    expect(mockUseClientDataSWR.mock.calls.every(([key]) => key === null)).toBe(true);
   });
 
   it('skips the run-scope fetch when disabled', () => {
@@ -41,7 +60,7 @@ describe('useScopedCreds', () => {
     renderHook(() => usePersonalCreds());
 
     expect(mockUseClientDataSWR).toHaveBeenCalledWith(
-      [PERSONAL_CREDS_SWR_KEY],
+      [PERSONAL_CREDS_SWR_KEY, 'owner'],
       expect.any(Function),
     );
   });

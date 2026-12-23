@@ -201,7 +201,9 @@ export const classifyToolInterventionPresentation = (
   // action would skip secret entry or the review of the exact device grant.
   if (
     identifier === 'lobe-creds' &&
-    (apiName === 'requestCredsInput' || apiName === 'authorizeDeviceCredential')
+    (apiName === 'requestCredsInput' ||
+      apiName === 'authorizeDeviceCredential' ||
+      apiName === 'callConnectorWithCredential')
   ) {
     return { interactionKind: 'tool_approval', surface: 'form' };
   }

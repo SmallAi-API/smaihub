@@ -327,6 +327,8 @@ export interface BuiltinToolResolveContext {
      */
     unsupportedMessageApis?: string[];
   };
+  /** Local secrets can only be used from an interactive personal server chat. */
+  credentialSource?: 'market' | 'local' | 'local-client' | 'oauth-only';
   /**
    * Where this run executes, derived from the resolved `ExecutionPlan`. The
    * routed desktop-local target stays `local`; other plans mirror their `kind`

@@ -306,36 +306,44 @@ describe('AiAgentService.execAgent - resumeApproval', () => {
   };
 
   describe('decision=approved', () => {
-    it.each(['approved', 'rejected'] as const)(
-      'carries a device credential into the continuing run only if approved: %s',
-      async (decision) => {
-        const ref = { credentialId: 17, deviceId: 'managed-a', key: 'build', workspaceId: null };
-        mockFindMessagePlugin.mockResolvedValue({
-          ...pendingToolPlugin,
-          apiName: 'authorizeDeviceCredential',
-          arguments: JSON.stringify(ref),
-          identifier: 'lobe-creds',
-          intervention: { operationId: 'op-parked', status: 'pending' },
-          userId: 'user-1',
-        });
-        mockMergeOperationMetadata.mockResolvedValue(true);
-        mockCreateOperation.mockImplementationOnce(async ({ onOperationCreated }) => {
-          await onOperationCreated('op-next');
-          return { autoStarted: true, operationId: 'op-next', success: true };
-        });
-        await service.execAgent({
-          ...baseParams,
-          resumeApproval: { ...approvedResumeInput(), decision },
-        });
-        if (decision === 'approved') {
-          expect(mockMergeOperationMetadata).toHaveBeenCalledWith('op-next', {
-            managedCredentialApprovals: [ref],
+    const ref = { credentialId: 17, deviceId: 'managed-a', key: 'build', workspaceId: null };
+    const source = {
+      sourceOperationId: 'op-parked',
+      toolCallId: 'call_xyz',
+      toolMessageId: 'tool-msg-1',
+    };
+    for (const [apiName, metadata] of [
+      ['authorizeDeviceCredential', { managedCredentialApprovals: [ref] }],
+      ['callConnectorWithCredential', { personalVaultSources: [source] }],
+    ] as const) {
+      it.each(['approved', 'rejected'] as const)(
+        `binds only approved ${apiName} calls to the continuing run (%s)`,
+        async (decision) => {
+          mockFindMessagePlugin.mockResolvedValue({
+            ...pendingToolPlugin,
+            apiName,
+            arguments: JSON.stringify(ref),
+            identifier: 'lobe-creds',
+            intervention: { operationId: 'op-parked', status: 'pending' },
+            userId: 'user-1',
           });
-        } else {
-          expect(mockMergeOperationMetadata).not.toHaveBeenCalled();
-        }
-      },
-    );
+          mockMergeOperationMetadata.mockResolvedValue(true);
+          mockCreateOperation.mockImplementationOnce(async ({ onOperationCreated }) => {
+            await onOperationCreated('op-next');
+            return { autoStarted: true, operationId: 'op-next', success: true };
+          });
+          await service.execAgent({
+            ...baseParams,
+            resumeApproval: { ...approvedResumeInput(), decision },
+          });
+          if (decision === 'approved') {
+            expect(mockMergeOperationMetadata).toHaveBeenCalledWith('op-next', metadata);
+          } else {
+            expect(mockMergeOperationMetadata).not.toHaveBeenCalled();
+          }
+        },
+      );
+    }
 
     it('persists intervention=approved and seeds initialContext for human_approved_tool', async () => {
       await service.execAgent({

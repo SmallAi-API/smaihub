@@ -2315,6 +2315,7 @@
   "plus.vault.loading": "Loading…",
   "plus.vault.new": "New credential…",
   "plus.vault.sharedBy": "Shared by {{name}}",
+  "plus.vault.storageOnly": "Storage only",
   "plus.vault.title": "Vault",
   "plus.vault.workspace": "Workspace",
   "privateAgentLink.desc": "This is your private agent, so other members can't open the link. Publish it to the workspace to share it.",

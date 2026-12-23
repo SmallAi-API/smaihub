@@ -2087,6 +2087,7 @@ export default {
   'plus.vault.loading': 'Loading…',
   'plus.vault.new': 'New credential…',
   'plus.vault.sharedBy': 'Shared by {{name}}',
+  'plus.vault.storageOnly': 'Storage only',
   'plus.vault.title': 'Vault',
   'plus.vault.workspace': 'Workspace',
   'plus.title': 'Add',

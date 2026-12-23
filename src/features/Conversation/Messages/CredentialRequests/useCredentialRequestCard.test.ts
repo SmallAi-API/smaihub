@@ -25,7 +25,7 @@ vi.mock('@/features/Settings/creds/features/useCredsApi', () => ({
 }));
 vi.mock('@/hooks/useScopedCreds', () => ({
   refreshScopedCreds: vi.fn(),
-  useCredsForContext: () => ({ data: mocks.creds }),
+  useMarketCredsForContext: () => ({ data: mocks.creds }),
 }));
 vi.mock('@/hooks/useTopicCredentialRequests', () => ({
   refreshTopicCredentialRequests: mocks.refresh,

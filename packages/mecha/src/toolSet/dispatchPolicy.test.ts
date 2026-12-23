@@ -11,6 +11,7 @@ describe('per-agent vault access', () => {
   it.each([
     ['lobe-creds', 'injectCredsToSandbox', { keys: ['allowed', 'private'] }],
     ['lobe-creds', 'requestCredsInput', { key: 'private' }],
+    ['lobe-creds', 'callConnectorWithCredential', { key: 'private', arguments: {} }],
     ['lobe-creds', 'checkDeviceCredential', { key: 'private' }],
     ['lobe-creds', 'authorizeDeviceCredential', { key: 'private' }],
     ['lobe-local-system', 'runCommand', { command: 'echo ok', credentialKey: 'private' }],

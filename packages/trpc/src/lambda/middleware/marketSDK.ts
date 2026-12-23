@@ -33,6 +33,10 @@ export const marketSDK = trpc.middleware(async (opts) => {
   });
 });
 
+/** The same access policy applies to procedures which select their Market source lazily. */
+export const hasMarketAuth = (ctx: ContextWithMarketUserInfo) =>
+  isTrustedClientEnabled() || !!ctx.marketAccessToken || !!ctx.marketUserInfo;
+
 /**
  * Middleware that requires authentication for Market API access.
  * This middleware ensures that either accessToken or marketUserInfo is available.
@@ -42,18 +46,7 @@ export const marketSDK = trpc.middleware(async (opts) => {
  * Throws UNAUTHORIZED error if neither authentication method is available.
  */
 export const requireMarketAuth = trpc.middleware(async (opts) => {
-  // If trusted client is enabled, skip authentication check
-  if (isTrustedClientEnabled()) {
-    return opts.next();
-  }
-
-  const ctx = opts.ctx as ContextWithMarketUserInfo;
-
-  // Check if any authentication is available
-  const hasAccessToken = !!ctx.marketAccessToken;
-  const hasUserInfo = !!ctx.marketUserInfo;
-
-  if (!hasAccessToken && !hasUserInfo) {
+  if (!hasMarketAuth(opts.ctx as ContextWithMarketUserInfo)) {
     const { TRPCError } = await import('@trpc/server');
     throw new TRPCError({
       code: 'UNAUTHORIZED',

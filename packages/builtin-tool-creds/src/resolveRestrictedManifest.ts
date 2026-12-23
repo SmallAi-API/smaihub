@@ -1,15 +1,42 @@
 import { ChannelApiName } from '@lobechat/const';
-import type { BuiltinRestrictedManifestResolver } from '@lobechat/types';
+import type { BuiltinManifestResolver, BuiltinRestrictedManifestResolver } from '@lobechat/types';
 
 import { CredsManifest } from './manifest';
-import { buildCredsSystemPrompt } from './systemRole';
+import { buildCredsSystemPrompt, personalCredsPrompt } from './systemRole';
 import { CredsApiName } from './types';
 
-/** What an unattended run keeps: every API but the secure form, which waits for a person. */
+const oauthApis = new Set<string>([
+  CredsApiName.connectComposioService,
+  CredsApiName.initiateOAuthConnect,
+]);
+
+/** Specialize a copy. The registry still owns the full set for authorization checks. */
+export const resolveCredsManifest: BuiltinManifestResolver = ({ credentialSource = 'market' }) => {
+  const market = credentialSource === 'market';
+  return {
+    ...CredsManifest,
+    api: CredsManifest.api.filter(({ name }) =>
+      market
+        ? name !== CredsApiName.callConnectorWithCredential
+        : oauthApis.has(name) ||
+          (name === CredsApiName.requestCredsInput && credentialSource !== 'oauth-only') ||
+          (name === CredsApiName.callConnectorWithCredential && credentialSource === 'local'),
+    ),
+    systemRole: market
+      ? buildCredsSystemPrompt('form', false)
+      : personalCredsPrompt(credentialSource),
+  };
+};
+
+/** Unattended calls never collect secrets or request a binding. */
 const unattendedApiNames = new Set<string>(
   CredsManifest.api
     .map((api) => api.name)
-    .filter((name) => name !== CredsApiName.requestCredsInput),
+    .filter(
+      (name) =>
+        name !== CredsApiName.requestCredsInput &&
+        name !== CredsApiName.callConnectorWithCredential,
+    ),
 );
 
 const matchesExactApiSet = (apiNames: readonly string[], expected: ReadonlySet<string>) => {
@@ -28,8 +55,10 @@ export const resolveCredsRestrictedManifest: BuiltinRestrictedManifestResolver =
   channelApis,
   restriction,
 }) => {
-  if (restriction !== 'unattended' || !matchesExactApiSet(allowedApiNames, unattendedApiNames))
-    return undefined;
+  if (restriction !== 'unattended') return undefined;
+  if (matchesExactApiSet(allowedApiNames, oauthApis))
+    return resolveCredsManifest({ credentialSource: 'oauth-only' }) ?? undefined;
+  if (!matchesExactApiSet(allowedApiNames, unattendedApiNames)) return undefined;
 
   return {
     ...CredsManifest,

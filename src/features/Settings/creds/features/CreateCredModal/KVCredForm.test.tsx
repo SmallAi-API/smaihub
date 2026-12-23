@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type CredsApi } from '../useCredsApi';
+import { type CredsApi, type localCredsApi } from '../useCredsApi';
 import KVCredForm from './KVCredForm';
 
 const renderForm = (props: Partial<Parameters<typeof KVCredForm>[0]>) => {
@@ -34,6 +34,19 @@ const fillAndSubmit = async (name?: string) => {
 };
 
 describe('KVCredForm', () => {
+  it('reports an unavailable local encryption key without printing server details', async () => {
+    const error = Object.assign(new Error('synthetic private details'), {
+      data: { code: 'PRECONDITION_FAILED' },
+    });
+    const client = {
+      createKV: { mutate: vi.fn().mockRejectedValue(error) },
+    } as unknown as typeof localCredsApi.client;
+    renderForm({ credsApi: { client, local: true, createVisibility: undefined } });
+    await fillAndSubmit('Example');
+    expect(await screen.findByText('creds.local.encryptionUnavailable')).toBeDefined();
+    expect(screen.queryByText(error.message)).toBeNull();
+  });
+
   it('lets the server derive the key when the person creates a credential', async () => {
     const mutate = renderForm({});
     await fillAndSubmit('OpenAI');

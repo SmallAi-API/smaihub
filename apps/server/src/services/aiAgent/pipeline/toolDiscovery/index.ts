@@ -60,6 +60,7 @@ import { resolveUnsupportedMessageApis } from '@/server/services/bot/platforms/m
 import { deviceGateway } from '@/server/services/deviceGateway';
 import { isMcpAppsEnabled } from '@/server/services/mcp/featureGate';
 import { buildPluginMcpParams } from '@/server/services/mcp/pluginParams';
+import { usesPersonalVault } from '@/server/services/personalVault/source';
 
 import { buildAllowedBuiltinTools } from '../../deviceToolRegistry';
 import { applyFrozenEvalManifests } from '../../evalGate/frozenManifests';
@@ -672,7 +673,20 @@ export const discoverTools = async (
     // the bot is not a chat member and has no regular channel tools.
     // The discovery pool below resolves with the same context, so a tool
     // activated mid-run carries the trimmed manifest too.
+    const personalChat =
+      !isBotConversation &&
+      !appContext?.groupId &&
+      !appContext?.isSubAgent &&
+      !shareGate &&
+      !evalConnectorSnapshots &&
+      (!input.requestTrigger || input.requestTrigger === 'chat') &&
+      !['task', 'group', 'group_agent', 'sub_agent'].includes(appContext?.scope ?? '');
     const manifestContext: BuiltinToolResolveContext = {
+      credentialSource: usesPersonalVault(deps.workspaceId)
+        ? personalChat
+          ? 'local'
+          : 'oauth-only'
+        : 'market',
       ...(botContext?.platform && {
         botPlatform: {
           id: botContext.platform,
@@ -809,6 +823,7 @@ export const discoverTools = async (
     const enabled = toolsResult.enabledToolIds ?? [];
     if (
       !shareGate &&
+      manifestContext.credentialSource !== 'oauth-only' &&
       !boundConnectorIds.has(CredsIdentifier) &&
       (enabled.includes(CredsIdentifier) ||
         (!evalConnectorSnapshots &&

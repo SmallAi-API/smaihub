@@ -1,4 +1,16 @@
 export const deviceToolMessages = {
+  'builtins.lobe-creds.apiName.callConnectorWithCredential': 'Use a personal credential once',
+  'builtins.lobe-creds.vault.notice':
+    'The server will send the saved headers to this address for one MCP tool call. Only approve a service you trust. Unused approval expires in 5 minutes.',
+  'builtins.lobe-creds.vault.destination': 'Destination',
+  'builtins.lobe-creds.vault.tool': 'Connector and tool',
+  'builtins.lobe-creds.vault.arguments': 'Arguments',
+  'builtins.lobe-creds.vault.approve': 'Allow once and run',
+  'builtins.lobe-creds.vault.reject': 'Reject',
+  'builtins.lobe-creds.vault.loading': 'Checking the request…',
+  'builtins.lobe-creds.vault.unavailable':
+    'Cannot verify this request. Check the credential and installed HTTPS connector in a personal server chat.',
+  'builtins.lobe-creds.vault.failed': 'Approval failed. Review the request again.',
   'builtins.lobe-creds.apiName.authorizeDeviceCredential':
     'Allow commands in this run to use a credential on the selected cloud computer',
   'builtins.lobe-creds.apiName.checkDeviceCredential':

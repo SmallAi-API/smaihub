@@ -4,13 +4,13 @@ import { type UserCredSummary } from '@lobechat/types';
 import { useModalContext } from '@lobehub/ui';
 import { type FC } from 'react';
 
-import { type CredsApi } from '../useCredsApi';
+import { type VaultApi } from '../useCredsApi';
 import EditKVForm from './EditKVForm';
 import EditMetaForm from './EditMetaForm';
 
 export interface EditCredModalContentProps {
   cred: UserCredSummary;
-  credsApi: CredsApi;
+  credsApi: VaultApi;
   onSuccess?: () => void;
   /** Values cannot be read back (see `isWriteOnlyCredRow`); they can only be replaced. */
   writeOnly?: boolean;
@@ -31,11 +31,11 @@ const EditCredModalContent: FC<EditCredModalContentProps> = ({
     close();
   };
 
-  return isKVType ? (
+  return isKVType || credsApi.local ? (
     <EditKVForm
       cred={cred}
       credsApi={credsApi}
-      writeOnly={writeOnly}
+      writeOnly={credsApi.local || writeOnly}
       onCancel={close}
       onSuccess={handleSuccess}
     />

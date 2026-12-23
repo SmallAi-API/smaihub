@@ -1,23 +1,20 @@
-interface KVFormValues {
-  description?: string;
-  kvPairs?: Array<{ key: string; value: string }>;
-  name: string;
-}
+import { type KVFormValues, parseKVPairs } from '../kvPairs';
 
 /**
  * The `update` request for a key-value credential edited in the form.
  *
- * Pairs missing a key or a value are dropped. For a write-only credential the
- * form starts empty, so entering no pair means "keep the stored values": the
- * request then carries no `values` at all, since an empty object would wipe
- * them. Entering any pair replaces the whole set.
+ * Only a completely blank write-only form may omit `values` to keep the
+ * stored credential. Complete replacements always contain the full set.
  */
-export const buildKVUpdateInput = (id: number, values: KVFormValues, writeOnly?: boolean) => {
-  const pairs = Object.fromEntries(
-    (values.kvPairs ?? [])
-      .filter((pair) => pair.key && pair.value)
-      .map((pair) => [pair.key, pair.value]),
-  );
+export const buildKVUpdateInput = (
+  id: number,
+  values: KVFormValues,
+  writeOnly?: boolean,
+  type: 'kv-env' | 'kv-header' = 'kv-env',
+) => {
+  const parsed = parseKVPairs(values.kvPairs, type, true);
+  if ('error' in parsed) return parsed;
+  const pairs = parsed.values;
   const keepValues = writeOnly && Object.keys(pairs).length === 0;
 
   return {

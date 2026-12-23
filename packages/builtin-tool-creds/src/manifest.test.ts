@@ -7,6 +7,10 @@ const policyOf = (name: string) =>
   CredsManifest.api.find((item) => item.name === name)?.humanIntervention;
 
 describe('CredsManifest approval policy', () => {
+  it('requires a new interactive decision for each header binding', () => {
+    expect(policyOf(CredsApiName.callConnectorWithCredential)).toBe('always');
+  });
+
   it('lets device credential authorization follow the approval mode', () => {
     // `always` parks auto-approve runs on a card and blocks the owner's
     // scheduled tasks outright, since no mode can skip it.

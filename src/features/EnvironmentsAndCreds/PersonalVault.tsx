@@ -5,13 +5,15 @@ import { Block, Flexbox, Tooltip } from '@lobehub/ui';
 import * as stylex from '@stylexjs/stylex';
 import { memo, type ReactNode, useState } from 'react';
 
+import { CredsListSkeleton } from '@/components/Skeleton/Settings/tabs/Creds';
 import CreateCredButton from '@/features/Settings/creds/features/CreateCredButton';
 import { createCreateCredModal } from '@/features/Settings/creds/features/CreateCredModal';
 import { type CredFilter } from '@/features/Settings/creds/features/credFilter';
 import CredsList from '@/features/Settings/creds/features/CredsList';
-import { personalCredsApi } from '@/features/Settings/creds/features/useCredsApi';
 import VaultFilterBar from '@/features/Settings/creds/features/VaultFilterBar';
+import { useVaultSelection } from '@/features/Settings/creds/features/VaultSource';
 import { usePermission } from '@/hooks/usePermission';
+import { refreshScopedCreds, useVaultList } from '@/hooks/useScopedCreds';
 import { useMarketAuth } from '@/layout/AuthProvider/MarketAuth';
 
 import { vaultStyles } from './vaultStyles';
@@ -28,16 +30,18 @@ interface PersonalVaultProps {
 const PersonalVault = memo<PersonalVaultProps>(({ headerLeading }) => {
   const { isAuthenticated } = useMarketAuth();
   const { allowed: canManageCredentials, reason } = usePermission('manage_provider_key');
-  const [refreshKey, setRefreshKey] = useState(0);
-  const [filter, setFilter] = useState<CredFilter>({});
-  // Same query and options as CredsList, so the tab counts read its cache.
-  const { data } = personalCredsApi.query.list.useQuery(undefined, { enabled: isAuthenticated });
+  const { api, local, ready, selector } = useVaultSelection();
+  const [filters, setFilters] = useState<{ local?: CredFilter; market?: CredFilter }>({});
+  const source = local ? 'local' : 'market';
+  const filter = filters[source] ?? {};
+  const { data } = useVaultList(local, ready && (local || isAuthenticated));
+  if (!ready) return selector ?? <CredsListSkeleton />;
 
   const handleCreate = (type: CredType) => {
     if (!canManageCredentials) return;
     createCreateCredModal({
-      credsApi: personalCredsApi,
-      onSuccess: () => setRefreshKey((k) => k + 1),
+      credsApi: api,
+      onSuccess: () => void refreshScopedCreds(),
       type,
     });
   };
@@ -48,15 +52,25 @@ const PersonalVault = memo<PersonalVaultProps>(({ headerLeading }) => {
         {headerLeading}
         <Tooltip title={reason}>
           <span>
-            <CreateCredButton disabled={!canManageCredentials} onCreate={handleCreate} />
+            <CreateCredButton
+              disabled={!canManageCredentials || (!local && !isAuthenticated)}
+              local={local}
+              onCreate={handleCreate}
+            />
           </span>
         </Tooltip>
       </Flexbox>
-      {isAuthenticated && (
-        <VaultFilterBar creds={data?.data ?? []} value={filter} onChange={setFilter} />
+      {selector}
+      {(local || isAuthenticated) && (
+        <VaultFilterBar
+          creds={data ?? []}
+          local={local}
+          value={filter}
+          onChange={(next) => setFilters((prev) => ({ ...prev, [source]: next }))}
+        />
       )}
       <Block className={stylex.props(vaultStyles.container).className} variant={'outlined'}>
-        <CredsList filter={filter} key={refreshKey} />
+        <CredsList credsApi={api} filter={filter} key={source} />
       </Block>
     </Flexbox>
   );

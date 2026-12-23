@@ -31,7 +31,11 @@ import {
   resolveClaudeCodeTokenStatus,
 } from '@/helpers/claudeCodeTokenCred';
 import { usePermission } from '@/hooks/usePermission';
-import { refreshScopedCreds, useCredsForContext, usePersonalCreds } from '@/hooks/useScopedCreds';
+import {
+  refreshScopedCreds,
+  useMarketCredsForContext,
+  usePersonalCreds,
+} from '@/hooks/useScopedCreds';
 import { deleteClaudeCodeToken, saveClaudeCodeToken } from '@/services/claudeCodeToken';
 import { densityVars } from '@/styles/densityVars';
 
@@ -401,7 +405,7 @@ const CloudHeterogeneousConfig = memo<CloudHeterogeneousConfigProps>(
       data: contextCreds,
       error: contextError,
       isLoading: isContextLoading,
-    } = useCredsForContext();
+    } = useMarketCredsForContext();
     const allCreds: UserCredSummary[] = personalCreds ?? [];
 
     // A failed lookup is unknown, not missing: offering save/share can't fix it.

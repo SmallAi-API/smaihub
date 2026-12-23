@@ -2,15 +2,17 @@
 
 import { type CredType } from '@lobechat/types';
 import { Flexbox, Tooltip } from '@lobehub/ui';
-import { useState } from 'react';
 
+import { CredsListSkeleton } from '@/components/Skeleton/Settings/tabs/Creds';
 import { usePermission } from '@/hooks/usePermission';
+import { refreshScopedCreds } from '@/hooks/useScopedCreds';
+import { useMarketAuth } from '@/layout/AuthProvider/MarketAuth';
 
 import SettingsPageActions from '../features/SettingsPageActions';
 import CreateCredButton from './features/CreateCredButton';
 import { createCreateCredModal } from './features/CreateCredModal';
 import CredsList from './features/CredsList';
-import { personalCredsApi } from './features/useCredsApi';
+import { useVaultSelection } from './features/VaultSource';
 
 interface PageProps {
   mobile?: boolean;
@@ -18,13 +20,15 @@ interface PageProps {
 
 const Page = ({ mobile }: PageProps) => {
   const { allowed: canManageCredentials, reason } = usePermission('manage_provider_key');
-  const [refreshKey, setRefreshKey] = useState(0);
+  const { api, local, ready, selector } = useVaultSelection();
+  const { isAuthenticated } = useMarketAuth();
+  if (!ready) return selector ?? <CredsListSkeleton />;
 
   const handleCreate = (type: CredType) => {
     if (!canManageCredentials) return;
     createCreateCredModal({
-      credsApi: personalCredsApi,
-      onSuccess: () => setRefreshKey((k) => k + 1),
+      credsApi: api,
+      onSuccess: () => void refreshScopedCreds(),
       type,
     });
   };
@@ -33,7 +37,8 @@ const Page = ({ mobile }: PageProps) => {
     <Tooltip title={reason}>
       <span>
         <CreateCredButton
-          disabled={!canManageCredentials}
+          disabled={!canManageCredentials || (!local && !isAuthenticated)}
+          local={local}
           size={mobile ? 'large' : undefined}
           onCreate={handleCreate}
         />
@@ -47,7 +52,8 @@ const Page = ({ mobile }: PageProps) => {
         <Flexbox horizontal justify={'flex-end'} padding={16}>
           {createButton}
         </Flexbox>
-        <CredsList key={refreshKey} />
+        {selector}
+        <CredsList credsApi={api} key={local ? 'local' : 'market'} />
       </>
     );
   }
@@ -56,7 +62,8 @@ const Page = ({ mobile }: PageProps) => {
   return (
     <>
       <SettingsPageActions>{createButton}</SettingsPageActions>
-      <CredsList key={refreshKey} />
+      {selector}
+      <CredsList credsApi={api} key={local ? 'local' : 'market'} />
     </>
   );
 };

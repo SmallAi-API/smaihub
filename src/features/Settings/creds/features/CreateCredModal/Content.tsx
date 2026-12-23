@@ -4,13 +4,13 @@ import { type CredType } from '@lobechat/types';
 import { useModalContext } from '@lobehub/ui';
 import { type FC } from 'react';
 
-import { type CredsApi } from '../useCredsApi';
+import { type VaultApi } from '../useCredsApi';
 import FileCredForm from './FileCredForm';
 import KVCredForm, { type KVCredPreset } from './KVCredForm';
 import OAuthCredForm from './OAuthCredForm';
 
 export interface CreateCredModalContentProps {
-  credsApi: CredsApi;
+  credsApi: VaultApi;
   /** Fields of the key-value form filled in ahead; only used with a `kv-*` type. */
   kvPreset?: KVCredPreset;
   onSuccess?: () => void;
@@ -31,6 +31,7 @@ const CreateCredModalContent: FC<CreateCredModalContentProps> = ({
     close();
   };
 
+  if (credsApi.local && type !== 'kv-env' && type !== 'kv-header') return null;
   switch (type) {
     case 'kv-env':
     case 'kv-header': {
@@ -45,10 +46,14 @@ const CreateCredModalContent: FC<CreateCredModalContentProps> = ({
       );
     }
     case 'oauth': {
-      return <OAuthCredForm credsApi={credsApi} onCancel={close} onSuccess={handleSuccess} />;
+      return credsApi.local ? null : (
+        <OAuthCredForm credsApi={credsApi} onCancel={close} onSuccess={handleSuccess} />
+      );
     }
     case 'file': {
-      return <FileCredForm credsApi={credsApi} onCancel={close} onSuccess={handleSuccess} />;
+      return credsApi.local ? null : (
+        <FileCredForm credsApi={credsApi} onCancel={close} onSuccess={handleSuccess} />
+      );
     }
     default: {
       return null;

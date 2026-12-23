@@ -149,6 +149,7 @@ interface RunOptions {
   input?: Record<string, unknown>;
   installedPlugins?: unknown[];
   lobehubSkillManifests?: unknown[];
+  personalDb?: unknown;
   shareGate?: unknown;
   workspaceId?: string;
 }
@@ -173,7 +174,7 @@ const run = (options: RunOptions = {}) => {
       connectorToolModel: {
         queryAllByConnectorIds: vi.fn().mockResolvedValue([]),
       },
-      db: {} as never,
+      db: (options.personalDb ?? {}) as never,
       getMarketService: vi.fn().mockResolvedValue({
         getLobehubSkillManifests: vi.fn().mockResolvedValue(options.lobehubSkillManifests ?? []),
         market: {
@@ -750,6 +751,40 @@ describe('discoverTools — group orchestration', () => {
 });
 
 describe('discoverTools — credential snapshot', () => {
+  it('discovers personal facts without a Market account', async () => {
+    const credsList = vi.fn();
+    const row = { key: 'sample', name: 'Sample', type: 'kv-header' };
+    const query = { from: () => query, where: () => query, orderBy: async () => [row] };
+    const result = await run({
+      agentConfig: { plugins: ['lobe-creds'] },
+      credsList,
+      personalDb: { select: () => query },
+    }).promise;
+    await expect(result.credentialFactsPromise).resolves.toMatchObject({
+      credentials: [{ ...row, source: 'local' }],
+      source: 'local',
+    });
+    const manifest = result.toolManifestMap['lobe-creds'];
+    expect(manifest.api.map((api: { name: string }) => api.name)).toEqual([
+      'callConnectorWithCredential',
+      'connectComposioService',
+      'initiateOAuthConnect',
+      'requestCredsInput',
+    ]);
+    expect(manifest.systemRole).not.toContain('injectCredsToSandbox');
+    expect(credsList).not.toHaveBeenCalled();
+  });
+
+  it('does not offer personal binding to a sub-agent', async () => {
+    const result = await run({
+      agentConfig: { plugins: ['lobe-creds'] },
+      appContext: { isSubAgent: true },
+    }).promise;
+    expect(
+      result.toolManifestMap['lobe-creds']?.api.map((api: { name: string }) => api.name) ?? [],
+    ).not.toContain('callConnectorWithCredential');
+    expect(result.credentialFactsPromise).toBeUndefined();
+  });
   it('freezes the credential list when the creds tool is enabled', async () => {
     const credsList = vi.fn().mockResolvedValue({
       data: [
@@ -771,6 +806,13 @@ describe('discoverTools — credential snapshot', () => {
     }).promise;
 
     expect(result.toolsResult.enabledToolIds).toContain('lobe-creds');
+    const workspace = result.toolManifestMap['lobe-creds'];
+    expect(workspace.api.map((api: { name: string }) => api.name)).not.toContain(
+      'callConnectorWithCredential',
+    );
+    expect(workspace.api.map((api: { name: string }) => api.name)).toContain(
+      'injectCredsToSandbox',
+    );
     await expect(result.credentialFactsPromise).resolves.toEqual({
       credentials: [
         {
@@ -790,16 +832,18 @@ describe('discoverTools — credential snapshot', () => {
     const result = await run({
       agentConfig: { plugins: ['lobe-creds'] },
       credsList: vi.fn().mockRejectedValue(new Error('market down')),
+      workspaceId: 'ws-1',
     }).promise;
 
     await expect(result.credentialFactsPromise).resolves.toBeUndefined();
   });
 
-  it('freezes metadata for discovery without enabling the credentials tool', async () => {
+  it('freezes workspace metadata for discovery without enabling the credentials tool', async () => {
     const credsList = vi.fn().mockResolvedValue({ data: [] });
     const result = await run({
       agentConfig: { chatConfig: { toolMode: 'agent' } },
       credsList,
+      workspaceId: 'ws-1',
     }).promise;
 
     expect(result.toolsResult.enabledToolIds).not.toContain('lobe-creds');

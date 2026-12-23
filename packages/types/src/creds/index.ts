@@ -14,7 +14,9 @@ export const filterEnabledCredentials = <T extends { key: string }>(
 
 // ===== Credential Type =====
 
-export type CredType = 'kv-env' | 'kv-header' | 'oauth' | 'file';
+export const PERSONAL_VAULT_TYPES = ['kv-header', 'kv-env'] as const;
+export type PersonalVaultType = (typeof PERSONAL_VAULT_TYPES)[number];
+export type CredType = PersonalVaultType | 'oauth' | 'file';
 
 // ===== Credential Summary (for list display) =====
 
@@ -108,7 +110,7 @@ export interface CreateKVCredRequest {
   description?: string;
   key: string;
   name: string;
-  type: 'kv-env' | 'kv-header';
+  type: PersonalVaultType;
   values: Record<string, string>;
 }
 

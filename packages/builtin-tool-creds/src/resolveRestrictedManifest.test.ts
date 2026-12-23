@@ -1,12 +1,44 @@
 import { describe, expect, it } from 'vitest';
 
 import { CredsManifest } from './manifest';
-import { resolveCredsRestrictedManifest } from './resolveRestrictedManifest';
+import { resolveCredsManifest, resolveCredsRestrictedManifest } from './resolveRestrictedManifest';
 import { buildCredsSystemPrompt, systemPrompt } from './systemRole';
 import { CredsApiName } from './types';
 
 const allApiNames = CredsManifest.api.map((api) => api.name);
-const withoutForm = allApiNames.filter((name) => name !== CredsApiName.requestCredsInput);
+const withoutForm = allApiNames.filter(
+  (name) =>
+    name !== CredsApiName.requestCredsInput && name !== CredsApiName.callConnectorWithCredential,
+);
+
+describe('vault source and tool exposure', () => {
+  const apiNames = (credentialSource: 'market' | 'local' | 'local-client' | 'oauth-only') =>
+    resolveCredsManifest({ credentialSource })
+      ?.api.map((api) => api.name)
+      .sort();
+  const oauth = [CredsApiName.connectComposioService, CredsApiName.initiateOAuthConnect];
+  it('exposes binding only in interactive personal server chats', () => {
+    expect(apiNames('local')).toEqual(
+      [...oauth, CredsApiName.requestCredsInput, CredsApiName.callConnectorWithCredential].sort(),
+    );
+    expect(apiNames('local-client')).toEqual([...oauth, CredsApiName.requestCredsInput].sort());
+    expect(apiNames('oauth-only')).toEqual([...oauth].sort());
+    expect(apiNames('market')).toEqual(
+      allApiNames.filter((name) => name !== CredsApiName.callConnectorWithCredential).sort(),
+    );
+  });
+  it('never offers personal credentials to unattended operations', () => {
+    const manifest = resolveCredsRestrictedManifest({
+      allowedApiNames: oauth,
+      restriction: 'unattended',
+    });
+    expect(manifest?.systemRole).not.toContain('{{CREDS_LIST}}');
+    expect(manifest?.api.map((api) => api.name).sort()).toEqual([...oauth].sort());
+    expect(resolveCredsManifest({ credentialSource: 'market' })?.systemRole).not.toContain(
+      'callConnectorWithCredential',
+    );
+  });
+});
 
 describe('resolveCredsRestrictedManifest', () => {
   it('sends a Channel run to the credential card when the Channel offers it', () => {

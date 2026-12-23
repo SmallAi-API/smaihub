@@ -3,7 +3,7 @@ import urlJoin from 'url-join';
 
 import { CLAUDE_CODE_TOKEN_CRED_KEY } from '@/helpers/claudeCodeTokenCred';
 import { useQueryRoute } from '@/hooks/useQueryRoute';
-import { useCredsForContext } from '@/hooks/useScopedCreds';
+import { useMarketCredsForContext } from '@/hooks/useScopedCreds';
 import { useAgentStore } from '@/store/agent';
 import { agentByIdSelectors } from '@/store/agent/selectors';
 
@@ -31,7 +31,7 @@ export const useHeteroAgentCloudConfig = (agentId: string): HeteroAgentCloudConf
     data: contextCreds,
     error: credsError,
     isLoading: isCredsLoading,
-  } = useCredsForContext(needsCredCheck);
+  } = useMarketCredsForContext(needsCredCheck);
 
   // isConfigured is true when:
   // 1. Running on desktop (local execution, no cloud creds needed), or

@@ -8,11 +8,17 @@ import { useActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspace
 import { useIsWorkspaceViewer } from '@/business/client/hooks/useIsWorkspaceViewer';
 import { createCreateCredModal } from '@/features/Settings/creds/features/CreateCredModal';
 import {
+  localCredsApi,
   personalCredsApi,
   workspaceCredsApi,
 } from '@/features/Settings/creds/features/useCredsApi';
 import { usePermission } from '@/hooks/usePermission';
-import { refreshScopedCreds, useCredsForContext } from '@/hooks/useScopedCreds';
+import {
+  refreshScopedCreds,
+  retryVaultSource,
+  useCredsForContext,
+  useVaultSource,
+} from '@/hooks/useScopedCreds';
 
 import { INSERT_ACTION_TAG_COMMAND } from '../../InputEditor/ActionTag/command';
 import { useChatInputStore } from '../../store';
@@ -31,40 +37,54 @@ export const useVaultMenuItem = (
   const { t } = useTranslation('chat');
   const editor = useChatInputStore((s) => s.editor);
   const workspaceId = useActiveWorkspaceId();
+  const source = useVaultSource();
   const isViewer = useIsWorkspaceViewer();
   const { allowed: canManagePersonal } = usePermission('manage_provider_key');
   // The hook runs only while the menu is open, so the list is fetched on demand.
   const { data, error, isLoading } = useCredsForContext();
 
   return useMemo(() => {
-    const canCreate = workspaceId ? !isViewer : canManagePersonal;
+    const canCreate = workspaceId ? !isViewer : !!source && canManagePersonal;
 
     const credentialItems: ActionDropdownMenuItems = filterEnabledCredentials(
       data ?? [],
       disabledKeys,
-    ).map((cred) => ({
-      extra:
-        cred.ownerType === 'organization' || cred.ownerDisplayName ? (
-          <Text ellipsis fontSize={12} type={'secondary'}>
-            {cred.ownerType === 'organization'
-              ? t('plus.vault.workspace')
-              : t('plus.vault.sharedBy', { name: cred.ownerDisplayName })}
-          </Text>
-        ) : undefined,
-      icon: <Icon icon={KeyRoundIcon} />,
-      key: `credential-${cred.key}`,
-      label: cred.name || cred.key,
-      onClick: () => {
-        close();
-        editor?.focus();
-        editor?.dispatchCommand(INSERT_ACTION_TAG_COMMAND, {
-          category: 'credential',
-          label: cred.name || cred.key,
-          skipIfExists: true,
-          type: cred.key,
-        });
-      },
-    }));
+    ).map((cred) => {
+      const item = {
+        icon: <Icon icon={KeyRoundIcon} />,
+        key: `credential-${cred.key}`,
+        label: cred.name || cred.key,
+      };
+      if (source === 'local' && cred.type === 'kv-env') {
+        return {
+          ...item,
+          disabled: true,
+          extra: t('plus.vault.storageOnly'),
+        };
+      }
+
+      return {
+        ...item,
+        extra:
+          cred.ownerType === 'organization' || cred.ownerDisplayName ? (
+            <Text ellipsis fontSize={12} type={'secondary'}>
+              {cred.ownerType === 'organization'
+                ? t('plus.vault.workspace')
+                : t('plus.vault.sharedBy', { name: cred.ownerDisplayName })}
+            </Text>
+          ) : undefined,
+        onClick: () => {
+          close();
+          editor?.focus();
+          editor?.dispatchCommand(INSERT_ACTION_TAG_COMMAND, {
+            category: 'credential',
+            label: item.label,
+            skipIfExists: true,
+            type: cred.key,
+          });
+        },
+      };
+    });
 
     const statusItems: ActionDropdownMenuItems = isLoading
       ? [{ disabled: true, key: 'vault-loading', label: t('plus.vault.loading') }]
@@ -73,7 +93,7 @@ export const useVaultMenuItem = (
             {
               key: 'vault-load-failed',
               label: t('plus.vault.loadFailed'),
-              onClick: () => void refreshScopedCreds(),
+              onClick: () => void (source === null ? retryVaultSource() : refreshScopedCreds()),
             },
           ]
         : credentialItems.length === 0
@@ -96,9 +116,13 @@ export const useVaultMenuItem = (
       onClick: () => {
         close();
         createCreateCredModal({
-          credsApi: workspaceId ? workspaceCredsApi : personalCredsApi,
+          credsApi: workspaceId
+            ? workspaceCredsApi
+            : source === 'local'
+              ? localCredsApi
+              : personalCredsApi,
           onSuccess: () => void refreshScopedCreds(),
-          type: 'kv-env',
+          type: source === 'local' ? 'kv-header' : 'kv-env',
         });
       },
     };
@@ -119,6 +143,7 @@ export const useVaultMenuItem = (
     error,
     isLoading,
     isViewer,
+    source,
     t,
     workspaceId,
   ]);

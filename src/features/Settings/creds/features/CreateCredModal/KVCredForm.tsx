@@ -9,11 +9,12 @@ import { useTranslation } from 'react-i18next';
 import InlineErrorText from '@/components/InlineErrorText';
 import { type InlineErrorState, toInlineError } from '@/components/InlineErrorText/errorDetail';
 
-import { credErrorKey } from '../credError';
+import { credErrorKey, personalWriteErrorKey } from '../credError';
 import CredFormFooter from '../CredFormFooter';
 import { CredUsageField } from '../CredUsageField';
+import { type KVFormValues, parseKVPairs } from '../kvPairs';
 import KVPairsField from '../KVPairsField';
-import { createExtras, type CredsApi } from '../useCredsApi';
+import { createExtras, type VaultApi } from '../useCredsApi';
 
 /** Fields a caller can fill in ahead, e.g. a GitHub token's key and variable name. */
 export interface KVCredPreset {
@@ -25,18 +26,12 @@ export interface KVCredPreset {
 }
 
 interface KVCredFormProps {
-  credsApi: CredsApi;
+  credsApi: VaultApi;
   disabled?: boolean;
   onCancel: () => void;
   onSuccess: () => void;
   preset?: KVCredPreset;
   type: 'kv-env' | 'kv-header';
-}
-
-interface FormValues {
-  description?: string;
-  kvPairs: Array<{ key: string; value: string }>;
-  name: string;
 }
 
 const KVCredForm: FC<KVCredFormProps> = ({
@@ -48,14 +43,14 @@ const KVCredForm: FC<KVCredFormProps> = ({
   preset,
 }) => {
   const { t } = useTranslation('setting');
-  const form = useForm<FormValues>({
+  const form = useForm<KVFormValues>({
     initialValues: (preset
       ? {
           description: preset.description,
           kvPairs: preset.keys.map((key) => ({ key, value: '' })),
           name: preset.name,
         }
-      : { kvPairs: [{ key: '', value: '' }] }) as FormValues,
+      : { kvPairs: [{ key: '', value: '' }] }) as KVFormValues,
     onSubmit: (values) => handleSubmit(values),
   });
 
@@ -66,45 +61,43 @@ const KVCredForm: FC<KVCredFormProps> = ({
   const [submitError, setSubmitError] = useState<InlineErrorState | null>(null);
 
   const createMutation = useMutation({
-    mutationFn: async (values: FormValues) => {
-      if (disabled) return;
-
-      const kvPairs = values.kvPairs || [];
-      const valuesObj = kvPairs.reduce(
-        (acc, pair) => {
-          if (pair.key && pair.value) {
-            acc[pair.key] = pair.value;
-          }
-          return acc;
-        },
-        {} as Record<string, string>,
-      );
-
+    gcTime: 0,
+    mutationFn: async (
+      input: Pick<KVFormValues, 'description' | 'name'> & {
+        values: Record<string, string>;
+      },
+    ) => {
       await credsApi.client.createKV.mutate({
-        description: values.description,
+        ...input,
         // A preset keeps its fixed key, which skills look the credential up by;
         // otherwise the server derives one from the name.
         key: preset?.key,
-        name: values.name,
         type,
-        values: valuesObj,
         ...createExtras(credsApi),
       });
     },
     onError: (error) => {
-      console.error('[KVCredForm] Create failed:', error);
-      setSubmitError(toInlineError(t(credErrorKey(error, 'creds.errors.createFailed')), error));
+      setSubmitError(
+        credsApi.local
+          ? toInlineError(t(personalWriteErrorKey(error)), undefined)
+          : toInlineError(t(credErrorKey(error, 'creds.errors.createFailed')), error),
+      );
     },
     onSuccess: () => {
       onSuccess();
     },
   });
 
-  const handleSubmit = (values: FormValues) => {
+  const handleSubmit = ({ description, kvPairs, name }: KVFormValues) => {
     if (disabled) return;
 
+    const parsed = parseKVPairs(kvPairs, type);
+    if ('error' in parsed) {
+      setSubmitError(toInlineError(t(parsed.error, { row: parsed.row }), undefined));
+      return;
+    }
     setSubmitError(null);
-    createMutation.mutate(values);
+    createMutation.mutate({ description, name, values: parsed.values });
   };
 
   return (
@@ -116,7 +109,15 @@ const KVCredForm: FC<KVCredFormProps> = ({
         />
       </Form.Field>
 
-      <KVPairsField disabled={disabled} type={type} />
+      <KVPairsField
+        disabled={disabled}
+        type={type}
+        hint={
+          credsApi.local
+            ? t(type === 'kv-env' ? 'creds.local.envHint' : 'creds.local.headerHint')
+            : undefined
+        }
+      />
 
       <CredUsageField disabled={disabled} />
 

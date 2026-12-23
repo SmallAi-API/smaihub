@@ -39,6 +39,8 @@ interface ServerConfigState {
    * server-gated feature reads as disabled.
    */
   serverConfigLoaded: boolean;
+  /** A previous Desktop launch must never choose where secrets are written. null means the live request failed. */
+  vaultSource?: 'local' | 'market' | null;
 }
 
 const initialState: ServerConfigState = {

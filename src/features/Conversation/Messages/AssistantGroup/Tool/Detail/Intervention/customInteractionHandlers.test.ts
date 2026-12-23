@@ -44,6 +44,12 @@ describe('customInteractionHandlers', () => {
 
   describe('approval-backed forms (lobe-creds requestCredsInput)', () => {
     it('renders as a custom form', () => {
+      expect(
+        isApprovalBackedInteraction(CredsIdentifier, CredsApiName.callConnectorWithCredential),
+      ).toBe(true);
+      expect(
+        isCustomInteractionIdentifier(CredsIdentifier, CredsApiName.callConnectorWithCredential),
+      ).toBe(true);
       expect(isApprovalBackedInteraction(CredsIdentifier, CredsApiName.requestCredsInput)).toBe(
         true,
       );

@@ -1,4 +1,5 @@
 import { isDeviceUnlockCredKey } from '@lobechat/const/deviceUnlock';
+import { MARKET_AUTH_REQUIRED_MESSAGE } from '@lobechat/desktop-bridge';
 import type { UserCredSummary } from '@lobechat/types';
 import { MarketAPIError, orgRefToPathSegment } from '@lobehub/market-sdk';
 import { TRPCError } from '@trpc/server';
@@ -9,10 +10,18 @@ import { type CredentialChange, onCredentialChanged } from '@/business/server/cr
 import { withRbacPermission } from '@/business/server/trpc-middlewares/rbacPermission';
 import { cloudWorkspaceAuth } from '@/business/server/trpc-middlewares/workspaceAuth';
 import { AgentModel } from '@/database/models/agent';
-import { publicProcedure, router } from '@/libs/trpc/lambda';
-import { marketUserInfo, requireMarketAuth, serverDatabase } from '@/libs/trpc/lambda/middleware';
+import { authedProcedure, publicProcedure, router } from '@/libs/trpc/lambda';
+import {
+  hasMarketAuth,
+  marketUserInfo,
+  requireMarketAuth,
+  resolveMarketUserContext,
+  serverDatabase,
+} from '@/libs/trpc/lambda/middleware';
 import { MarketService } from '@/server/services/market';
 import { listCredentialFacts } from '@/server/services/market/listCredentialFacts';
+import { listLocalFacts } from '@/server/services/personalVault/credentials';
+import { usesPersonalVault } from '@/server/services/personalVault/source';
 import {
   getSandboxProviderKind,
   MarketSandboxProvider,
@@ -25,6 +34,7 @@ import {
 import { SandboxExecutionBlockedError } from '@/server/services/sandbox/errors';
 import { resolveCredKey } from '@/server/utils/credKey';
 
+import { isPersonSession } from '../_helpers/personSession';
 import { throwSandboxExecutionBlocked } from '../_helpers/sandboxExecutionBlocked';
 import { marketPathParam } from './pathParam';
 
@@ -55,7 +65,7 @@ function mapMarketShareError(error: unknown, fallbackMessage: string): TRPCError
 }
 
 // Creds procedure with market authentication
-const credsProcedure = publicProcedure
+const scopedProcedure = publicProcedure
   .use(serverDatabase)
   // `ctx.workspaceId` from the raw `X-Workspace-Id` header is NOT trustworthy on
   // its own (createLambdaContext copies it verbatim, with no membership check).
@@ -63,7 +73,9 @@ const credsProcedure = publicProcedure
   // `workspaceId` through — demoting it to `undefined` otherwise. `share`,
   // `publish` and `unshare` below target `ctx.workspaceId`; this guarantees
   // they can never reach a workspace the caller doesn't belong to.
-  .use(cloudWorkspaceAuth)
+  .use(cloudWorkspaceAuth);
+
+const credsProcedure = scopedProcedure
   .use(marketUserInfo)
   .use(requireMarketAuth)
   .use(async ({ ctx, next }) => {
@@ -105,6 +117,25 @@ const notifyCredentialChanged = async (
  */
 const shareTarget = (ctx: { workspaceId?: string | null }) =>
   ctx.workspaceId ? { orgId: orgRefToPathSegment({ workspaceId: ctx.workspaceId }) } : {};
+
+// Resolve the Market identity only for an explicit cloud consumer or a Market scope.
+// Use the Desktop sentinel so a Market 401 never prompts a new SMAIHub sign-in.
+const marketAuthRequired = () =>
+  new TRPCError({ code: 'UNAUTHORIZED', message: MARKET_AUTH_REQUIRED_MESSAGE });
+const readMarketContext = async (ctx: Parameters<typeof resolveMarketUserContext>[0]) => {
+  const identity = { ...ctx, ...(await resolveMarketUserContext(ctx)) };
+  if (!hasMarketAuth(identity)) throw marketAuthRequired();
+  const service = new MarketService({
+    accessToken: identity.marketAccessToken,
+    userInfo: identity.marketUserInfo,
+  });
+  try {
+    return { data: await listCredentialFacts(service.market, ctx.workspaceId) };
+  } catch (error) {
+    if (error instanceof MarketAPIError && error.status === 401) throw marketAuthRequired();
+    throw error;
+  }
+};
 
 export const credsRouter = router({
   // Create file credential
@@ -432,6 +463,12 @@ export const credsRouter = router({
           message: 'A device unlock password cannot be injected',
         });
 
+      if (input.agentId && usesPersonalVault(ctx.workspaceId))
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Personal credentials cannot be injected into the Market sandbox',
+        });
+
       // A browser tool can resume after the agent settings changed. Check
       // the actual injection keys again before creating a sandbox.
       if (input.agentId) {
@@ -594,20 +631,16 @@ export const credsRouter = router({
     }
   }),
 
-  // List OAuth connections (for creating OAuth credentials)
-  /**
-   * The credentials an agent run may inject, as the runtime's context rules
-   * see them: inside a verified workspace the workspace's merged organization
-   * view (org-owned creds + members' shared creds), otherwise the caller's
-   * personal creds. Unlike `list`, this is scoped on purpose — it mirrors
-   * `createServerContextFactProviders.listCredentials` so browser-mode and
-   * server-mode runs read the same list.
-   */
-  listForContext: credsProcedure.query(async ({ ctx }) => {
-    const creds = await listCredentialFacts(ctx.marketService.market, ctx.workspaceId);
-    log('listForContext success: %d credentials (workspace=%s)', creds.length, ctx.workspaceId);
-    return { data: creds };
-  }),
+  listMarketForContext: scopedProcedure.query(({ ctx }) => readMarketContext(ctx)),
+
+  listForContext: authedProcedure
+    .use(serverDatabase)
+    .use(cloudWorkspaceAuth)
+    .query(async ({ ctx }) => {
+      if (!usesPersonalVault(ctx.workspaceId)) return readMarketContext(ctx);
+      if (!isPersonSession(ctx)) throw new TRPCError({ code: 'FORBIDDEN' });
+      return { data: await listLocalFacts(ctx.serverDB, ctx.userId) };
+    }),
 
   listOAuthConnections: credsManageProcedure.query(async ({ ctx }) => {
     log('listOAuthConnections called');

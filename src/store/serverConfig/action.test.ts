@@ -80,6 +80,21 @@ describe('ServerConfigAction', () => {
       expect(state.featureFlags).toBeDefined();
       expect(state.canAccessDevDock).toBe(true);
       expect(state.serverConfigLoaded).toBe(true);
+      expect(state.vaultSource).toBe('market');
+    });
+
+    it('takes the local vault from a live server and disables writes on a later failure', () => {
+      const store = initServerConfigStore({});
+      mockSWRData = {
+        ...mockGlobalConfig,
+        serverConfig: { ...mockGlobalConfig.serverConfig, enablePersonalVault: true },
+      };
+      store.getState().useInitServerConfig();
+      expect(store.getState().vaultSource).toBe('local');
+      mockSWRData = undefined;
+      mockSWRError = new Error('network');
+      store.getState().useInitServerConfig();
+      expect(store.getState().vaultSource).toBeNull();
     });
 
     it('should mark server config as initialized when the fetch fails', () => {

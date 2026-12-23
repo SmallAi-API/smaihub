@@ -20,6 +20,7 @@ export interface CredsApi {
    * creator. Unset for personal credentials.
    */
   createVisibility?: 'private' | 'public';
+  local?: false;
   query: typeof lambdaQuery.market.creds;
   /** Workspace bindings only: publish a workspace credential or take it back. */
   setVisibility?: (id: number, visibility: 'private' | 'public') => Promise<unknown>;
@@ -29,7 +30,7 @@ export interface CredsApi {
  * Extra create-request fields for the binding — `workspaceCreds` accepts a
  * `visibility`; the personal `market.creds` takes none.
  */
-export const createExtras = (credsApi: CredsApi) =>
+export const createExtras = (credsApi: VaultApi) =>
   credsApi.createVisibility ? { visibility: credsApi.createVisibility } : {};
 
 /** The personal `market.creds` binding. */
@@ -37,6 +38,14 @@ export const personalCredsApi: CredsApi = {
   client: lambdaClient.market.creds,
   query: lambdaQuery.market.creds,
 };
+
+export const localCredsApi = {
+  client: lambdaClient.personalCreds,
+  local: true,
+  createVisibility: undefined,
+} as const;
+
+export type VaultApi = CredsApi | typeof localCredsApi;
 
 type Visibility = 'private' | 'public';
 

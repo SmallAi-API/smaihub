@@ -17,6 +17,7 @@ export interface CredSummary {
    */
   ownerDisplayName?: string;
   ownerType?: 'organization' | 'user';
+  source?: 'local' | 'market';
   type: CredType;
 }
 
@@ -51,13 +52,19 @@ export const groupCredsByType = (creds: CredSummary[]): Record<CredType, CredSum
  */
 const formatCred = (cred: CredSummary): string => {
   const desc = cred.description ? ` - ${cred.description}` : '';
+  const local =
+    cred.source === 'local'
+      ? cred.type === 'kv-header'
+        ? ' [local HTTPS MCP header, single approval only]'
+        : ' [local storage only]'
+      : '';
   const ownership =
     cred.ownerType === 'user'
       ? ` [shared by ${cred.ownerDisplayName ?? 'a workspace member'}]`
       : cred.ownerType === 'organization'
         ? ' [workspace credential]'
         : '';
-  return `  - ${cred.name} (key: ${cred.key})${desc}${ownership}`;
+  return `  - ${cred.name} (key: ${cred.key})${desc}${ownership}${local}`;
 };
 
 /**

@@ -1,4 +1,24 @@
 export const credentialFormMessages = {
+  'creds.local.encryptionUnavailable':
+    'This server cannot encrypt credentials. Ask your administrator to check the vault key.',
+  'creds.local.envHint':
+    'Environment variables are encrypted and stored here. Agents cannot use them yet.',
+  'creds.local.headerHint':
+    'Only approve calls to trusted HTTPS MCP services. They receive all headers saved here.',
+  'creds.local.configError':
+    'Could not verify where your credentials will be saved. Try loading the server settings again.',
+  'creds.local.title': 'Personal vault',
+  'creds.local.market': 'Official Market',
+  'creds.local.notice':
+    'SMAIHub encrypts the values on this server. Names and descriptions are visible to the assistant. Approve each use of HTTP headers for an HTTPS MCP tool. Environment variables can only be stored for now.',
+  'creds.local.marketNotice':
+    'These credentials belong to your Market account. Chat still uses your personal vault.',
+  'creds.local.writeOnly': 'Saved values are hidden. Edit to replace them.',
+  'creds.local.revoke': 'Revoke pending approvals',
+  'creds.local.revoked': 'Unused approvals revoked',
+  'creds.local.noGrant': 'No unused approvals',
+  'creds.local.revokeError': 'Could not revoke approvals. Try again.',
+  'creds.local.saveError': 'Could not save. Check the field names and values and try again.',
   'creds.agent.desc':
     'All credentials, including new ones, are on by default. Turn one off to hide it from this agent and prevent it from loading the credential.',
   'creds.agent.empty': 'Add credentials to your vault to manage them here.',
@@ -17,6 +37,11 @@ export const credentialFormMessages = {
   'creds.form.headers': 'Headers',
   'creds.form.name': 'Display name',
   'creds.form.nameRequired': 'Display name is required',
+  'creds.form.pairDuplicate':
+    'Row {{row}} repeats a name. Use a different name or remove this row.',
+  'creds.form.pairIncomplete':
+    'Enter both a name and a value in row {{row}}, or clear both fields.',
+  'creds.form.pairRequired': 'Enter at least one name and value.',
   'creds.form.removePair': 'Remove',
   'creds.form.save': 'Save',
   'creds.form.selectConnection': 'Select OAuth connection',

@@ -215,6 +215,8 @@ export interface MCPClientOptions {
   mcpApps?: boolean;
   /** Advertise SEP-3415 and enable webhook subscription requests. */
   mcpEvents?: boolean;
+  /** Disallow redirects and discovery at other URLs for a one-shot authenticated session. */
+  pinEndpoint?: boolean;
 }
 
 export class MCPClient {
@@ -240,7 +242,12 @@ export class MCPClient {
 
   constructor(
     params: MCPClientParams,
-    { mcpApps = false, mcpEvents = false, elicitationEnabled = false }: MCPClientOptions = {},
+    {
+      mcpApps = false,
+      mcpEvents = false,
+      elicitationEnabled = false,
+      pinEndpoint = false,
+    }: MCPClientOptions = {},
   ) {
     this.mcpApps = mcpApps;
     this.params = params;
@@ -313,12 +320,20 @@ export class MCPClient {
         // fetch: this client runs on the server, never on the user's device.
         // MCP Events wraps that same fetch to add the Mcp-Name header, so it never
         // trades the SSRF guard for the header.
-        this.transport = new StreamableHTTPClientTransport(new URL(params.url), {
+        const endpoint = new URL(params.url);
+        const transportFetch: typeof mcpSsrfSafeFetch = pinEndpoint
+          ? (url, init) => {
+              if (new URL(url.toString()).href !== endpoint.href)
+                throw new Error('Unexpected MCP endpoint');
+              return mcpSsrfSafeFetch(url, { ...init, redirect: 'error' });
+            }
+          : mcpSsrfSafeFetch;
+        this.transport = new StreamableHTTPClientTransport(endpoint, {
           fetch: mcpEvents
-            ? nameHeaderFetch(mcpSsrfSafeFetch, (capabilities) => {
+            ? nameHeaderFetch(transportFetch, (capabilities) => {
                 this.rawDiscoverCapabilities = capabilities;
               })
-            : mcpSsrfSafeFetch,
+            : transportFetch,
           requestInit: { headers },
         });
 

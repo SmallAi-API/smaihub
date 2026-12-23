@@ -33,17 +33,14 @@ vi.mock('@/store/tool/selectors', () => ({
   composioStoreSelectors: { composioAsLobeTools: () => [] },
   lobehubSkillStoreSelectors: { lobehubSkillAsLobeTools: () => [] },
 }));
-vi.mock('@/store/tool/slices/connector', () => ({
-  connectorSelectors: { connectorList: () => [], customConnectors: () => [] },
-}));
+vi.mock('@/services/runConnectors', () => ({ getRunConnectors: () => undefined }));
 vi.mock('@/store/agent', () => ({ getAgentStoreState: () => ({ activeAgentId: 'agent-1' }) }));
 vi.mock('@/store/agent/selectors', () => ({
   agentSelectors: {
-    currentAgentPlugins: () => [
-      VideoGenerationManifest.identifier,
-      ImageGenerationManifest.identifier,
-    ],
-    currentAgentDisabledPlugins: () => [],
+    currentAgentConfig: () => ({
+      plugins: toolIds,
+    }),
+    currentAgentVisibility: () => 'private',
     hasEnabledKnowledgeBases: () => false,
   },
   agentChatConfigSelectors: { currentChatConfig: () => ({ toolMode: mocks.mode }) },
@@ -73,11 +70,21 @@ describe('video skill model tool pool', () => {
     'excludes old pins and explicit activation in %s mode',
     (mode) => {
       mocks.mode = mode;
-      const disabled = createAgentToolsEngine(model).generateToolsDetailed({ ...model, toolIds });
+      // On-demand builtins can be offered only after activation in Agent mode.
+      const generate = (isExplicitActivation: boolean) =>
+        createAgentToolsEngine(model, undefined, undefined, {
+          uninstalledBuiltinTools: [],
+        }).generateToolsDetailed({
+          ...model,
+          toolIds,
+          context: { isExplicitActivation },
+        });
+      expect(generate(false).enabledToolIds).not.toContain(VideoGenerationManifest.identifier);
+      const disabled = generate(true);
       expect(disabled.enabledToolIds).not.toContain(VideoGenerationManifest.identifier);
       expect(disabled.enabledToolIds).toContain(ImageGenerationManifest.identifier);
       mocks.enabled = true;
-      const enabled = createAgentToolsEngine(model).generateToolsDetailed({ ...model, toolIds });
+      const enabled = generate(true);
       expect(enabled.enabledToolIds).toContain(VideoGenerationManifest.identifier);
     },
   );

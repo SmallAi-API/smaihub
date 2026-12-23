@@ -128,6 +128,36 @@ const source = (state: Record<string, unknown> = {}) => ({
 
 describe('createServerContextFactProviders', () => {
   describe('listCredentials', () => {
+    it('ignores an old Market snapshot and never resolves personal data for visitors', async () => {
+      const row = { key: 'local', name: 'Local', type: 'kv-env' };
+      const query = { from: () => query, where: () => query, orderBy: async () => [row] };
+      const db = { select: vi.fn(() => query) };
+      const state = { operationCredentials: { credentials: [{ key: 'market' }] } } as never;
+      const ctx = { serverDB: db, userId: 'owner-1' };
+      const providers = createServerContextFactProviders({ ctx: ctx as never, state });
+      await expect(providers.listCredentials!({})).resolves.toMatchObject([
+        { ...row, source: 'local' },
+      ]);
+      const visitor = createServerContextFactProviders({
+        ctx: { ...ctx, agentShareVisitor: {} } as never,
+        state,
+      });
+      await expect(visitor.listCredentials!({})).resolves.toBeUndefined();
+      for (const origin of [
+        { groupId: 'group' },
+        { trigger: 'eval' },
+        { lineage: { isSubAgent: true } },
+        { taskId: 'task' },
+      ]) {
+        const restricted = createServerContextFactProviders({
+          ctx: ctx as never,
+          state: { origin } as never,
+        });
+        await expect(restricted.listCredentials!({})).resolves.toBeUndefined();
+      }
+      expect(db.select).toHaveBeenCalledOnce();
+      expect(credsList).not.toHaveBeenCalled();
+    });
     const frozen = {
       credentials: [{ key: 'OPENAI', name: 'OpenAI', type: 'apiKey' }],
       workspaceId: 'ws-1',
@@ -155,12 +185,12 @@ describe('createServerContextFactProviders', () => {
       expect(getUserSettings).not.toHaveBeenCalled();
     });
 
-    it('reads live when the snapshot was taken in another scope', async () => {
+    it('reads the live organization when the snapshot was taken in another scope', async () => {
       getUserSettings.mockResolvedValue({ market: { accessToken: 't' } });
       credsList.mockResolvedValue({ data: [{ key: 'LIVE', name: 'Live', type: 'apiKey' }] });
       const providers = createServerContextFactProviders(source({ operationCredentials: frozen }));
 
-      await expect(providers.listCredentials!({ workspaceId: undefined })).resolves.toEqual([
+      await expect(providers.listCredentials!({ workspaceId: 'ws-2' })).resolves.toEqual([
         expect.objectContaining({ key: 'LIVE' }),
       ]);
       expect(credsList).toHaveBeenCalledTimes(1);

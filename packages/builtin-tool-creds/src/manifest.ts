@@ -10,6 +10,27 @@ export const CredsManifest: BuiltinToolManifest = {
   api: [
     {
       description:
+        'Request one personal vault HTTP header credential for one tool on an installed, unauthenticated HTTPS MCP connector. Only for a key marked local. The user must review the exact destination and arguments. Never supply a URL, headers or secret values.',
+      humanIntervention: 'always',
+      name: CredsApiName.callConnectorWithCredential,
+      parameters: {
+        additionalProperties: false,
+        properties: {
+          arguments: {
+            description: 'Non-secret input for the MCP tool.',
+            type: 'object',
+            additionalProperties: true,
+          },
+          identifier: { description: 'Installed connector tool prefix.', type: 'string' },
+          key: { description: 'Local kv-header credential key.', type: 'string' },
+          toolName: { description: 'Exact synced MCP tool name.', type: 'string' },
+        },
+        required: ['key', 'identifier', 'toolName', 'arguments'],
+        type: 'object',
+      } satisfies JSONSchema7,
+    },
+    {
+      description:
         'Check whether a saved environment credential can be used on the selected managed cloud computer. Reads only metadata and returns a reference for approval. Use this alone for availability questions.',
       name: CredsApiName.checkDeviceCredential,
       parameters: {

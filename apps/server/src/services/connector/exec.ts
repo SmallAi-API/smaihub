@@ -364,7 +364,7 @@ const failedToolResult = (message: string, type: string) => ({
   success: false,
 });
 
-export const callConnectorToolById = async (
+export const resolveCallableConnector = async (
   params: {
     agentId?: string;
     args?: string;
@@ -403,7 +403,7 @@ export const callConnectorToolById = async (
     unattended?: boolean;
   },
   ctx: ConnectorExecContext & { mcpElicitationService?: McpElicitationService },
-): Promise<unknown> => {
+) => {
   const elicitation = params.elicitation;
   if (elicitation && ctx.mcpElicitationService) {
     if (
@@ -484,6 +484,14 @@ export const callConnectorToolById = async (
     );
   }
 
+  return { connector, tools, tool, mcpApps };
+};
+
+export const callConnectorToolById = async (
+  params: Parameters<typeof resolveCallableConnector>[0],
+  ctx: ConnectorExecContext & { mcpElicitationService?: McpElicitationService },
+): Promise<unknown> => {
+  const { connector, tools, tool, mcpApps } = await resolveCallableConnector(params, ctx);
   // Keep the tool list fresh through normal use: if it hasn't been synced in a
   // while, refresh it from the upstream MCP server in the background so the user
   // never has to open the connector page and click Refresh by hand. HTTP-only,

@@ -11,6 +11,12 @@ const CONFLICT_KEYS = {
   public_cred_exists: 'creds.errors.publicCredExists',
 } as const;
 
+/** Personal writes never surface the underlying provider or database message. */
+export const personalWriteErrorKey = (error: unknown) =>
+  (error as { data?: { code?: string } } | undefined)?.data?.code === 'PRECONDITION_FAILED'
+    ? 'creds.local.encryptionUnavailable'
+    : 'creds.local.saveError';
+
 type ConflictKey = (typeof CONFLICT_KEYS)[keyof typeof CONFLICT_KEYS];
 
 /** The `setting` locale key describing a credential write failure, or `fallbackKey`. */

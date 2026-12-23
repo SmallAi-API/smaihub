@@ -1,4 +1,5 @@
 import type { SandboxStorageClaim } from '@lobechat/builtin-tool-cloud-sandbox';
+import { CredsApiName, CredsIdentifier } from '@lobechat/builtin-tool-creds';
 import { getLegacyDisabledBuiltinToolIds } from '@lobechat/builtin-tools';
 import type { LobeChatDatabase } from '@lobechat/database';
 import { getLegacyDisabledBuiltinSkillIds } from '@lobechat/mecha/builtinSkillGate';
@@ -498,6 +499,32 @@ export const execAgentTurn = async (
     ) {
       throw new Error('Could not record managed credential approval');
     }
+    // A generic approval never grants access. Bind the continuation to the exact
+    // messages that also need their own, independently verified vault grant.
+    const vaultSources =
+      shareGate || deps.workspaceId
+        ? []
+        : approvedToolEntries
+            .filter(
+              ({ plugin }) =>
+                approvalSourceOperationId &&
+                plugin.userId === deps.userId &&
+                plugin.type === 'builtin' &&
+                plugin.intervention?.operationId === approvalSourceOperationId &&
+                plugin.identifier === CredsIdentifier &&
+                plugin.apiName === CredsApiName.callConnectorWithCredential,
+            )
+            .map(({ plugin, toolMessageId }) => ({
+              sourceOperationId: plugin.intervention?.operationId,
+              toolCallId: plugin.toolCallId,
+              toolMessageId,
+            }));
+    if (
+      vaultSources.length &&
+      !(await deps.agentOperationModel.mergeMetadata(id, { personalVaultSources: vaultSources }))
+    )
+      throw new Error('Could not persist vault continuation identity');
+
     // Approval continuations execute tools owned by an earlier assistant. Persist
     // those exact sources before dispatch; provider IDs and client operation IDs
     // alone cannot authorize an elicitation checkpoint.

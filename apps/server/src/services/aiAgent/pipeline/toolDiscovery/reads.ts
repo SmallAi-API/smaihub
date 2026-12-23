@@ -37,6 +37,8 @@ import {
 import { isWebhookEnabled } from '@/server/services/inboundWebhook/featureGate';
 import { listCredentialFacts } from '@/server/services/market/listCredentialFacts';
 import { isMcpAppsEnabled } from '@/server/services/mcp/featureGate';
+import { listLocalFacts } from '@/server/services/personalVault/credentials';
+import { usesPersonalVault } from '@/server/services/personalVault/source';
 
 import type { ExecRunContext } from '../../types';
 import { markDegradedStage, traceDiscoveryStage } from '../discoveryTracing';
@@ -111,6 +113,8 @@ export const readCredentialFacts = async (
   deps: ToolDiscoveryDeps,
 ): Promise<FrozenCredentialFacts | undefined> => {
   try {
+    if (usesPersonalVault(deps.workspaceId))
+      return { credentials: await listLocalFacts(deps.db, deps.userId), source: 'local' };
     const marketService = await deps.getMarketService();
     return {
       credentials: await listCredentialFacts(marketService.market, deps.workspaceId),

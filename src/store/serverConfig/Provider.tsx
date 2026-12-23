@@ -1,5 +1,6 @@
 'use client';
 
+import { isDesktop } from '@lobechat/const';
 import { type ReactNode } from 'react';
 import { memo } from 'react';
 
@@ -37,6 +38,8 @@ export const ServerConfigStoreProvider = memo<GlobalStoreProviderProps>(
             segmentVariants,
             serverConfig,
             ...(runtimeConfig && applyRuntimeConfig(runtimeConfig)),
+            // The renderer can start with last launch's cache. Require the live request for the vault.
+            ...(isDesktop && { vaultSource: undefined }),
           })
         }
       >

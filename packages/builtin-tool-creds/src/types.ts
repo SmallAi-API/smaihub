@@ -1,6 +1,7 @@
 import type { CredType } from '@lobechat/types';
 
 export const CredsApiName = {
+  callConnectorWithCredential: 'callConnectorWithCredential',
   authorizeDeviceCredential: 'authorizeDeviceCredential',
   checkDeviceCredential: 'checkDeviceCredential',
   /**

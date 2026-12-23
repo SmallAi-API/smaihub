@@ -9,7 +9,7 @@ import {
   personalCredsApi,
   workspaceCredsApi,
 } from '@/features/Settings/creds/features/useCredsApi';
-import { refreshScopedCreds, useCredsForContext } from '@/hooks/useScopedCreds';
+import { refreshScopedCreds, useMarketCredsForContext } from '@/hooks/useScopedCreds';
 import { refreshTopicCredentialRequests } from '@/hooks/useTopicCredentialRequests';
 import { useMarketAuth } from '@/layout/AuthProvider/MarketAuth';
 import { vaultService } from '@/services/vault';
@@ -50,7 +50,7 @@ export const useCredentialRequestCard = ({
   const { t } = useTranslation('chat');
   const workspaceId = useActiveWorkspaceId();
   const { isAuthenticated, signIn } = useMarketAuth();
-  const { data: creds } = useCredsForContext();
+  const { data: creds } = useMarketCredsForContext();
   const [pending, setPending] = useState<'allow' | 'dismiss' | 'revoke'>();
 
   // What a run here reads, as the vault menu lists it; the server checks again on allow.

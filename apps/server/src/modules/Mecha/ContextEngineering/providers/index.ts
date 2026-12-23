@@ -1,4 +1,8 @@
-import { type AgentState, selectToolSourceMap } from '@lobechat/agent-runtime';
+import {
+  type AgentState,
+  selectOperationToolSet,
+  selectToolSourceMap,
+} from '@lobechat/agent-runtime';
 import { CredsIdentifier } from '@lobechat/builtin-tool-creds';
 import {
   resolveUninstalledBuiltinTools,
@@ -52,6 +56,8 @@ import { AgentInboxService } from '@/server/services/agentIdentity/inbox';
 import { getUserScopedAiProviderRuntimeState } from '@/server/services/aiProviderAccess';
 import { MarketService } from '@/server/services/market';
 import { listCredentialFacts } from '@/server/services/market/listCredentialFacts';
+import { listLocalFacts } from '@/server/services/personalVault/credentials';
+import { usesPersonalVault } from '@/server/services/personalVault/source';
 import { resolveSandboxSessionConfig } from '@/server/services/sandbox';
 import { toAgentContextDocuments } from '@/utils/agentDocumentContextMapping';
 
@@ -365,8 +371,28 @@ export const createServerContextFactProviders = ({
       // Frozen when the operation was created, so a run renders {{CREDS_LIST}}
       // without a Market round trip per step. The scope must match: inside a
       // workspace the agent only sees that workspace's shared credentials.
+      if (ctx.agentShareVisitor || (ctx.workspaceId && !scopeWorkspaceId)) return undefined;
+      const local = usesPersonalVault(scopeWorkspaceId);
+      if (local) {
+        const manifest = selectOperationToolSet(state).manifestMap?.[CredsIdentifier];
+        if (
+          state.origin?.groupId ||
+          state.origin?.taskId ||
+          state.origin?.lineage?.isSubAgent ||
+          state.principal?.actor?.bot ||
+          (state.origin?.trigger && state.origin.trigger !== 'chat') ||
+          (manifest && !manifest.api.some((api) => api.name === 'callConnectorWithCredential'))
+        )
+          return undefined;
+      }
       const frozen = state.operationCredentials;
-      if (frozen && frozen.workspaceId === scopeWorkspaceId) return frozen.credentials;
+      if (
+        frozen &&
+        frozen.workspaceId === scopeWorkspaceId &&
+        (frozen.source === 'local') === local
+      )
+        return frozen.credentials;
+      if (local) return listLocalFacts(db, userId);
 
       // Read market accessToken from DB so the server-side runtime can
       // authenticate with the Market API instead of falling back to an

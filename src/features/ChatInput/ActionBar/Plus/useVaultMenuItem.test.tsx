@@ -5,8 +5,15 @@ import { INSERT_ACTION_TAG_COMMAND } from '../../InputEditor/ActionTag/command';
 import { useVaultMenuItem } from './useVaultMenuItem';
 
 const creds = vi.hoisted(() => ({
+  source: 'market',
   value: {
-    data: [] as { key: string; name: string; ownerDisplayName?: string; ownerType?: string }[],
+    data: [] as {
+      key: string;
+      name: string;
+      ownerDisplayName?: string;
+      ownerType?: string;
+      type?: 'kv-env' | 'kv-header';
+    }[],
     error: undefined as unknown,
     isLoading: false,
   },
@@ -19,6 +26,7 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/hooks/useScopedCreds', () => ({
+  useVaultSource: () => creds.source,
   refreshScopedCreds: vi.fn(),
   useCredsForContext: () => creds.value,
 }));
@@ -33,6 +41,7 @@ vi.mock('@/features/Settings/creds/features/CreateCredModal', () => ({
   createCreateCredModal: createModal,
 }));
 vi.mock('@/features/Settings/creds/features/useCredsApi', () => ({
+  localCredsApi: { scope: 'local' },
   personalCredsApi: { scope: 'personal' },
   workspaceCredsApi: { scope: 'workspace' },
 }));
@@ -48,7 +57,51 @@ const childKeys = (item: any) =>
 describe('useVaultMenuItem', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    creds.source = 'market';
     creds.value = { data: [], error: undefined, isLoading: false };
+  });
+
+  it('creates a local header without a Market login', () => {
+    creds.source = 'local';
+    const { result } = renderHook(() => useVaultMenuItem(vi.fn()));
+    (result.current as any).children.at(-1).onClick();
+    expect(createModal).toHaveBeenCalledWith(
+      expect.objectContaining({ credsApi: { scope: 'local' }, type: 'kv-header' }),
+    );
+  });
+
+  it('keeps local environment variables visible but only inserts a usable header', () => {
+    creds.source = 'local';
+    creds.value.data = [
+      { key: 'env', name: 'Stored variable', type: 'kv-env' },
+      { key: 'header', name: 'Header', type: 'kv-header' },
+    ];
+    const close = vi.fn();
+    const { result } = renderHook(() => useVaultMenuItem(close));
+    const [env, header] = (result.current as any).children;
+    expect(env.disabled).toBe(true);
+    expect(env.extra).toBeDefined();
+    expect(env.onClick).toBeUndefined();
+    expect(close).not.toHaveBeenCalled();
+    expect(header.disabled).toBeFalsy();
+    header.onClick();
+    expect(editor.dispatchCommand).toHaveBeenCalledWith(
+      INSERT_ACTION_TAG_COMMAND,
+      expect.objectContaining({ type: 'header' }),
+    );
+  });
+
+  it('keeps Market environment variables selectable with their workspace attribution', () => {
+    creds.value.data = [{ key: 'env', name: 'Team', type: 'kv-env', ownerType: 'organization' }];
+    const { result } = renderHook(() => useVaultMenuItem(vi.fn()));
+    const [env] = (result.current as any).children;
+    expect(env.disabled).toBeFalsy();
+    expect(env.extra).toBeDefined();
+    env.onClick();
+    expect(editor.dispatchCommand).toHaveBeenCalledWith(
+      INSERT_ACTION_TAG_COMMAND,
+      expect.objectContaining({ type: 'env' }),
+    );
   });
 
   it('lists the saved credentials, then a way to create one', () => {

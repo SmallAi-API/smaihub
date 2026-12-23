@@ -10,6 +10,8 @@ const { getMember, resolveSandboxSessionConfig } = vi.hoisted(() => ({
   resolveSandboxSessionConfig: vi.fn(),
 }));
 
+const local = vi.hoisted(() => vi.fn(() => false));
+vi.mock('@/server/services/personalVault/source', () => ({ usesPersonalVault: local }));
 vi.mock('@/server/services/sandbox', () => ({
   getSandboxProviderKind: () => 'market',
   MarketSandboxProvider: vi.fn(function (this: any) {
@@ -80,6 +82,24 @@ describe('credsRuntime', () => {
     ).rejects.toThrow('serverDB is required for workspace Creds execution');
     expect(getMember).not.toHaveBeenCalled();
     expect(MarketService).not.toHaveBeenCalled();
+  });
+
+  it('does not resolve a Market identity or sandbox for personal credentials', async () => {
+    local.mockReturnValueOnce(true);
+    const runtime = await credsRuntime.factory({
+      serverDB,
+      toolManifestMap: {},
+      userId: 'u',
+      topicId: 't',
+    });
+    expect(await (runtime as any).injectCredsToSandbox({ keys: ['shared-name'] })).toMatchObject({
+      success: false,
+    });
+    expect(await (runtime as any).authorizeDeviceCredential({ key: 'shared-name' })).toMatchObject({
+      success: false,
+    });
+    expect(MarketService).not.toHaveBeenCalled();
+    expect(resolveSandboxSessionConfig).not.toHaveBeenCalled();
   });
 
   it('keeps personal runtime identity outside a workspace', async () => {
