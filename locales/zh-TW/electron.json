@@ -1,8 +1,12 @@
 {
+  "gateway.autoEnroll.limitReached": "此電腦未新增至工作區",
+  "gateway.autoEnroll.limitReachedAction": "查看設備",
+  "gateway.autoEnroll.limitReachedDesc": "工作區方案的設備數量已達上限。請從工作區移除一台設備或升級工作區方案，然後從設備頁面分享此電腦。",
   "gateway.autoEnroll.success": "此電腦已作為您的私人設備新增至此工作區。只有您可以在其上執行代理人。",
   "gateway.enableConnection": "連接到網關",
   "gateway.error.authRejected": "設備網關拒絕此次登錄。請重試或重新登錄。若問題持續發生，請聯絡伺服器管理員檢查網關配置。",
   "gateway.error.configUnavailable": "無法加載此伺服器的配置。請檢查您的連接並重試。",
+  "gateway.error.deviceLimitReached": "此電腦無法連接：您的方案的設備數量已達上限。請移除一台不再使用的設備或升級您的方案，然後重試。",
   "gateway.error.invalidAddress": "設備網關地址無效。請檢查桌面環境或現有配置，或聯絡伺服器管理員檢查網關地址。",
   "gateway.error.notSignedIn": "請登錄以連接此設備。",
   "gateway.manageDevices": "管理設備",

@@ -1,5 +1,7 @@
 {
+  "apps.add": "新增",
   "apps.addMcp": "自訂",
+  "apps.addMcpServer": "新增 MCP 伺服器",
   "apps.back": "返回",
   "apps.category.automation": "自動化",
   "apps.category.coding": "開發者工具",
