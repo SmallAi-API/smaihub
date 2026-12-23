@@ -377,6 +377,7 @@
   "navPanel.moveUp": "上移",
   "navPanel.openMenu": "打開菜單",
   "navPanel.pinned": "已固定",
+  "navPanel.pinnedTooltip": "已固定",
   "navPanel.privateAgents": "私密",
   "navPanel.privateTooltip": "私密 · 僅您可見",
   "navPanel.publicAgents": "工作區",
