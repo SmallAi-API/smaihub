@@ -44,6 +44,7 @@ export const anthropicChatModels: AIChatModelCard[] = [
     description:
       'Claude Sonnet 5.6 offers the best combination of speed and intelligence for well-scoped coding, agent, and enterprise workloads, greatly improving on Sonnet 5.5 at the same price.',
     displayName: 'Claude Sonnet 5.6',
+    enabled: true,
     family: 'claude-sonnet',
     generation: 'claude-5.6',
     id: 'claude-sonnet-5-6',
