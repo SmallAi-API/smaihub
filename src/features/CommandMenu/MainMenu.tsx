@@ -13,9 +13,11 @@ import { useCommandMenuContext } from './CommandMenuContext';
 import { CommandItem } from './components';
 import ContextCommands from './ContextCommands';
 import { useCommandMenu } from './useCommandMenu';
+import { stripWorkspacePrefix } from './utils/context';
 
 const MainMenu = memo(() => {
-  const { pathname, menuContext, setPages, pages } = useCommandMenuContext();
+  const { pathname, menuContext, setPages, pages, onClose } = useCommandMenuContext();
+  const normalizedPathname = stripWorkspacePrefix(pathname ?? '/');
   const { t } = useTranslation('common');
   const { allowed: canCreate } = usePermission('create_content');
   const { enabled: dashboardEnabled } = useHomeDashboardFeature();
@@ -138,7 +140,7 @@ const MainMenu = memo(() => {
               ? t(route.keywordsKey as any).split(' ')
               : route.keywords;
             return (
-              !pathname?.startsWith(route.pathPrefix) && (
+              !normalizedPathname.startsWith(route.pathPrefix) && (
                 <CommandItem
                   icon={<RouteIcon />}
                   key={route.id}
