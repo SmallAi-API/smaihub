@@ -2006,6 +2006,8 @@
   "settingAgent.envPage.modes.sandbox.badge": "限时免费",
   "settingAgent.envPage.modes.sandbox.desc": "临时云端环境，会话结束后自动回收。",
   "settingAgent.envPage.modes.sandbox.title": "云沙箱",
+  "settingAgent.envPage.workingDirectory.desc": "在此设备上新建对话时，默认使用这个文件夹。你也可以在每个对话中单独切换文件夹。",
+  "settingAgent.envPage.workingDirectory.title": "默认工作目录",
   "settingAgent.envScope.banner.managerFixed": "所有人的环境已固定：成员无法更改环境，任何人都无法自行选择。",
   "settingAgent.envScope.banner.memberFixed": "管理员已为所有人固定了此助理的环境。",
   "settingAgent.envScope.banner.self": "更改仅影响你的任务。其他成员仍使用工作区默认环境（{{name}}）。",
