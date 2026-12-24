@@ -290,13 +290,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const { onConnect, onOpenDevice, scope } = props;
   const { t } = useTranslation('setting');
   const isWorkspace = scope === 'workspace';
-  // Only the entry that creates a managed device is a business feature. Managed
-  // devices that already exist still list and open here.
-  const showManagedDeviceCreate = useServerConfigStore(
-    serverConfigSelectors.enableBusinessFeatures,
-  );
-  const managedFeatured = useManagedDeviceFeatured(scope);
-  const isManagedFeatured = showManagedDeviceCreate && managedFeatured;
 
   // The device replica every device-listing surface reads (see `useDeviceList`):
   // a reload paints the persisted cards first, presence pending.
