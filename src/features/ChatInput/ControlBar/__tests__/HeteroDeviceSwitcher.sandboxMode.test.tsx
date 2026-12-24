@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DevicePickerOpenContext } from '../devicePickerOpen';
 import HeteroDeviceSwitcher from '../HeteroDeviceSwitcher';
 
 const state = vi.hoisted(() => ({
@@ -35,9 +36,19 @@ vi.mock('@lobehub/ui', async (importOriginal) => ({
       {children}
     </button>
   ),
-  Popover: ({ children, content }: { children: ReactNode; content: ReactNode }) => (
+  Popover: ({
+    children,
+    content,
+    open,
+  }: {
+    children: ReactNode;
+    content: ReactNode;
+    open?: boolean;
+  }) => (
     <div>
-      <div data-testid="chip">{children}</div>
+      <div data-open={open} data-testid="chip">
+        {children}
+      </div>
       {content}
     </div>
   ),
@@ -262,6 +273,22 @@ describe('HeteroDeviceSwitcher — first level', () => {
     expect(screen.queryByText('heteroAgent.executionTarget.noneDesc')).toBeNull();
     expect(screen.queryByText('heteroAgent.executionTarget.autoDesc')).toBeNull();
     expect(screen.queryByText('heteroAgent.executionTarget.sandboxDesc')).toBeNull();
+  });
+
+  it('opens when the composer asks for it', () => {
+    const { rerender } = render(
+      <DevicePickerOpenContext value={[false, vi.fn()]}>
+        <HeteroDeviceSwitcher agentId="agent-1" />
+      </DevicePickerOpenContext>,
+    );
+    expect(screen.getAllByTestId('chip')[0].dataset.open).toBe('false');
+
+    rerender(
+      <DevicePickerOpenContext value={[true, vi.fn()]}>
+        <HeteroDeviceSwitcher agentId="agent-1" />
+      </DevicePickerOpenContext>,
+    );
+    expect(screen.getAllByTestId('chip')[0].dataset.open).toBe('true');
   });
 
   it('does not offer "no device" as a choice', () => {
