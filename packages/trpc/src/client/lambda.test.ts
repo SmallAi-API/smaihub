@@ -136,6 +136,33 @@ describe('lambdaClient transport lanes', () => {
     fetchMock.mockReset();
   });
 
+  it('delivers Santa message chunks over a single streaming POST', async () => {
+    const t = initTRPC.create({ transformer: superjson });
+    const router = t.router({
+      santa: t.router({
+        stream: t.procedure.mutation(async function* () {
+          yield { text: 'hello', letter: false };
+        }),
+      }),
+    });
+    fetchMock.mockImplementation(async (input: RequestInfo | URL, init: RequestInit) => {
+      const req = new Request(new URL(String(input), 'http://localhost'), init);
+      expect(req.method).toBe('POST');
+      expect(req.url).not.toContain('private-message');
+      expect(req.headers.get('trpc-accept')).toBe('application/jsonl');
+      return fetchRequestHandler({
+        createContext: () => ({}),
+        endpoint: '/trpc/lambda',
+        req,
+        router,
+      });
+    });
+    const events = await lambdaClient.santa.stream.mutate({ message: 'private-message', turn: 0 });
+    const seen = [];
+    for await (const event of events) seen.push(event);
+    expect(seen).toEqual([{ text: 'hello', letter: false }]);
+  });
+
   it('streams a large Canvas snapshot without buffering it with ordinary reads', async () => {
     const t = initTRPC.create({ transformer: superjson });
     const snapshot = { entry: 'index.html', files: [{ content: 'a'.repeat(6 * 1024 * 1024) }] };

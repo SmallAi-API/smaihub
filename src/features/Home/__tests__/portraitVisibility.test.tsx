@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PortalViewType } from '@/store/chat/slices/portal/initialState';
 
 interface RenderHomeOptions {
+  createdAt?: number;
   hiddenWidgets?: string[];
   /** Module factory for the rail inbox. */
   homeInbox?: () => { default: ComponentType<any> };
@@ -13,6 +14,7 @@ interface RenderHomeOptions {
   isLogin?: boolean;
   portalViewType?: PortalViewType;
   promo?: ReactNode;
+  santaMode?: 'archive' | 'live';
   search?: string;
   showHomePortrait?: boolean;
   showHomeRail?: boolean;
@@ -43,12 +45,14 @@ const CACHE_SCOPE = 'user_1:personal';
 const updateSystemStatus = vi.fn();
 
 const renderHome = async ({
+  createdAt = Date.UTC(2026, 11, 23),
   hiddenWidgets = [],
   homeRailEmptyByScope,
   homeInbox = () => stub('home-inbox'),
   isLogin = true,
   portalViewType,
   promo,
+  santaMode,
   search = '',
   showHomePortrait,
   showHomeRail,
@@ -67,7 +71,7 @@ const renderHome = async ({
     useHomePromoLine: vi.fn(() => promo),
   }));
   vi.doMock('@/features/HomeInbox', homeInbox);
-  vi.doMock('@/libs/swr/useCacheScope', () => ({ useCacheScope: () => CACHE_SCOPE }));
+  vi.doMock('@/libs/swr/useCacheScope', () => ({ useCacheScope: vi.fn(() => CACHE_SCOPE) }));
   function selectFromChatStore(selector: (state: unknown) => unknown) {
     return selector({ portalViewType });
   }
@@ -91,10 +95,21 @@ const renderHome = async ({
   }
   selectFromGlobalStore.getState = () => ({ updateSystemStatus });
   vi.doMock('@/store/global', () => ({ useGlobalStore: selectFromGlobalStore }));
-  const userState = { isSignedIn: isLogin };
+  const config = { serverConfig: { santaMode } };
+  vi.doMock('@/store/serverConfig', () => ({
+    useServerConfigStore: vi.fn((selector: (state: typeof config) => unknown) => selector(config)),
+  }));
+  vi.doMock('@/features/Workspace/useWorkspaceAwareNavigate', () => ({
+    useWorkspaceAwareNavigate: vi.fn(() => vi.fn()),
+  }));
+  const userState = {
+    isSignedIn: isLogin,
+    user: { id: 'one' },
+    userState: { createdAt, userId: 'one' },
+  };
   vi.doMock('@/store/user', () => ({
     getUserStoreState: () => userState,
-    useUserStore: (selector: (state: unknown) => unknown) => selector(userState),
+    useUserStore: vi.fn((selector: (state: unknown) => unknown) => selector(userState)),
   }));
 
   const { default: Home } = await import('../index');
@@ -119,10 +134,57 @@ afterEach(() => {
   vi.doUnmock('@/store/chat');
   vi.doUnmock('@/store/chat/selectors');
   vi.doUnmock('@/store/global');
+  vi.doUnmock('@/store/serverConfig');
+  vi.doUnmock('@/features/Workspace/useWorkspaceAwareNavigate');
   vi.doUnmock('@/store/user');
 });
 
 describe('Home portrait visibility', () => {
+  it.each([true, false])(
+    'temporarily replaces the model announcement with a single invitation (minimal %s)',
+    async (minimal) => {
+      await renderHome({
+        hiddenWidgets: minimal
+          ? ['goals', 'needsYou', 'unread', 'running', 'news', 'suggestions', 'recents']
+          : [],
+        promo: <span>Astra</span>,
+        santaMode: 'live',
+        showHomePortrait: true,
+      });
+
+      expect(screen.queryByText('Astra')).not.toBeInTheDocument();
+      expect(screen.getByTestId('home-portrait')).toBeInTheDocument();
+      const invitation = screen.getByText('santa.entry');
+      if (minimal) expect(screen.getByTestId('home-minimal-speech')).toContainElement(invitation);
+      else expect(screen.getByTestId('home-main')).not.toContainElement(invitation);
+    },
+  );
+
+  it('keeps the invitation reachable without the portrait', async () => {
+    await renderHome({ santaMode: 'live', showHomePortrait: false });
+    expect(screen.getByText('santa.entry')).toBeInTheDocument();
+    expect(screen.queryByTestId('home-portrait')).not.toBeInTheDocument();
+  });
+
+  it('restores the original announcement and retains the archive link after the event', async () => {
+    await renderHome({ promo: <span>Astra</span>, santaMode: 'archive', showHomePortrait: true });
+    expect(within(screen.getByTestId('portrait-bubble')).getByText('Astra')).toBeInTheDocument();
+    expect(screen.getByText('santa.archive')).toBeInTheDocument();
+    expect(screen.queryByText('santa.entryAction')).not.toBeInTheDocument();
+  });
+
+  it('keeps the original announcement when the current account does not qualify', async () => {
+    await renderHome({
+      createdAt: Date.parse('2026-12-25T00:00:00+08:00'),
+      promo: <span>Astra</span>,
+      santaMode: 'live',
+      showHomePortrait: true,
+    });
+    expect(within(screen.getByTestId('portrait-bubble')).getByText('Astra')).toBeInTheDocument();
+    expect(screen.queryByText('santa.entry')).not.toBeInTheDocument();
+    expect(screen.queryByText('santa.archive')).not.toBeInTheDocument();
+  });
+
   it('shows the portrait by default, matching the Minimal preset', async () => {
     await renderHome();
 

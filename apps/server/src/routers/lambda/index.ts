@@ -116,6 +116,7 @@ import { recentRouter } from './recent';
 import { resourcePermissionRouter } from './resourcePermission';
 import { resourceTransferRequestRouter } from './resourceTransferRequest';
 import { sandboxStorageRouter } from './sandboxStorage';
+import { santaRouter } from './santa';
 import { scmRouter } from './scm';
 import { searchRouter } from './search';
 import { sessionRouter } from './session';
@@ -206,6 +207,7 @@ export const lambdaRouter = router({
   group: agentGroupRouter,
   healthcheck: publicProcedure.query(() => "i'm live!"),
   home: homeRouter,
+  santa: santaRouter,
   image: imageRouter,
   inboundWebhook: inboundWebhookRouter,
   importer: importerRouter,

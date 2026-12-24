@@ -7,6 +7,7 @@ import {
   useAgentList,
   useKeepSidebarListed,
 } from '@/features/HomeSidebar/Body/Agent/List/useAgentList';
+import SantaEntry from '@/features/Santa';
 import { useGlobalStore } from '@/store/global';
 import { systemStatusSelectors } from '@/store/global/selectors';
 import { useHomeStore } from '@/store/home';
@@ -95,6 +96,7 @@ const DefaultMode = memo(() => {
   return (
     <>
       <FeatureNav />
+      <SantaEntry />
       {/* Signed in, Lobe AI arrives as an ordinary list item from the server;
           the standalone entry stands in until that list holds it. */}
       {!hasInboxAgent && <Inbox />}

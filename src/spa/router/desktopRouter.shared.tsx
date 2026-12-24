@@ -103,6 +103,15 @@ export const sharedMainAreaChildren: RouteObject[] = [
   {
     children: [
       {
+        element: dynamicElement(() => import('@/routes/(main)/santa'), 'Santa', {
+          preloadId: 'santa',
+        }),
+        handle: {
+          meta: routeMeta({ Skeleton: ConversationSegmentSkeleton, titleKey: 'home:santa.title' }),
+        },
+        path: 'santa-2026',
+      },
+      {
         element: redirectElement('..'),
         index: true,
       },

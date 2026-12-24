@@ -251,6 +251,7 @@ export interface GlobalServerConfig {
    * authorization unless the trusted client is configured), Onlyboxes, or none.
    */
   sandbox?: 'market' | 'onlyboxes' | 'unconfigured';
+  santaMode?: 'live' | 'archive';
   systemAgent?: PartialDeep<UserServiceModelConfig>;
   telemetry: {
     langfuse?: boolean;
