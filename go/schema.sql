@@ -2123,6 +2123,8 @@ CREATE TABLE "files" (
 	"size" integer NOT NULL,
 	"url" text NOT NULL,
 	"source" text,
+	"ref_type" text,
+	"ref_id" text,
 	"parent_id" varchar(255),
 	"client_id" text,
 	"metadata" jsonb,
@@ -3030,6 +3032,41 @@ CREATE TABLE "operation_analyses" (
 	"metadata" jsonb,
 	"review" jsonb,
 	"accessed_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE "personal_credential_events" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"credential_id" bigint NOT NULL,
+	"action" text NOT NULL,
+	"grant_id" uuid,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE "personal_credential_grants" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"credential_id" bigint NOT NULL,
+	"credential_version" integer NOT NULL,
+	"connector_id" uuid NOT NULL,
+	"message_id" text NOT NULL,
+	"request_digest" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"consumed_at" timestamp with time zone
+);
+
+CREATE TABLE "personal_credentials" (
+	"id" bigint PRIMARY KEY NOT NULL,
+	"user_id" text NOT NULL,
+	"key" text NOT NULL,
+	"name" text NOT NULL,
+	"description" text,
+	"type" text NOT NULL,
+	"ciphertext" text NOT NULL,
+	"version" integer DEFAULT 1 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -5835,6 +5872,18 @@ ALTER TABLE "operation_analyses" ADD CONSTRAINT "operation_analyses_agent_id_age
 
 ALTER TABLE "operation_analyses" ADD CONSTRAINT "operation_analyses_topic_id_topics_id_fk" FOREIGN KEY ("topic_id") REFERENCES "public"."topics"("id") ON DELETE set null ON UPDATE no action;
 
+ALTER TABLE "personal_credential_events" ADD CONSTRAINT "personal_credential_events_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+
+ALTER TABLE "personal_credential_grants" ADD CONSTRAINT "personal_credential_grants_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+
+ALTER TABLE "personal_credential_grants" ADD CONSTRAINT "personal_credential_grants_credential_id_personal_credentials_id_fk" FOREIGN KEY ("credential_id") REFERENCES "public"."personal_credentials"("id") ON DELETE cascade ON UPDATE no action;
+
+ALTER TABLE "personal_credential_grants" ADD CONSTRAINT "personal_credential_grants_connector_id_user_connectors_id_fk" FOREIGN KEY ("connector_id") REFERENCES "public"."user_connectors"("id") ON DELETE cascade ON UPDATE no action;
+
+ALTER TABLE "personal_credential_grants" ADD CONSTRAINT "personal_credential_grants_message_id_message_plugins_id_fk" FOREIGN KEY ("message_id") REFERENCES "public"."message_plugins"("id") ON DELETE cascade ON UPDATE no action;
+
+ALTER TABLE "personal_credentials" ADD CONSTRAINT "personal_credentials_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+
 ALTER TABLE "project_agents" ADD CONSTRAINT "project_agents_project_id_projects_id_fk" FOREIGN KEY ("project_id") REFERENCES "public"."projects"("id") ON DELETE cascade ON UPDATE no action;
 
 ALTER TABLE "project_agents" ADD CONSTRAINT "project_agents_agent_id_agents_id_fk" FOREIGN KEY ("agent_id") REFERENCES "public"."agents"("id") ON DELETE cascade ON UPDATE no action;
@@ -7539,6 +7588,8 @@ CREATE UNIQUE INDEX "files_client_id_user_id_unique" ON "files" USING btree ("cl
 
 CREATE INDEX "files_workspace_id_idx" ON "files" USING btree ("workspace_id");
 
+CREATE INDEX "files_ref_type_ref_id_idx" ON "files" USING btree ("ref_type","ref_id");
+
 CREATE INDEX "files_workspace_visibility_idx" ON "files" USING btree ("workspace_id","visibility","user_id");
 
 CREATE INDEX "global_files_creator_idx" ON "global_files" USING btree ("creator");
@@ -7934,6 +7985,16 @@ CREATE INDEX "operation_analyses_topic_id_idx" ON "operation_analyses" USING btr
 CREATE INDEX "operation_analyses_user_id_created_at_idx" ON "operation_analyses" USING btree ("user_id","created_at");
 
 CREATE INDEX "operation_analyses_workspace_id_created_at_idx" ON "operation_analyses" USING btree ("workspace_id","created_at") WHERE "operation_analyses"."workspace_id" IS NOT NULL;
+
+CREATE INDEX "personal_credential_events_owner_idx" ON "personal_credential_events" USING btree ("user_id","created_at");
+
+CREATE UNIQUE INDEX "personal_credential_grants_message_unique" ON "personal_credential_grants" USING btree ("message_id");
+
+CREATE INDEX "personal_credential_grants_owner_credential_idx" ON "personal_credential_grants" USING btree ("user_id","credential_id");
+
+CREATE INDEX "personal_credential_grants_connector_idx" ON "personal_credential_grants" USING btree ("connector_id");
+
+CREATE UNIQUE INDEX "personal_credentials_owner_key_unique" ON "personal_credentials" USING btree ("user_id","key");
 
 CREATE UNIQUE INDEX "project_agents_project_id_agent_id_unique" ON "project_agents" USING btree ("project_id","agent_id");
 
