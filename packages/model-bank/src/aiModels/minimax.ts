@@ -682,8 +682,8 @@ const minimaxVideoModels: AIVideoModelCard[] = [
   },
 ];
 
-// Prices are ¥3.5 (HD) and ¥2 (Turbo) per 10k characters, billed on `usage_characters`.
-// @see https://platform.minimaxi.com/docs/guides/pricing-paygo
+// Prices are $100 (HD) and $60 (Turbo) per 1M characters, billed on `usage_characters`.
+// @see https://platform.minimax.io/docs/guides/pricing-paygo
 const minimaxTTSModels: AITTSModelCard[] = [
   {
     description:
@@ -691,10 +691,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
     displayName: 'Speech 2.8 HD',
     enabled: true,
     id: 'speech-2.8-hd',
+    isOfficial: true,
     parameters: minimaxSpeech28Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 350, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 100, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
@@ -705,10 +706,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
     displayName: 'Speech 2.8 Turbo',
     enabled: true,
     id: 'speech-2.8-turbo',
+    isOfficial: true,
     parameters: minimaxSpeech28Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 200, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 60, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
@@ -718,10 +720,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
       'High-fidelity speech model with expressive emotion control, including fluent and whisper styles.',
     displayName: 'Speech 2.6 HD',
     id: 'speech-2.6-hd',
+    isOfficial: true,
     parameters: minimaxSpeech26Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 350, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 100, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
@@ -731,10 +734,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
       'Low-latency speech model with expressive emotion control, including fluent and whisper styles.',
     displayName: 'Speech 2.6 Turbo',
     id: 'speech-2.6-turbo',
+    isOfficial: true,
     parameters: minimaxSpeech26Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 200, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 60, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
@@ -744,10 +748,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
       'High-fidelity speech model with strong rhythm, stable timbre and high similarity.',
     displayName: 'Speech 02 HD',
     id: 'speech-02-hd',
+    isOfficial: true,
     parameters: minimaxSpeech02Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 350, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 100, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
@@ -756,10 +761,11 @@ const minimaxTTSModels: AITTSModelCard[] = [
     description: 'Low-latency speech model with improved multilingual performance.',
     displayName: 'Speech 02 Turbo',
     id: 'speech-02-turbo',
+    isOfficial: true,
     parameters: minimaxSpeech02Schema,
     pricing: {
-      currency: 'CNY',
-      units: [{ name: 'textInput', rate: 200, strategy: 'fixed', unit: 'millionCharacters' }],
+      currency: 'USD',
+      units: [{ name: 'textInput', rate: 60, strategy: 'fixed', unit: 'millionCharacters' }],
     },
     type: 'tts',
     voices: minimaxTTSVoices,
