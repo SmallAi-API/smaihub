@@ -163,7 +163,7 @@ vi.mock('@/store/tool', () => ({
         type: 'builtin' as const,
       },
       {
-        identifier: 'lobe-video-generation',
+        identifier: 'builtin-video-generation',
         manifest: {
           api: [
             {
@@ -178,7 +178,7 @@ vi.mock('@/store/tool', () => ({
               },
             },
           ],
-          identifier: 'lobe-video-generation',
+          identifier: 'builtin-video-generation',
           meta: {
             avatar: 'V',
             title: 'Video Generation',
@@ -550,7 +550,7 @@ describe('toolEngineering', () => {
 
     it('defers pinned video generation to the activator when legacy enableAgentMode=false normalizes to agent mode', () => {
       mockCurrentChatConfig = { enableAgentMode: false };
-      mockCurrentAgentPlugins = ['lobe-video-generation'];
+      mockCurrentAgentPlugins = ['builtin-video-generation'];
 
       const toolsEngine = createAgentToolsEngine({
         model: 'claude-sonnet',
@@ -563,7 +563,7 @@ describe('toolEngineering', () => {
         provider: 'anthropic',
       });
 
-      expect(result.enabledToolIds).not.toContain('lobe-video-generation');
+      expect(result.enabledToolIds).not.toContain('builtin-video-generation');
     });
 
     it('should not enable video generation in chat mode when model cannot call tools', () => {
@@ -581,7 +581,7 @@ describe('toolEngineering', () => {
         provider: 'test',
       });
 
-      expect(result.enabledToolIds).not.toContain('lobe-video-generation');
+      expect(result.enabledToolIds).not.toContain('builtin-video-generation');
     });
 
     it('should include web browsing tool as default when no tools are provided', () => {
@@ -630,7 +630,7 @@ describe('toolEngineering', () => {
       expect(result.enabledToolIds).toContain('lobe-agent');
     });
 
-    it.each([true, false])('enables lobe-attachments only with oversized files (%s)', (flag) => {
+    it.each([true, false])('enables builtin-attachments only with oversized files (%s)', (flag) => {
       const toolsEngine = createAgentToolsEngine(
         { model: 'deepseek-chat', provider: 'deepseek' },
         undefined,
@@ -644,7 +644,7 @@ describe('toolEngineering', () => {
         toolIds: [],
       });
 
-      expect(result.enabledToolIds.includes('lobe-attachments')).toBe(flag);
+      expect(result.enabledToolIds.includes('builtin-attachments')).toBe(flag);
     });
 
     it('makes Lobe Agent callable after discovery and honors an explicit disable', () => {

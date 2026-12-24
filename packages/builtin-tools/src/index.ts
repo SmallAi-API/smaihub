@@ -71,6 +71,7 @@ import {
   getDisabledPluginIds,
   type LobeAgentChatConfig,
   type LobeBuiltinTool,
+  normalizeBuiltinToolIdentifiers,
   resolveToolMode,
 } from '@lobechat/types';
 
@@ -771,7 +772,9 @@ export const resolveUninstalledBuiltinTools = (
     ? tool?.uninstalledBuiltinToolsByWorkspace?.[workspaceId]
     : tool?.uninstalledBuiltinTools;
 
-  return stored === undefined ? defaultUninstalledBuiltinTools : stored;
+  return stored === undefined
+    ? defaultUninstalledBuiltinTools
+    : normalizeBuiltinToolIdentifiers(stored);
 };
 
 const builtinIdentifierSet = new Set(builtinTools.map((tool) => tool.identifier));
