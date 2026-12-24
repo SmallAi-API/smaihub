@@ -14,7 +14,9 @@ import {
   consumeStreamUntilDone,
   isEmptyModelCompletion,
   isModelRefusalFinishReason,
+  isOutputLimitReachedWithoutAnswer,
   ModelEmptyError,
+  ModelOutputLimitError,
   ModelRefusalError,
   resolveImplicitCacheTTLSeconds,
 } from '@lobechat/model-runtime';
@@ -462,6 +464,7 @@ export class ServerCallLlmAttempt {
 
   private async assertNonEmptyCompletion() {
     const imageCount = this.getOutputImageCount();
+    const toolCallCount = this.toolsCalling.length + this.toolCalls.length;
     const isRefusal = isModelRefusalFinishReason(this.finishReason);
     /**
      * A refusal needs ordinary response output to count as a successful
@@ -475,10 +478,18 @@ export class ServerCallLlmAttempt {
       imageCount,
       outputTokens: this.usage?.totalOutputTokens,
       reasoning: visibleReasoning,
-      toolCallCount: this.toolsCalling.length + this.toolCalls.length,
+      toolCallCount,
+    });
+    // Also holds when the thinking was shown: without an answer the turn must
+    // not end as a silent success.
+    const isOutputLimitReached = isOutputLimitReachedWithoutAnswer({
+      content: this.streamSink.content,
+      finishReason: this.finishReason,
+      imageCount,
+      toolCallCount,
     });
 
-    if (!isEmpty || (await isOperationInterrupted(this.ctx))) return;
+    if ((!isEmpty && !isOutputLimitReached) || (await isOperationInterrupted(this.ctx))) return;
 
     const diagnostics = {
       attempt: this.attempt,
@@ -491,7 +502,7 @@ export class ServerCallLlmAttempt {
       outputTokens: this.usage?.totalOutputTokens,
       provider: this.provider,
       reasoningLength: this.streamSink.thinkingContent.length,
-      toolCallCount: this.toolsCalling.length + this.toolCalls.length,
+      toolCallCount,
     };
 
     await this.recordCompletionFailure(isRefusal ? 'refusal' : 'empty_completion');
@@ -504,6 +515,17 @@ export class ServerCallLlmAttempt {
         this.maxAttempts,
       );
       throw new ModelRefusalError(undefined, diagnostics);
+    }
+
+    if (isOutputLimitReached) {
+      log(
+        '[%s] Output limit reached before any answer (attempt %d/%d, output tokens: %d) — throwing terminal ModelOutputLimitError',
+        this.operationLogId,
+        this.attempt,
+        this.maxAttempts,
+        this.usage?.totalOutputTokens,
+      );
+      throw new ModelOutputLimitError(undefined, diagnostics);
     }
 
     log(
