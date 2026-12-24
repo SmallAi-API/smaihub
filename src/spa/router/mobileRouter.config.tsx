@@ -28,7 +28,7 @@ import {
   marketplaceIndexRoute,
   marketplaceManageRoutes,
 } from '@/spa/router/marketplaceRoutes';
-import { mobileSettingsMemoryRedirects } from '@/spa/router/memoryRoutes';
+import { settingsMemoryRedirects } from '@/spa/router/memoryRoutes';
 import { mobileAgentRoute, mobileGroupRoute } from '@/spa/router/mobileAgentRoutes';
 import { mobileUnsupportedRoutes, mobileWorkspaceRoutes } from '@/spa/router/mobileWorkspaceRoutes';
 import { mobileWorkspaceSettingsChildren } from '@/spa/router/mobileWorkspaceSettingsRoutes';
@@ -396,7 +396,7 @@ export const mobileRoutes: RouteObject[] = [
           },
           { element: <LegacySandboxStorageRedirect />, path: 'drive' },
           ...legacySettingsMarketplaceRedirects,
-          ...mobileSettingsMemoryRedirects,
+          ...settingsMemoryRedirects,
           ...legacySettingsTabRedirects,
           // Every known tab gets a static segment: `/settings/memory` and
           // `/:workspaceSlug/memory` (or `/agent`, `/image`, …) tie on route
