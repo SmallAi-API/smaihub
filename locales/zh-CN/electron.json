@@ -7,6 +7,8 @@
   "gateway.error.authRejected": "设备网关拒绝了此次登录。请重试或重新登录。如果问题仍然存在，请联系服务器管理员检查网关配置。",
   "gateway.error.configUnavailable": "无法读取当前服务器的配置。请检查网络后重试。",
   "gateway.error.deviceLimitReached": "此电脑无法连接：设备数量已达到你的套餐上限。请移除一台不再使用的设备或升级套餐，然后重试。",
+  "gateway.error.deviceLimitReachedAction": "管理或升级",
+  "gateway.error.deviceLimitReachedTitle": "设备数量已达上限",
   "gateway.error.invalidAddress": "设备网关地址无效。请检查桌面环境或现有配置，或联系服务器管理员检查网关地址。",
   "gateway.error.notSignedIn": "登录后即可连接此设备。",
   "gateway.manageDevices": "管理设备",

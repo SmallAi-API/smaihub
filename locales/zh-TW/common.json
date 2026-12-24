@@ -15,6 +15,7 @@
   "agentViewAll.groupBy.author": "作者",
   "agentViewAll.groupBy.folder": "分類",
   "agentViewAll.groupBy.label": "標籤",
+  "agentViewAll.groupBy.leftMembers": "已離開的成員",
   "agentViewAll.groupBy.noFolder": "未分類",
   "agentViewAll.groupBy.noLabel": "無標籤",
   "agentViewAll.groupBy.none": "無分組",

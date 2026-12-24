@@ -7,6 +7,8 @@
   "gateway.error.authRejected": "設備網關拒絕此次登錄。請重試或重新登錄。若問題持續發生，請聯絡伺服器管理員檢查網關配置。",
   "gateway.error.configUnavailable": "無法加載此伺服器的配置。請檢查您的連接並重試。",
   "gateway.error.deviceLimitReached": "此電腦無法連接：您的方案的設備數量已達上限。請移除一台不再使用的設備或升級您的方案，然後重試。",
+  "gateway.error.deviceLimitReachedAction": "管理或升級",
+  "gateway.error.deviceLimitReachedTitle": "已達設備數量上限",
   "gateway.error.invalidAddress": "設備網關地址無效。請檢查桌面環境或現有配置，或聯絡伺服器管理員檢查網關地址。",
   "gateway.error.notSignedIn": "請登錄以連接此設備。",
   "gateway.manageDevices": "管理設備",
