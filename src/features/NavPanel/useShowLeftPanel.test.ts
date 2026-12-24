@@ -8,7 +8,7 @@ import { useShowLeftPanel } from './useShowLeftPanel';
 let pathname = '/';
 
 vi.mock('react-router', () => ({
-  useLocation: () => ({ pathname }),
+  useLocation: () => ({ pathname, search: '' }),
 }));
 
 vi.mock('@/business/client/hooks/useActiveWorkspaceSlug', () => ({
@@ -51,11 +51,14 @@ describe('useShowLeftPanel', () => {
     },
   );
 
-  it('hides the panel on an artboard page without changing the preference', () => {
-    pathname = '/lobe-team/artboards/art-1';
-    const { result } = renderHook(() => useShowLeftPanel());
+  it.each(['/lobe-team/artboards/art-1', '/lobe-team/resource/file/file_1'])(
+    'hides the panel on %s without changing the preference',
+    (path) => {
+      pathname = path;
+      const { result } = renderHook(() => useShowLeftPanel());
 
-    expect(result.current).toBe(false);
-    expect(useGlobalStore.getState().status.showLeftPanel).toBe(true);
-  });
+      expect(result.current).toBe(false);
+      expect(useGlobalStore.getState().status.showLeftPanel).toBe(true);
+    },
+  );
 });
