@@ -122,6 +122,29 @@ describe('fetchViteDevTemplate', () => {
     vi.unstubAllGlobals();
   });
 
+  it('resolves Windows StyleX paths on the Vite origin and preserves external links', async () => {
+    const html = [
+      '<html><head>',
+      String.raw`<script type="module" src="\@id\virtual:stylex:runtime"></script>`,
+      String.raw`<link rel="stylesheet" href="\virtual:stylex.css?t=3">`,
+      '<link rel="stylesheet" href="https://cdn.example.org/font.css">',
+      '<link rel="preconnect" href="//cdn.example.org">',
+      '</head><body></body></html>',
+    ].join('');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(html)),
+    );
+
+    const result = await fetchViteDevTemplate('/', 'http://localhost:9417');
+
+    expect(result).toContain('href="http://localhost:9417/virtual:stylex.css?t=3"');
+    expect(result).toContain('href="https://cdn.example.org/font.css"');
+    expect(result).toContain('href="//cdn.example.org"');
+    expect(result).not.toContain('virtual:stylex:runtime');
+    expect(result).toContain(`http://localhost:9417/@id/${stylexProxiedDevCssModuleId}`);
+  });
+
   it('loads StyleX dev CSS from the Vite origin', async () => {
     const html = [
       '<html><head>',

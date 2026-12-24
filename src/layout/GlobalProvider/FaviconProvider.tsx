@@ -42,10 +42,11 @@ const stateToFileName: Record<FaviconState, string> = {
 };
 
 const getFaviconPath = (state: FaviconState, isDev: boolean, size?: '32x32'): string => {
-  const devSuffix = isDev ? '-dev' : '';
+  // The development build ships one icon for all sizes and activity states.
+  if (isDev) return '/favicon-32x32-dev.ico';
   const stateSuffix = stateToFileName[state];
   const sizeSuffix = size ? `-${size}` : '';
-  return `/favicon${sizeSuffix}${stateSuffix}${devSuffix}.ico`;
+  return `/favicon${sizeSuffix}${stateSuffix}.ico`;
 };
 
 const updateFaviconDOM = (state: FaviconState, isDev: boolean) => {

@@ -22,28 +22,30 @@ async function rewriteViteAssetUrls(
   const { parseHTML } = await import('linkedom');
   const { document } = parseHTML(html);
 
+  // Some Vite plugins use Windows path separators, including StyleX's injected stylesheet.
+  const rewriteRootPath = (element: Element, attribute: 'src' | 'href') => {
+    const path = element.getAttribute(attribute)?.replaceAll('\\', '/');
+    if (path?.startsWith('/') && !path.startsWith('//')) {
+      element.setAttribute(attribute, `${origin}${path}`);
+    }
+  };
+
   let replacedStylexRuntime = false;
   document.querySelectorAll('script[src]').forEach((el: Element) => {
     const src = el.getAttribute('src');
     if (!src) return;
     // The unplugin runtime fetches its dev CSS path on the document origin.
-    // Next serves that path, the fetch returns HTML, and the runtime disables the
-    // link that rewrite below points at Vite.
+    // The page server doesn't serve that path, so keep CSS updates on Vite too.
     if (src.includes(stylexDevRuntimeId)) {
       el.remove();
       replacedStylexRuntime = true;
       return;
     }
-    if (src.startsWith('/')) {
-      el.setAttribute('src', `${origin}${src}`);
-    }
+    rewriteRootPath(el, 'src');
   });
 
   document.querySelectorAll('link[href]').forEach((el: Element) => {
-    const href = el.getAttribute('href');
-    if (href && href.startsWith('/')) {
-      el.setAttribute('href', `${origin}${href}`);
-    }
+    rewriteRootPath(el, 'href');
   });
 
   document.querySelectorAll('script[type="module"]:not([src])').forEach((el: Element) => {
