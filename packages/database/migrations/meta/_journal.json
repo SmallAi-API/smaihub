@@ -1820,6 +1820,13 @@
       "when": 1798134193901,
       "tag": "0259_device_grant_scopes",
       "breakpoints": true
+    },
+    {
+      "idx": 260,
+      "version": "7",
+      "when": 1798176879988,
+      "tag": "0260_oidc_client_issuer_migrated",
+      "breakpoints": true
     }
   ],
   "version": "6"
