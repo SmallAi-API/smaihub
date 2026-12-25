@@ -16,8 +16,10 @@ import { useCommandMenu } from './useCommandMenu';
 import { stripWorkspacePrefix } from './utils/context';
 
 const MainMenu = memo(() => {
-  const { pathname, menuContext, setPages, pages, onClose } = useCommandMenuContext();
+  const { isCommandPrefix, pathname, menuContext, search, setPages, pages, onClose } =
+    useCommandMenuContext();
   const normalizedPathname = stripWorkspacePrefix(pathname ?? '/');
+  const hideAboutGroup = search.trim().length > 0 && !isCommandPrefix;
   const { t } = useTranslation('common');
   const { allowed: canCreate } = usePermission('create_content');
   const { enabled: dashboardEnabled } = useHomeDashboardFeature();
