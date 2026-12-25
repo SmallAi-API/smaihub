@@ -33,6 +33,7 @@ import {
 import { memo, use, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ManagedDeviceUsageSummary from '@/business/client/features/ManagedDeviceUsageSummary';
 import AsyncBoundary from '@/components/AsyncBoundary';
 import VisibilityFilter from '@/components/VisibilityFilter';
 import { ICON_DISPLAY_SIZE, ICON_SIZE } from '@/const/iconSize';
@@ -389,6 +390,11 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   // Cloud / own tabs. Default to cloud when the user has any; an explicit pick
   // sticks. With one kind only there is nothing to switch, so no tabs show.
   const [pickedTab, setTab] = useState<DeviceTab>();
+  const [usageRefreshKey, setUsageRefreshKey] = useState(0);
+  const handleRefresh = () => {
+    void mutate();
+    setUsageRefreshKey((k) => k + 1);
+  };
   const hasBothKinds = managedCount > 0 && devices.length > managedCount;
   const activeTab: DeviceTab = !hasBothKinds
     ? managedCount > 0
@@ -454,7 +460,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
         // A row that runs short of width shrinks its children; the icon keeps its square.
         style={{ flex: 'none' }}
         title={t('devices.actions.refresh')}
-        onClick={() => mutate()}
+        onClick={handleRefresh}
       />
     </Flexbox>
   );
@@ -581,6 +587,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   {t('devices.sections.cloudHint')}
                 </Text>
               )}
+              <ManagedDeviceUsageSummary refreshKey={usageRefreshKey} scope={scope} />
               <DeviceGrid>{managedDevices.map(renderDevice)}</DeviceGrid>
             </Flexbox>
           )}
