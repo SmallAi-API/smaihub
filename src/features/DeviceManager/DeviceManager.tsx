@@ -30,16 +30,14 @@ import {
   TerminalIcon,
   ZapIcon,
 } from 'lucide-react';
-import { memo, use, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ManagedDeviceUsageSummary from '@/business/client/features/ManagedDeviceUsageSummary';
 import AsyncBoundary from '@/components/AsyncBoundary';
 import VisibilityFilter from '@/components/VisibilityFilter';
 import { ICON_DISPLAY_SIZE, ICON_SIZE } from '@/const/iconSize';
-import SettingsPageActions, {
-  SettingsPageActionsContext,
-} from '@/features/Settings/features/SettingsPageActions';
+import SettingsPageActions from '@/features/Settings/features/SettingsPageActions';
 import { useDeviceList } from '@/store/device';
 import { useElectronStore } from '@/store/electron';
 import { densityVars } from '@/styles/densityVars';
@@ -518,14 +516,18 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       />
     </div>
   );
-  // The settings frame moves the actions into its header row, leaving the body
-  // no toolbar: the tabs then open the body. Elsewhere they share the toolbar row.
-  const inSettingsFrame = !!use(SettingsPageActionsContext);
 
   // How many devices the filter leaves, on the left of the toolbar, as the
   // subscription accounts summary does.
   const toolbar = (
-    <Flexbox horizontal align={'center'} gap={12} justify={'space-between'} wrap={'wrap'}>
+    <Flexbox
+      horizontal
+      align={'center'}
+      gap={12}
+      justify={'space-between'}
+      width={'100%'}
+      wrap={'wrap'}
+    >
       {tabs || (
         <Text fontSize={13} type={'secondary'}>
           {devices.length > 0 && t('devices.summary', { count: visibleDevices.length })}
@@ -535,11 +537,12 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     </Flexbox>
   );
 
-  // The actions join the shared settings header instead of leaving a
-  // half-empty toolbar row; hosts without that header (workspace settings,
-  // mobile) keep the toolbar.
+  // The settings frame already draws a page-actions row, so the toolbar fills it:
+  // the tabs stay on the row of the actions there too. Without tabs only the
+  // actions go in. Hosts without that row (workspace settings, mobile) draw the
+  // toolbar in place.
   const toolbarSlot = (
-    <SettingsPageActions fallback={toolbar}>{renderActions()}</SettingsPageActions>
+    <SettingsPageActions fallback={toolbar}>{tabs ? toolbar : renderActions()}</SettingsPageActions>
   );
 
   const renderDevice = (device: DeviceListItem) => (
@@ -613,7 +616,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   return (
     <Flexbox gap={16}>
       {toolbarSlot}
-      {inSettingsFrame && tabs}
       {list}
     </Flexbox>
   );
