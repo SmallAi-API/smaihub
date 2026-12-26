@@ -1514,6 +1514,7 @@ export default {
   'toolResult.agent.openingQuestions': 'Opening questions',
   'toolResult.agent.plugins': 'Tools',
   'toolResult.agent.provider': 'Provider',
+  'toolResult.agent.speakingStyle': 'Speaking style',
   'toolResult.agent.systemRole': 'System prompt',
   'toolResult.agent.tags': 'Tags',
   'toolResult.agent.title': 'Name',
