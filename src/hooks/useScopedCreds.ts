@@ -73,7 +73,7 @@ export const useVaultList = (local: boolean, enabled: boolean) => {
 };
 
 /** Explicit Market personal list for cloud-only integrations. */
-export const usePersonalCreds = () => useVaultList(false, true);
+export const usePersonalCreds = (enabled = true) => useVaultList(false, enabled);
 
 export const refreshScopedCreds = () =>
   mutate(

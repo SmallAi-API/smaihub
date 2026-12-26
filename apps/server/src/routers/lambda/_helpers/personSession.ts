@@ -1,9 +1,10 @@
 import { isDesktopOidcClient, LOBOT_MOBILE_CLIENT_ID } from '@lobechat/const';
 
 /**
- * Only a person answers a credential card: their browser session, or one of the LobeHub apps they
- * signed in to. Never an API key, a run's operation token (`caller:act` included), or the `lh`
- * login an agent's shell can reach, so the agent that asked can never allow its own request.
+ * Whether the caller is a person in LobeHub itself: their browser session, or one of the LobeHub
+ * apps they signed in to. Never an API key, a run's operation token (`caller:act` included), or
+ * the `lh` login an agent's shell can reach. Gates every write that hands an Agent saved
+ * credentials (a credential card's answer, a Task's allowance), so an Agent can never allow itself.
  */
 export const isPersonSession = (ctx: {
   apiKeyScopes?: unknown;

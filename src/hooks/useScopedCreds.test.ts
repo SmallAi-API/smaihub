@@ -56,6 +56,19 @@ describe('useScopedCreds', () => {
     expect(mockUseClientDataSWR).toHaveBeenCalledWith(null, expect.any(Function));
   });
 
+  it('skips the personal list until the task credential picker enables it', () => {
+    const { rerender } = renderHook((enabled: boolean) => usePersonalCreds(enabled), {
+      initialProps: false,
+    });
+
+    expect(mockUseClientDataSWR).toHaveBeenLastCalledWith(null, expect.any(Function));
+    rerender(true);
+    expect(mockUseClientDataSWR).toHaveBeenLastCalledWith(
+      [PERSONAL_CREDS_SWR_KEY, 'owner'],
+      expect.any(Function),
+    );
+  });
+
   it('fetches the personal list through the workspace-aware SWR hook', () => {
     renderHook(() => usePersonalCreds());
 

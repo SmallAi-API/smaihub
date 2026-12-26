@@ -16,6 +16,8 @@ import {
 
 import { isPersonSession } from './_helpers/personSession';
 
+export { isPersonSession };
+
 const toTRPCError = (error: unknown): never => {
   if (error instanceof TopicCredentialError)
     throw new TRPCError({ cause: error, code: error.code, message: error.message });
@@ -27,8 +29,6 @@ const toTRPCError = (error: unknown): never => {
     });
   throw error;
 };
-
-export { isPersonSession } from './_helpers/personSession';
 
 const personProcedure = wsCompatProcedure.use(serverDatabase).use(({ ctx, next }) => {
   if (!isPersonSession(ctx))
