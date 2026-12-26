@@ -15,7 +15,7 @@
   "desktop.showApp.title": "显示/隐藏主窗口",
   "editMessage.desc": "通过按住 Alt 并双击消息进入编辑模式",
   "editMessage.title": "编辑消息",
-  "findInTopic.desc": "在右侧面板中搜索当前主题的每条消息；在任务详情页中查找任务内容",
+  "findInTopic.desc": "通过浮动查找栏搜索当前话题中的所有消息，或在已打开的任务页面中查找文本",
   "findInTopic.title": "在话题或任务中查找",
   "navigateToChat.desc": "切换到聊天标签页并进入 smai.ai",
   "navigateToChat.title": "切换到默认聊天",
