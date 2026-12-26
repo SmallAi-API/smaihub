@@ -94,6 +94,7 @@ const BACKEND_PREFIXES = [
   '/webapi',
   '/oidc',
   '/oauth/connector',
+  '/oauth/market',
   '/f',
   '/market',
   '/artboard-files',
