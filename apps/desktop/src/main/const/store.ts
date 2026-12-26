@@ -48,6 +48,8 @@ export const STORE_DEFAULTS: ElectronMainStore = {
   pendingRestoreRoute: '',
   remoteDebuggingEnabled: false,
   shortcuts: DEFAULT_ELECTRON_DESKTOP_SHORTCUTS,
+  skillAutoSyncAccounts: [],
+  skillSyncRecords: {},
   storagePath: appStorageDir,
   streamingUnattendedViewers: {},
   streamingViewerCredentials: {},
