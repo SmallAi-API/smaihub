@@ -61,7 +61,7 @@ const builtinClients: ClientMetadata[] = [
     client_name: `${BRANDING_NAME} Mobile`,
     // Supports authorization code flow and refresh token
     grant_types: ['authorization_code', 'refresh_token'],
-    logo_uri: '/logo.png',
+    logo_uri: new URL('/logo.png', appUrl).href,
     // 移动端不需要 post_logout_redirect_uris，因为注销通常在应用内处理
     post_logout_redirect_uris: [],
     // 移动端使用自定义 URL Scheme

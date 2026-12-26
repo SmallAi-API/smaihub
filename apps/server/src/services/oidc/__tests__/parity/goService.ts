@@ -16,7 +16,7 @@ export const goBuild = {
 };
 
 const buildGoService = (folder: string) => {
-  const binary = path.join(folder, 'oidc');
+  const binary = path.join(folder, process.platform === 'win32' ? 'oidc.exe' : 'oidc');
   execFileSync('go', ['build', '-o', binary, './cmd/oidc'], {
     cwd: goBuild.module,
     stdio: 'inherit',

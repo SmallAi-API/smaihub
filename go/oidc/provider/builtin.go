@@ -122,8 +122,8 @@ func supportedScopes(flags Flags) []string {
 }
 
 const (
-	logo       = "https://hub-apac-1.lobeobjects.space/lobehub-desktop-icon.png"
-	mobileLogo = "https://hub-apac-1.lobeobjects.space/docs/73f69adfa1b802a0e250f6ff9d62f70b.png"
+	logo        = "https://hub-apac-1.lobeobjects.space/lobehub-desktop-icon.png"
+	desktopLogo = "https://smaihub-1301925107.cos.ap-guangzhou.myqcloud.com/logo/smai.ai.png"
 )
 
 func builtinClients(config Config) []clients.Client {
@@ -146,10 +146,10 @@ func builtinClients(config Config) []clients.Client {
 	return []clients.Client{
 		{
 			ID:                     desktopClientID,
-			Name:                   "LobeHub Desktop",
+			Name:                   business.BrandingName + " Desktop",
 			ApplicationType:        "web",
 			GrantTypes:             login,
-			LogoURI:                logo,
+			LogoURI:                desktopLogo,
 			PostLogoutRedirectURIs: at(append(desktopOrigins, "http://localhost:3210"), "/oauth/logout"),
 			RedirectURIs:           at(append(desktopOrigins, "http://localhost:3210"), "/oidc/callback/desktop"),
 			ResponseTypes:          code,
@@ -157,10 +157,10 @@ func builtinClients(config Config) []clients.Client {
 		},
 		{
 			ID:              "lobehub-mobile",
-			Name:            "LobeHub Mobile",
+			Name:            business.BrandingName + " Mobile",
 			ApplicationType: "native",
 			GrantTypes:      login,
-			LogoURI:         mobileLogo,
+			LogoURI:         app + "/logo.png",
 			RedirectURIs:    []string{"com.lobehub.app://auth/callback"},
 			ResponseTypes:   code,
 			AuthMethod:      "none",

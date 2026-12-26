@@ -26,6 +26,14 @@ afterEach(() => {
 });
 
 describe('OIDC default clients', () => {
+  it('publishes absolute web URLs for the desktop and mobile consent logos', async () => {
+    const { defaultClients } = await import('./config');
+    for (const id of ['lobehub-desktop', 'lobehub-mobile']) {
+      const client = defaultClients.find((entry) => entry.client_id === id);
+      expect(client?.logo_uri).toMatch(/^https?:\/\//);
+    }
+  });
+
   it('names the desktop and mobile clients under SMai branding', async () => {
     const names = await loadClientNames();
 

@@ -16,6 +16,9 @@ import (
 	"github.com/lobehub/lobehub/go/oidc/store"
 )
 
+// BrandingName matches BRANDING_NAME in packages/business/const/src/branding.ts.
+const BrandingName = "smai.ai"
+
 // Deployment is the configuration that a slot may need.
 type Deployment struct {
 	// AppURL is where users open LobeHub.

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 
+	"github.com/lobehub/lobehub/go/business"
 	"github.com/lobehub/lobehub/go/oidc/clients"
 )
 
@@ -37,7 +38,7 @@ func Describe(app *url.URL) Document {
 	origin := clients.Origin(app)
 	return Document{
 		ClientID:      origin + DocumentPath,
-		ClientName:    "LobeHub",
+		ClientName:    business.BrandingName,
 		ClientURI:     origin + "/",
 		GrantTypes:    []string{"authorization_code", "refresh_token"},
 		LogoURI:       origin + "/app-icons/icon-192x192.png",

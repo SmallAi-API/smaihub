@@ -2,12 +2,8 @@ package provider
 
 import "strings"
 
-// locales are the languages of LobeHub's pages, in the order in which
-// @lobehub/edge-contract looks for one.
-var locales = []string{
-	"ar", "bg-BG", "de-DE", "en-US", "es-ES", "fr-FR", "ja-JP", "ko-KR", "pt-BR",
-	"ru-RU", "tr-TR", "zh-CN", "zh-TW", "vi-VN", "fa-IR", "it-IT", "pl-PL", "nl-NL",
-}
+// Match the supported languages and lookup order in packages/locales/src/resources.ts.
+var locales = []string{"en-US", "zh-CN", "zh-TW"}
 
 var localeAliases = [][2]string{
 	{"ar", "ar"}, {"fa", "fa"}, {"cn", "zh-CN"}, {"zh-hans", "zh-CN"}, {"zh-hant", "zh-TW"},
