@@ -1,4 +1,8 @@
-import { AgentRuntimeErrorType, type ChatCompletionErrorPayload } from '@lobechat/model-runtime';
+import {
+  AgentRuntimeErrorType,
+  type ChatCompletionErrorPayload,
+  refineErrorCode,
+} from '@lobechat/model-runtime';
 import { ChatErrorType } from '@lobechat/types';
 import { isCustomProviderId } from 'model-bank/modelProvider';
 
@@ -23,6 +27,30 @@ const getMessageFromError = (error: unknown): string | undefined => {
 
   const message = (error as { message?: unknown }).message;
   return typeof message === 'string' ? message : undefined;
+};
+
+/**
+ * Listing models skips the runtime's chat error handling, so a provider SDK error arrives raw.
+ * One with an HTTP status is the provider's own answer (a rejected key, a throttle), not a
+ * failure of ours: name it, so the caller does not get a blanket 500.
+ */
+const getProviderErrorType = (
+  provider: string,
+  error: object,
+): ChatCompletionErrorPayload['errorType'] | undefined => {
+  const { message, status } = error as { message?: unknown; status?: unknown };
+  if (typeof status !== 'number' || status < 400 || status > 599) return;
+  if (status === 401) return AgentRuntimeErrorType.InvalidProviderAPIKey;
+
+  const errorType = AgentRuntimeErrorType.ProviderBizError;
+  return (
+    refineErrorCode({
+      errorType,
+      httpStatus: status,
+      message: typeof message === 'string' ? message : undefined,
+      provider,
+    }) ?? errorType
+  );
 };
 
 const createModelListErrorResponse = (provider: string, e: unknown) => {
@@ -59,7 +87,7 @@ const createModelListErrorResponse = (provider: string, e: unknown) => {
     } = e as Partial<ChatCompletionErrorPayload>;
 
     error = errorContent || e;
-    errorType = payloadErrorType || errorType;
+    errorType = payloadErrorType || getProviderErrorType(provider, e) || errorType;
     rest = payloadRest;
   }
 
