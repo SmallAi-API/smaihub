@@ -310,8 +310,7 @@ export default {
   'builtins.lobe-agent-management.inspector.updateAgent.title': 'Update agent',
   'builtins.lobe-agent-management.inspector.updatePrompt.title': 'Update prompt',
   'builtins.lobe-agent-management.render.installPlugin.failed': 'Installation failed',
-  'builtins.lobe-agent-management.render.installPlugin.success': 'Installed successfully',
-  'builtins.lobe-agent-management.title': 'Agent management',
+  'builtins.lobe-agent-management.title': 'Agent manager',
   'builtins.lobe-agent.apiName.analyzeMedia': 'Analyze media',
   'builtins.lobe-agent.apiName.analyzeMedia.mediaCount': '{{count}} media',
   'builtins.lobe-agent.apiName.analyzeMedia.result':
@@ -330,7 +329,6 @@ export default {
   'builtins.lobe-claude-code.askUserQuestion.noAnswer':
     'No answer received — model continued without their input.',
   'builtins.lobe-claude-code.askUserQuestion.notAnswered': 'Not answered',
-  'builtins.lobe-claude-code.sendMessage.sent': 'Sent',
   'builtins.lobe-claude-code.sendMessage.title': 'Message subagent',
   'builtins.lobe-claude-code.task.create.completed': 'Task created',
   'builtins.lobe-claude-code.task.create.loading': 'Creating task',
@@ -1481,6 +1479,9 @@ export default {
   'toolResult.agent.title': 'Name',
   'toolResult.agent.untitled': 'Untitled agent',
   'toolResult.failed': 'The call failed',
+  'toolResult.move.from': 'From {{path}}',
+  'toolResult.move.to': 'To {{path}}',
+  'toolResult.noOutput': 'Finished with no output',
   'unknownError': 'Unknown error',
   'unknownPlugin': 'Unknown tool',
 };
