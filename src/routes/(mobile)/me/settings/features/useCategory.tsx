@@ -36,8 +36,6 @@ import {
   serverConfigSelectors,
   useServerConfigStore,
 } from '@/store/serverConfig';
-import { useUserStore } from '@/store/user';
-import { labPreferSelectors } from '@/store/user/selectors';
 
 export enum SettingsGroupKey {
   Agent = 'agent',
@@ -63,7 +61,6 @@ export const useCategory = (): CategoryGroup[] => {
   const { hideDocs, showProvider } = useServerConfigStore(featureFlagsSelectors);
   const enableBusinessFeatures = useServerConfigStore(serverConfigSelectors.enableBusinessFeatures);
   const codingPlansTab = useCodingPlansTab();
-  const enableOAuthApps = useUserStore(labPreferSelectors.enableOAuthApps);
 
   return useMemo(() => {
     const navigateTo = (key: SettingsTabs) =>
@@ -147,12 +144,11 @@ export const useCategory = (): CategoryGroup[] => {
 
     const system: CategoryItem[] = [
       makeItem({ icon: Database, key: SettingsTabs.Storage, label: t('setting:tab.storage') }),
-      enableOAuthApps &&
-        makeItem({
-          icon: AppWindowIcon,
-          key: SettingsTabs.OAuthApps,
-          label: t('auth:tab.oauthApps'),
-        }),
+      makeItem({
+        icon: AppWindowIcon,
+        key: SettingsTabs.OAuthApps,
+        label: t('auth:tab.oauthApps'),
+      }),
       !hideDocs && makeItem({ icon: Info, key: SettingsTabs.About, label: t('setting:tab.about') }),
     ].filter((item): item is CategoryItem => Boolean(item));
 
@@ -167,13 +163,5 @@ export const useCategory = (): CategoryGroup[] => {
       { items: connection, key: SettingsGroupKey.Connection, title: t('setting:group.connection') },
       { items: system, key: SettingsGroupKey.System, title: t('setting:group.systemDeveloper') },
     ].filter((group) => group.items.length > 0);
-  }, [
-    t,
-    enableBusinessFeatures,
-    codingPlansTab,
-    hideDocs,
-    showProvider,
-    enableOAuthApps,
-    navigate,
-  ]);
+  }, [t, enableBusinessFeatures, codingPlansTab, hideDocs, showProvider, navigate]);
 };

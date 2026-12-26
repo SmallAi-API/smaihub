@@ -50,7 +50,6 @@ import {
   useServerConfigStore,
 } from '@/store/serverConfig';
 import { useUserStore } from '@/store/user';
-import { labPreferSelectors } from '@/store/user/selectors';
 import { userProfileSelectors } from '@/store/user/slices/auth/selectors';
 
 export enum SettingsGroupKey {
@@ -94,7 +93,6 @@ export const useCategory = () => {
     userProfileSelectors.nickName(s),
   ]);
   const remoteServerUrl = useElectronStore(electronSyncSelectors.remoteServerUrl);
-  const enableOAuthApps = useUserStore(labPreferSelectors.enableOAuthApps);
   const enableWebhook = useServerConfigStore(serverConfigSelectors.enableWebhook);
 
   const avatarUrl = useMemo(() => {
@@ -332,7 +330,7 @@ export const useCategory = () => {
         key: SettingsTabs.Advanced,
         label: t('tab.diagnostics'),
       },
-      enableOAuthApps && {
+      {
         icon: AppWindowIcon,
         key: SettingsTabs.OAuthApps,
         label: tAuth('tab.oauthApps'),
@@ -368,7 +366,6 @@ export const useCategory = () => {
     hideDocs,
     mobile,
     showProvider,
-    enableOAuthApps,
     enableWebhook,
     avatarUrl,
     username,
