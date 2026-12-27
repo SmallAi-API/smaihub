@@ -50,6 +50,7 @@ const DocumentIdMode = memo<DocumentIdModeProps>(
     collab = false,
     pendingBody,
     sourceType = 'page',
+    suspendSave = false,
     topicId,
     onContentChange,
     onInit,
@@ -81,9 +82,10 @@ const DocumentIdMode = memo<DocumentIdModeProps>(
     ]);
 
     const handleManualSave = useCallback(async () => {
+      if (suspendSave) return;
       handleContentChangeStore();
       await saveVersion(documentId);
-    }, [documentId, handleContentChangeStore, saveVersion]);
+    }, [documentId, handleContentChangeStore, saveVersion, suspendSave]);
 
     useSaveDocumentHotkey(handleManualSave);
 
@@ -133,6 +135,7 @@ const DocumentIdMode = memo<DocumentIdModeProps>(
     // Every keystroke: the store only notes that the editor is ahead and reads
     // the body later (see `markEditorChanged`).
     const handleChange = () => {
+      if (suspendSave) return;
       markEditorChanged();
       onContentChange?.();
     };
