@@ -33,6 +33,7 @@ import { installTableObserverTeardownFix } from '@/libs/editor/tableObserverTear
 import { type EditorCanvasProps } from './EditorCanvas';
 import InlineToolbar from './InlineToolbar';
 import LinearFilePlugin from './LinearFilePlugin';
+import { openLinkInNewTab } from './openLinkInNewTab';
 import { registerAttachmentClickOpen } from './registerAttachmentClickOpen';
 import { registerBlockDecoratorCaretGuard } from './registerBlockDecoratorCaretGuard';
 import { registerBlockDecoratorClickToWrite } from './registerBlockDecoratorClickToWrite';
@@ -481,6 +482,7 @@ const InternalEditor = memo<InternalEditorProps>(
           style={wrapperStyle}
           onClick={(e) => {
             e.stopPropagation();
+            if (!editable && openLinkInNewTab(e)) return;
             e.preventDefault();
           }}
         >
