@@ -38,6 +38,7 @@ import { AiInfraRepos } from '@/database/repositories/aiInfra';
 import type { TopicItem, UserSettingsItem } from '@/database/schemas';
 import { visitorFileOwner } from '@/database/utils/visitorFile';
 import { appEnv } from '@/envs/app';
+import { isTrustedClientEnabled } from '@/libs/trusted-client';
 import { getServerGlobalConfig } from '@/server/globalConfig';
 import { loadConnectedComposioIds } from '@/server/modules/AgentRuntime/adapters/composioConnectedIds';
 import type { RuntimeExecutorContext } from '@/server/modules/AgentRuntime/context';
@@ -74,7 +75,7 @@ export interface ServerContextFactSource {
 /** Which connector families this deployment offers (mirrors the global config). */
 export const resolveServerConnectorFeatures = (): ContextFactRequest['features'] => ({
   composio: !!composioEnv.COMPOSIO_API_KEY,
-  lobehubSkill: !!(appEnv.MARKET_TRUSTED_CLIENT_SECRET && appEnv.MARKET_TRUSTED_CLIENT_ID),
+  lobehubSkill: isTrustedClientEnabled(),
 });
 
 const toIsoString = (value: Date | string | null | undefined): string =>
