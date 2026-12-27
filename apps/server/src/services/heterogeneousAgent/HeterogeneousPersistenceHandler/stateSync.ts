@@ -111,6 +111,7 @@ export async function loadOrCreateState(
         marker
           ? `Stale hetero operation ${operationId} on topic ${topicId}; current operation is ${marker.operationId}`
           : `Stale hetero operation ${operationId} on topic ${topicId}; no active runningOperation`,
+        marker?.operationId,
       );
     }
   }
@@ -649,6 +650,7 @@ export async function syncAssistantPointerForAdvancedStep(
   ) {
     throw new StaleHeteroOperationError(
       `Stale hetero operation ${state.operationId} on topic ${state.topicId}; current operation is ${marker?.operationId ?? 'unknown'}`,
+      marker?.operationId,
     );
   }
 
