@@ -228,6 +228,7 @@ export const createServerContextFactProviders = ({
         historySummary: topic.historySummary,
         id: topic.id,
         senderId: topic.senderId,
+        summarizedAt: topic.metadata?.autoSummary?.summarizedAt,
         title: topic.title,
       };
     },
@@ -578,6 +579,7 @@ export const createServerContextFactProviders = ({
       );
       return messages.map((message) => ({
         content: typeof message.content === 'string' ? message.content : '',
+        createdAt: message.createdAt,
         role: message.role,
       }));
     },
