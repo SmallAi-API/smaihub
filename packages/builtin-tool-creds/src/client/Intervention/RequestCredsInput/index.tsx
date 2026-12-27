@@ -20,6 +20,7 @@ import {
   createCredsInputSubmit,
   type CredsWriteClient,
   findWritableCred,
+  getCredsFieldNames,
   isCredTypeMismatch,
   saveCredsInput,
 } from './saveCredsInput';
@@ -68,7 +69,7 @@ const RequestCredsInputIntervention = memo<BuiltinInterventionProps<RequestCreds
     const key = args?.key;
     const requestedFields = args?.fieldNames;
     const fieldNames = useMemo(
-      () => (Array.isArray(requestedFields) ? requestedFields.filter(Boolean) : []),
+      () => getCredsFieldNames({ fieldNames: requestedFields }),
       [requestedFields],
     );
     const name = args?.name || args?.key;
