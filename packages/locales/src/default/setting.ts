@@ -2033,6 +2033,7 @@ export default {
   'settingAgent.speakingStyle.label': 'Speaking style',
   'settingAgent.speakingStyle.placeholder':
     'Tone, wording, catchphrases, e.g. Short sentences, dry humor, no small talk',
+  'settingAgent.speakingStyle.tone': 'Tone',
   'settingAgent.submit': 'Update agent',
   'settingAgent.tag.desc': 'Agent tags will be displayed in the Marketplace',
   'settingAgent.tag.placeholder': 'Enter tag',
