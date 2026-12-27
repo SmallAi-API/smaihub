@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { filterAvailableLabFeatures, LAB_FEATURES, type LabFeatureItem } from './features';
 
 const features: LabFeatureItem[] = [
-  { flag: 'enableEvalCapture', i18nKey: 'evalCapture', searchKeywords: [], stage: 'beta' },
+  { flag: 'enableCodexAppServer', i18nKey: 'codexAppServer', searchKeywords: [], stage: 'beta' },
   {
     businessOnly: true,
     flag: 'enableTopicBugReport',
@@ -20,13 +20,13 @@ describe('filterAvailableLabFeatures', () => {
 
   it('hides business-only experiments when business features are off', () => {
     expect(filterAvailableLabFeatures(features, false).map(({ flag }) => flag)).toEqual([
-      'enableEvalCapture',
+      'enableCodexAppServer',
     ]);
   });
 
   it('offers business-only experiments when business features are on', () => {
     expect(filterAvailableLabFeatures(features, true).map(({ flag }) => flag)).toEqual([
-      'enableEvalCapture',
+      'enableCodexAppServer',
       'enableTopicBugReport',
     ]);
   });
