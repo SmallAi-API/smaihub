@@ -1,7 +1,7 @@
 'use client';
 
 import { isDesktop } from '@lobechat/const';
-import type { DeviceListItem, DeviceScope } from '@lobechat/types';
+import type { DeviceListItem, DeviceScope, DeviceVisibility } from '@lobechat/types';
 import { duplicateNameIdFragments } from '@lobechat/utils/deviceLabel';
 import {
   ActionIcon,
@@ -20,6 +20,7 @@ import {
   ChevronRightIcon,
   CloudIcon,
   FolderCogIcon,
+  GaugeIcon,
   LaptopIcon,
   type LucideIcon,
   MonitorDownIcon,
@@ -33,6 +34,7 @@ import {
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import ManagedDeviceMemberUsage from '@/business/client/features/ManagedDeviceMemberUsage';
 import ManagedDeviceUsageSummary from '@/business/client/features/ManagedDeviceUsageSummary';
 import { useManagedDeviceFeatured } from '@/business/client/hooks/useManagedDeviceFeatured';
 import {
@@ -45,6 +47,7 @@ import { ICON_DISPLAY_SIZE, ICON_SIZE } from '@/const/iconSize';
 import SettingsPageActions from '@/features/Settings/features/SettingsPageActions';
 import { useDeviceList } from '@/store/device';
 import { useElectronStore } from '@/store/electron';
+import { serverConfigSelectors, useServerConfigStore } from '@/store/serverConfig';
 import { densityVars } from '@/styles/densityVars';
 
 import DeviceCard from './DeviceCard';
@@ -293,6 +296,8 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const { onConnect, onOpenDevice, scope } = props;
   const { t } = useTranslation('setting');
   const isWorkspace = scope === 'workspace';
+  const enableBusinessFeatures = useServerConfigStore(serverConfigSelectors.enableBusinessFeatures);
+  const managedFeatured = useManagedDeviceFeatured(scope);
 
   // The device replica every device-listing surface reads (see `useDeviceList`):
   // a reload paints the persisted cards first, presence pending.
@@ -398,10 +403,12 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   // unlimited) once any self-hosted device exists.
   const [pickedTab, setTab] = useState<DeviceTab>();
   const [usageRefreshKey, setUsageRefreshKey] = useState(0);
+  const showUsageTab =
+    enableBusinessFeatures && (managedCount > 0 || (isWorkspace && managedFeatured));
   const handleRefresh = () => {
     void mutate();
     setUsageRefreshKey((k) => k + 1);
-    if (managedCount > 0) void refreshManagedDeviceQuota();
+    if (managedCount > 0 || showUsageTab) void refreshManagedDeviceQuota();
   };
   const { activeTab, availableTabs, hasTabs } = resolveDeviceTabs({
     managedCount,
@@ -409,7 +416,9 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     pickedTab,
     privateCount,
     scope,
+    showUsageTab,
   });
+  const isUsageTab = activeTab === 'usage';
   // Self-hosted workspace tabs already partition by visibility; only the Cloud
   // tab mixes public and private machines and needs the visibility dropdown.
   const showVisibilityFilter = isWorkspace && activeTab === 'cloud' && managedCount > 0;
@@ -435,7 +444,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       style={{ flex: 'none', maxWidth: '100%' }}
       wrap={'wrap'}
     >
-      {showSearch && (
+      {!isUsageTab && showSearch && (
         <SearchBar
           allowClear
           aria-label={t('devices.search.placeholder')}
@@ -454,7 +463,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
         <Button
           icon={<Icon icon={TerminalIcon} />}
           size={size}
-          variant={isManagedFeatured ? 'outline' : 'primary'}
+          variant={'primary'}
           onClick={() => onConnect('cli', connectVisibility)}
         >
           {t('devices.empty.methodCli.title')}
@@ -562,17 +571,25 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       };
     }
 
+    if (tabKey === 'private') {
+      return {
+        icon: <Icon icon={LaptopIcon} />,
+        key: 'private',
+        label: (
+          <Tooltip title={t('workspaceSetting.devices.sections.privateHint')}>
+            <Flexbox horizontal align={'center'} gap={6}>
+              {t('workspaceSetting.devices.sections.private')}
+              <span className={styles.sectionCount}>{privateTabCountLabel}</span>
+            </Flexbox>
+          </Tooltip>
+        ),
+      };
+    }
+
     return {
-      icon: <Icon icon={LaptopIcon} />,
-      key: 'private',
-      label: (
-        <Tooltip title={t('workspaceSetting.devices.sections.privateHint')}>
-          <Flexbox horizontal align={'center'} gap={6}>
-            {t('workspaceSetting.devices.sections.private')}
-            <span className={styles.sectionCount}>{privateTabCountLabel}</span>
-          </Flexbox>
-        </Tooltip>
-      ),
+      icon: <Icon icon={GaugeIcon} />,
+      key: 'usage',
+      label: t('devices.sections.usage'),
     };
   });
 
@@ -621,7 +638,16 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     />
   );
 
-  const list = (
+  const usagePanel = (
+    <Flexbox data-testid={'device-usage-tab-panel'} gap={16}>
+      <ManagedDeviceUsageSummary refreshKey={usageRefreshKey} scope={scope} />
+      <ManagedDeviceMemberUsage refreshKey={usageRefreshKey} scope={scope} />
+    </Flexbox>
+  );
+
+  const list = isUsageTab ? (
+    usagePanel
+  ) : (
     <AsyncBoundary
       data={boundary.data}
       empty={emptyState}
@@ -654,19 +680,13 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   )}
                 </Flexbox>
               )}
-              <ManagedDeviceUsageSummary refreshKey={usageRefreshKey} scope={scope} />
               <DeviceGrid>{managedDevices.map(renderDevice)}</DeviceGrid>
             </Flexbox>
           )}
 
           {showOwn && <DeviceGrid>{ownDevices.map(renderDevice)}</DeviceGrid>}
 
-          {showPrivate && (
-            <DeviceGrid>
-              {privateDevices.map(renderDevice)}
-              {managedCount === 0 && companionCard}
-            </DeviceGrid>
-          )}
+          {showPrivate && <DeviceGrid>{privateDevices.map(renderDevice)}</DeviceGrid>}
         </Flexbox>
       ) : isSearching ? (
         // A search miss offers the way back, not the onboarding "no devices".
