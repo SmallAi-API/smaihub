@@ -315,6 +315,7 @@ export class BuiltinToolsExecutor implements IToolExecutor {
         agentId: context.agentId,
         args,
         identifier,
+        isShareVisitor: !!context.agentShareVisitor,
         toolSlug: apiName,
         topicId: context.topicId,
       });
