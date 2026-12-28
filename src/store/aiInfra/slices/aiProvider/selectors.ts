@@ -1,4 +1,7 @@
-import { isProviderFetchOnClient as isSharedProviderFetchOnClient } from 'model-bank/modelProviders';
+import {
+  isProviderFetchOnClient as isSharedProviderFetchOnClient,
+  isProviderResponsesApiPerModel,
+} from 'model-bank/modelProviders';
 
 import { type AIProviderStoreState } from '@/store/aiInfra/initialState';
 import { type AiProviderRuntimeConfig } from '@/types/aiProvider';
@@ -111,6 +114,20 @@ const isProviderEnableResponseApi = (id: string) => (s: AIProviderStoreState) =>
   return id === 'openai';
 };
 
+/**
+ * The API a browser request asks the runtime for. `undefined` leaves the choice to the
+ * runtime: the switch is untouched and the provider card picks the API per model.
+ */
+const providerResponseApiMode =
+  (id: string) =>
+  (s: AIProviderStoreState): 'responses' | 'chatCompletion' | undefined => {
+    const isSwitchTouched =
+      typeof providerConfigById(id)(s)?.config?.enableResponseApi === 'boolean';
+    if (!isSwitchTouched && isProviderResponsesApiPerModel(id)) return undefined;
+
+    return isProviderEnableResponseApi(id)(s) ? 'responses' : 'chatCompletion';
+  };
+
 const isInitAiProviderRuntimeState = (s: AIProviderStoreState) => !!s.isInitAiProviderRuntimeState;
 
 export const aiProviderSelectors = {
@@ -138,4 +155,5 @@ export const aiProviderSelectors = {
   providerConfigById,
   providerDetailById,
   providerKeyVaults,
+  providerResponseApiMode,
 };
