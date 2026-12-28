@@ -1,7 +1,7 @@
 import { AGENT_CHAT_TOPIC_URL } from '@lobechat/const';
 import type { ChatTopicStatus } from '@lobechat/types';
 import { type DropdownItem } from '@lobehub/ui';
-import { copyToClipboard, Icon, toast } from '@lobehub/ui';
+import { confirmModal, copyToClipboard, Icon, toast } from '@lobehub/ui';
 import { useLatest, useUnmountedRef } from 'ahooks';
 import {
   Archive,
@@ -19,6 +19,7 @@ import {
   PencilLine,
   Pin,
   PinOff,
+  PlayCircle,
   Share,
   Stethoscope,
   Trash,
@@ -43,10 +44,12 @@ import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwar
 import { buildWorkspaceAwarePath } from '@/features/Workspace/workspaceAwarePath';
 import { useActiveLocation } from '@/hooks/useActiveLocation';
 import { useAppOrigin } from '@/hooks/useAppOrigin';
+import { useHarnessSettings } from '@/hooks/useHarnessSettings';
 import { usePermission } from '@/hooks/usePermission';
 import { topicService } from '@/services/topic';
 import { useAgentStore } from '@/store/agent';
 import { useChatStore } from '@/store/chat';
+import { topicSelectors } from '@/store/chat/selectors';
 import { useElectronStore } from '@/store/electron';
 import { useGlobalStore } from '@/store/global';
 import { useUserStore } from '@/store/user';
@@ -100,8 +103,15 @@ export const useTopicItemDropdownMenu = ({
   const { scope, refresh } = useScopedTopics();
   const fallbackAgentId = useAgentStore((s) => s.activeAgentId);
   const activeAgentId = scopedTopic?.agentId ?? fallbackAgentId;
+  const showHarness = useHarnessSettings(activeAgentId ?? undefined);
+  const bound = useChatStore(
+    (s) => !!id && topicSelectors.getTopicById(id)(s)?.metadata?.harness === 'go-v1',
+  );
+  const alreadyUpgraded = bound || scopedTopic?.metadata?.harness === 'go-v1';
   const isHeterogeneous = useAgentStore(
-    (s) => !!activeAgentId && !!s.agentMap?.[activeAgentId]?.agencyConfig?.heterogeneousProvider,
+    (s) =>
+      !!scopedTopic?.agentHeterogeneousProviderType ||
+      (!!activeAgentId && !!s.agentMap?.[activeAgentId]?.agencyConfig?.heterogeneousProvider),
   );
   const addTab = useElectronStore((s) => s.addTab);
   const appOrigin = useAppOrigin();
@@ -367,6 +377,33 @@ export const useTopicItemDropdownMenu = ({
         sfSymbol: 'stethoscope',
       },
       ...(enableTopicBugReport && bugReportItem ? [bugReportItem] : []),
+      ...((showHarness || alreadyUpgraded) && !isHeterogeneous
+        ? [
+            {
+              disabled: !canEditTopic || alreadyUpgraded,
+              icon: <Icon icon={PlayCircle} />,
+              key: 'newHarness',
+              label: t(alreadyUpgraded ? 'actions.usingNewHarness' : 'actions.useNewHarness'),
+              onClick: () => {
+                if (!canEditTopic || alreadyUpgraded) return;
+                confirmModal({
+                  cancelText: t('cancel', { ns: 'common' }),
+                  content: t('actions.confirmNewHarness'),
+                  okText: t('actions.useNewHarness'),
+                  onOk: async () => {
+                    try {
+                      await useChatStore.getState().updateTopicMetadata(id, { harness: 'go-v1' });
+                      if (scope) await refresh();
+                    } catch {
+                      toast.error(t('operationFailed', { ns: 'common' }));
+                    }
+                  },
+                  title: t('actions.useNewHarness'),
+                });
+              },
+            },
+          ]
+        : []),
       {
         type: 'divider' as const,
       },
@@ -416,6 +453,9 @@ export const useTopicItemDropdownMenu = ({
     appOrigin,
     bugReportItem,
     enableTopicBugReport,
+    showHarness,
+    alreadyUpgraded,
+    isHeterogeneous,
     autoRename,
     duplicateTopic,
     favoriteMenuItem,

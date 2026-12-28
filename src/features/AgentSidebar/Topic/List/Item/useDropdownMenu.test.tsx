@@ -85,7 +85,8 @@ vi.mock('@/business/client/hooks/useActiveWorkspaceSlug', () => ({
   useActiveWorkspaceSlug: () => workspaceMock.slug,
 }));
 
-const labState = vi.hoisted(() => ({ enableTopicBugReport: false }));
+const labState = vi.hoisted(() => ({ enableTopicBugReport: false, showHarnessSettings: false }));
+const harnessFixture = vi.hoisted(() => ({ bound: false }));
 const bugReportTargetMock = vi.hoisted(() => vi.fn());
 vi.mock('@/business/client/hooks/useTopicBugReportMenuItem', () => ({
   useTopicBugReportMenuItem: (target: unknown) => {
@@ -99,6 +100,7 @@ vi.mock('@/store/user', () => ({
 vi.mock('@/store/user/selectors', () => ({
   labPreferSelectors: {
     enableTopicBugReport: (state: typeof labState) => state.enableTopicBugReport,
+    showHarnessSettings: (state: typeof labState) => state.showHarnessSettings,
   },
 }));
 
@@ -150,6 +152,10 @@ vi.mock('@/store/chat', () => ({
       favoriteTopic: favoriteMock,
       markTopicCompleted: completeMock,
       removeTopic: removeMock,
+      topicDataMap: {},
+      topicDetailMap: {
+        'topic-1': { metadata: { harness: harnessFixture.bound ? 'go-v1' : undefined } },
+      },
       unmarkTopicCompleted: completeMock,
       updateTopicTitle: vi.fn(),
     }),
@@ -191,6 +197,8 @@ describe('useTopicItemDropdownMenu', () => {
     workspaceMock.id = null;
     workspaceMock.slug = null;
     labState.enableTopicBugReport = false;
+    labState.showHarnessSettings = false;
+    harnessFixture.bound = false;
   });
 
   afterEach(() => {
@@ -443,6 +451,36 @@ describe('useTopicItemDropdownMenu', () => {
     expect(getMenuItem(items, 'share')).toMatchObject({ label: 'shareModal.title' });
   });
 
+  it('offers the irreversible topic upgrade where the engine settings show', () => {
+    const { result, rerender } = renderHook(() =>
+      useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+    );
+    const item = () => getMenuItem(result.current.dropdownMenu(), 'newHarness');
+    expect(item()).toBeUndefined();
+    labState.showHarnessSettings = true;
+    rerender();
+    expect(item()).toMatchObject({ disabled: false, label: 'actions.useNewHarness' });
+    agentMapFixture.value = {
+      'agent-1': { agencyConfig: { heterogeneousProvider: { type: 'codex' } } },
+    };
+    rerender();
+    expect(item()).toBeUndefined();
+    labState.showHarnessSettings = false;
+    agentMapFixture.value = { 'agent-1': { chatConfig: { newTopicHarness: 'go-v1' } } };
+    rerender();
+    expect(item()).toMatchObject({ disabled: false, label: 'actions.useNewHarness' });
+    permissionMock.edit_own_content = false;
+    rerender();
+    expect(item()).toMatchObject({ disabled: true });
+    permissionMock.edit_own_content = true;
+    harnessFixture.bound = true;
+    rerender();
+    expect(item()).toMatchObject({ disabled: true, label: 'actions.usingNewHarness' });
+    agentMapFixture.value = {};
+    rerender();
+    expect(item()).toMatchObject({ disabled: true, label: 'actions.usingNewHarness' });
+  });
+
   it('puts Report Bug next to the message chain check when the lab is on', () => {
     labState.enableTopicBugReport = true;
 
@@ -552,11 +590,13 @@ describe('useTopicItemDropdownMenu', () => {
     it('is offered for a project row whose agent config was never loaded', () => {
       scopeFixture.enabled = true;
       scopeFixture.providerType = 'claude-code';
+      labState.showHarnessSettings = true;
       const { result } = renderHook(() =>
         useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
       );
 
       expect(result.current.canInlineArchive).toBe(true);
+      expect(getMenuItem(result.current.dropdownMenu(), 'newHarness')).toBeUndefined();
     });
 
     it('is not offered for regular agents', () => {

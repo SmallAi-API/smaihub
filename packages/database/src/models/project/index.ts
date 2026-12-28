@@ -1034,6 +1034,9 @@ export class ProjectModel {
           string | null
         >`${agents.agencyConfig}->>'executionTargetSelectionPolicy'`,
         agentBoundDeviceId: sql<string | null>`${agents.agencyConfig}->>'boundDeviceId'`,
+        agentHeterogeneousProviderType: sql<
+          string | null
+        >`${agents.agencyConfig}->'heterogeneousProvider'->>'type'`,
         updatedAt: topics.updatedAt,
         projectWorkingDirectoryId: topics.projectWorkingDirectoryId,
       })
