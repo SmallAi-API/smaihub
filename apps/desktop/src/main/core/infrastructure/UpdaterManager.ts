@@ -9,6 +9,7 @@ import { app as electronApp, BrowserWindow } from 'electron';
 import semver from 'semver';
 
 import { isDev, isWindows } from '@/const/env';
+import { markAppRestarting } from '@/modules/streaming/native/quitIntent';
 import {
   coerceStoredUpdateChannel,
   UPDATE_CHANNEL,
@@ -281,6 +282,7 @@ export class UpdaterManager {
     logger.info('Installing update now...');
 
     this.captureRestoreRoute();
+    markAppRestarting();
 
     this.app.isQuiting = true;
     // Suppress the `window-all-closed` quit in App.ts: on Linux it fires as soon

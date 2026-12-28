@@ -11,6 +11,10 @@ import type { UpdateEngine } from './engine';
 
 autoUpdater.autoInstallOnAppQuit = false;
 
+const UPDATE_SERVER_NOT_CONFIGURED =
+  'Update server is not configured. Set UPDATE_SERVER_URL to enable updates.';
+let feedConfigured = false;
+
 /**
  * electron-updater's own lines keep going to `main.log` (the update-test docs
  * grep it) and also reach `main.jsonl` with the rest of the main process.
