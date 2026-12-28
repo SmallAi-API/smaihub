@@ -18,6 +18,7 @@ import {
 import { memo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useHeteroDeviceBrainHint } from '@/business/client/heteroQuota/useHeteroDeviceBrainHint';
 import InstantSwitch from '@/components/InstantSwitch';
 import { ICON_SIZE } from '@/const/iconSize';
 import { DOWNLOAD_URL } from '@/const/url';
@@ -458,6 +459,13 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
       : undefined;
   // Only a picked remote device; the local machine is the one already in front of the user.
   const load = useDeviceLoad(topicDeviceUnknown ? undefined : boundDevice);
+  const brainHint = useHeteroDeviceBrainHint({
+    activeDeviceId: executionTarget === 'device' ? boundDeviceId : undefined,
+    agentId,
+    enabled: canShowExecutionTarget && isHetero && heteroType === 'claude-code',
+    executionTarget,
+    providerType: heteroType,
+  });
 
   if (!canShowExecutionTarget) return null;
 
@@ -671,21 +679,28 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
       showEnroller,
       thisComputer = false,
     }: { blockedReason?: string; showEnroller?: boolean; thisComputer?: boolean } = {},
-  ) => (
-    <DeviceOptionRow
-      active={isActive('device', d.deviceId)}
-      blockedReason={blockedReason}
-      device={d}
-      key={d.deviceId}
-      // Users pick a machine, not a transport: this one is "This computer".
-      label={thisComputer ? t('heteroAgent.executionTarget.local') : undefined}
-      reconnecting={reconnectingDeviceId === d.deviceId}
-      showEnroller={showEnroller}
-      tags={tagsFor(isActive('device', d.deviceId))}
-      onReconnect={() => void handleReconnectDevice(d)}
-      onSelect={() => void handleSelect('device', d.deviceId)}
-    />
-  );
+  ) => {
+    const rowTags = tagsFor(isActive('device', d.deviceId));
+    const withBrainTag =
+      brainHint.brainDeviceId && d.deviceId === brainHint.brainDeviceId && brainHint.brainTag
+        ? [brainHint.brainTag, ...rowTags]
+        : rowTags;
+    return (
+      <DeviceOptionRow
+        active={isActive('device', d.deviceId)}
+        blockedReason={blockedReason}
+        device={d}
+        key={d.deviceId}
+        // Users pick a machine, not a transport: this one is "This computer".
+        label={thisComputer ? t('heteroAgent.executionTarget.local') : undefined}
+        reconnecting={reconnectingDeviceId === d.deviceId}
+        showEnroller={showEnroller}
+        tags={withBrainTag}
+        onReconnect={() => void handleReconnectDevice(d)}
+        onSelect={() => void handleSelect('device', d.deviceId)}
+      />
+    );
+  };
 
   const content = (
     <Flexbox style={{ maxWidth: 280, minWidth: 240 }}>
@@ -970,6 +985,7 @@ const HeteroDeviceSwitcher = memo<HeteroDeviceSwitcherProps>(({ agentId, placeme
           />
         </a>
       ) : null}
+      {brainHint.footer}
     </Flexbox>
   );
 
