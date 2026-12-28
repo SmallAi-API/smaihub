@@ -43,6 +43,7 @@
   "table.columns.trigger.enums.memory": "記憶擷取",
   "table.columns.trigger.enums.multimodal_analysis": "多模態分析",
   "table.columns.trigger.enums.music": "音樂生成",
+  "table.columns.trigger.enums.next_message_suggestion": "下一則訊息建議",
   "table.columns.trigger.enums.notify": "通知",
   "table.columns.trigger.enums.official_agent": "官方代理程式",
   "table.columns.trigger.enums.onboarding": "入門指導",

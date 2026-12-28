@@ -169,7 +169,7 @@
   "subscription_one_time_expired_legacy_action": "查看 {{successor}}",
   "subscription_one_time_expired_legacy_title": "您的 {{plan}} 计划已到期",
   "subscription_one_time_expired_title": "您的 {{plan}} 计划已到期",
-  "subscription_one_time_expiring": "您的一次性 {{plan}} 计划到期后，您的账户将转为免费计划，使用限额更低，且不再提供云主机。到期后，您可前往计划页面续订 {{plan}}，以恢复这些权益，包括每月云主机运行时长。",
+  "subscription_one_time_expiring": "您的一次性 {{plan}} 计划到期后，您的账户将转为免费计划，使用限额将降低，且无法再使用云端设备。立即前往计划页面续订 {{plan}}，新周期将在当前周期结束后开始，确保您的使用限额和云端设备不受影响。",
   "subscription_one_time_expiring_action": "查看计划",
   "subscription_one_time_expiring_discontinued": "您的一次性 {{plan}} 计划到期后，您的账户将转为免费计划，使用限额更低。{{plan}} 已停售；到期后，请前往计划页面查看在售计划，这些计划均包含每月云主机运行时长。",
   "subscription_one_time_expiring_final_action": "查看计划",

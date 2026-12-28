@@ -169,7 +169,7 @@
   "subscription_one_time_expired_legacy_action": "查看 {{successor}}",
   "subscription_one_time_expired_legacy_title": "您的 {{plan}} 方案已到期",
   "subscription_one_time_expired_title": "您的 {{plan}} 方案已到期",
-  "subscription_one_time_expiring": "您的一次性 {{plan}} 方案到期後，帳戶將轉為免費方案，使用額度較低，且不提供雲端機器。到期後，請前往方案頁面續訂 {{plan}}，即可恢復這些權益，包括每月的雲端機器執行時數。",
+  "subscription_one_time_expiring": "您的一次性 {{plan}} 方案到期後，帳戶將轉為免費方案，使用額度將降低，且無法使用雲端機器。立即前往方案頁面續訂 {{plan}}，新一期將接續目前的方案期限，讓您繼續享有原有的使用額度，並可不中斷地使用雲端機器。",
   "subscription_one_time_expiring_action": "查看方案",
   "subscription_one_time_expiring_discontinued": "您的一次性 {{plan}} 方案到期後，帳戶將轉為免費方案，使用額度較低。{{plan}} 已停止販售；到期後，請前往方案頁面查看目前販售的方案，這些方案每月皆包含雲端機器執行時數。",
   "subscription_one_time_expiring_final_action": "查看方案",

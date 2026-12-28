@@ -581,6 +581,8 @@
   "pageEditor.saveFailed": "儲存頁面失敗，請稍後再試",
   "pageEditor.saving": "儲存中...",
   "pageEditor.titlePlaceholder": "無標題",
+  "pageEditor.toc.noMatch": "沒有符合條件的標題",
+  "pageEditor.toc.search": "搜尋標題",
   "pageEditor.toc.title": "內容",
   "pageEditor.wordCount": "{{wordCount}} 字",
   "pageList.actions.openInNewTab": "在新分頁中開啟",
