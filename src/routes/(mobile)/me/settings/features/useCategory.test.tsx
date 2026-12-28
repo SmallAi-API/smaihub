@@ -36,6 +36,7 @@ const createWrapper = (
   enableBusinessFeatures = false,
   showApiKeyManage = false,
   enableGatewayMode = false,
+  enableWebhook = false,
 ) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <Provider
@@ -43,7 +44,7 @@ const createWrapper = (
         initServerConfigStore({
           serverConfig: {
             aiProvider: {},
-            enableBusinessFeatures: true,
+            enableBusinessFeatures,
             enableGatewayMode,
             telemetry: {},
           },
@@ -51,6 +52,7 @@ const createWrapper = (
             ...mapFeatureFlagsEnvToState({
               provider_settings: true,
             }),
+            enableWebhook,
             showApiKeyManage,
             showProvider,
           },
@@ -76,7 +78,7 @@ afterEach(() => {
 describe('mobile settings useCategory', () => {
   it('keeps connection settings together without duplicate groups or entries', () => {
     const { result } = renderHook(() => useCategory(), {
-      wrapper: createWrapper(true),
+      wrapper: createWrapper(true, true),
     });
     const groupKeys = result.current.map((group) => group.key);
     const itemKeys = result.current.flatMap((group) => group.items.map((item) => item.key));
@@ -88,14 +90,33 @@ describe('mobile settings useCategory', () => {
       SettingsGroupKey.General,
       SettingsGroupKey.Subscription,
       SettingsGroupKey.Agent,
+      SettingsGroupKey.Resource,
       SettingsGroupKey.Connection,
       SettingsGroupKey.System,
     ]);
     expect(new Set(itemKeys).size).toBe(itemKeys.length);
-    expect(connectionGroup?.items.map((item) => item.key)).toEqual([
-      SettingsTabs.Connector,
-      SettingsTabs.Creds,
+    expect(connectionGroup?.items.map((item) => item.key)).toEqual([SettingsTabs.Mcp]);
+    const resources = result.current.find((group) => group.key === SettingsGroupKey.Resource);
+    expect(resources?.items.map((item) => item.key)).toEqual([
+      SettingsTabs.Devices,
+      SettingsTabs.SubscriptionAccounts,
+      SettingsTabs.Environments,
     ]);
+    expect(itemKeys).not.toContain(SettingsTabs.Creds);
+    expect(itemKeys).toContain(SettingsTabs.Notification);
+    expect(itemKeys).toContain(SettingsTabs.Trash);
+    expect(itemKeys).toContain(SettingsTabs.Labs);
+  });
+
+  it('enables webhooks independently of business notifications', () => {
+    const { result } = renderHook(() => useCategory(), {
+      wrapper: createWrapper(true, false, false, false, true),
+    });
+    const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
+    expect(keys).toContain(SettingsTabs.Automations);
+    expect(keys).toContain(SettingsTabs.Webhooks);
+    expect(keys).not.toContain(SettingsTabs.Notification);
+    expect(keys).not.toContain(SettingsTabs.Plans);
   });
 
   it.each([
@@ -113,7 +134,7 @@ describe('mobile settings useCategory', () => {
     });
 
     const { result } = renderHook(() => useCategory(), {
-      wrapper: createWrapper(true, showApiKeyManage),
+      wrapper: createWrapper(true, true, showApiKeyManage),
     });
     const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
 
@@ -121,14 +142,14 @@ describe('mobile settings useCategory', () => {
   });
 
   it.each([false, true])(
-    'shows Advanced on mobile when gateway mode is %s',
+    'keeps desktop-only diagnostics off mobile when gateway mode is %s',
     (enableGatewayMode) => {
       const { result } = renderHook(() => useCategory(), {
         wrapper: createWrapper(true, false, false, enableGatewayMode),
       });
       const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
 
-      expect(keys.includes(SettingsTabs.Advanced)).toBe(enableGatewayMode);
+      expect(keys).not.toContain(SettingsTabs.Advanced);
     },
   );
 
@@ -140,8 +161,6 @@ describe('mobile settings useCategory', () => {
     const provider = result.current
       .flatMap((group) => group.items)
       .find((item) => item.key === SettingsTabs.Provider);
-
-    const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
 
     expect(provider).toBeDefined();
 

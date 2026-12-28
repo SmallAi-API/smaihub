@@ -1,9 +1,14 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MotionProvider } from '@lobehub/ui';
+import { fireEvent, render as renderUI, screen, within } from '@testing-library/react';
+import { m } from 'motion/react';
+import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import Header from './Header';
+
+const render = (ui: ReactElement) => renderUI(<MotionProvider motion={m}>{ui}</MotionProvider>);
 
 const navigateMock = vi.fn();
 
@@ -43,6 +48,21 @@ describe('mobile settings Header', () => {
     ['oauth-apps', 'auth:tab.oauthApps'],
   ])('resolves the workspace %s title', (tab, title) => {
     renderHeader(tab);
+
+    expect(within(screen.getByRole('banner')).getByText(title)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['oauth-apps', 'auth:tab.oauthApps'],
+    ['credential', 'setting:tab.creds'],
+    ['environments', 'setting:tab.environmentsAndCreds'],
+    ['labs', 'labs:title'],
+  ])('resolves the personal %s title', (tab, title) => {
+    render(
+      <MemoryRouter initialEntries={[`/settings/${tab}`]}>
+        <Header />
+      </MemoryRouter>,
+    );
 
     expect(within(screen.getByRole('banner')).getByText(title)).toBeInTheDocument();
   });
