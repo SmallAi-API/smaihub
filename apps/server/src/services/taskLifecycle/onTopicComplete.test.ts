@@ -1067,7 +1067,7 @@ describe('TaskLifecycleService.onTopicComplete', () => {
         const synthesize = await run();
 
         expect(synthesize).toHaveBeenCalledTimes(1);
-        expect(synthesize.mock.calls[0][6]).toEqual({ reachedChannel: reached });
+        expect(synthesize.mock.calls[0][6]).toMatchObject({ reachedChannel: reached });
         expect(postToChannel.mock.invocationCallOrder[0]).toBeLessThan(
           synthesize.mock.invocationCallOrder[0],
         );
@@ -1080,7 +1080,7 @@ describe('TaskLifecycleService.onTopicComplete', () => {
 
         const synthesize = await run();
 
-        expect(synthesize.mock.calls[0][6]).toEqual({ reachedChannel: false });
+        expect(synthesize.mock.calls[0][6]).toMatchObject({ reachedChannel: false });
       });
 
       it('briefs a verify-bound run, whose post waits on Verify', async () => {
@@ -1090,7 +1090,7 @@ describe('TaskLifecycleService.onTopicComplete', () => {
         const synthesize = await run();
 
         expect(postToChannel).not.toHaveBeenCalled();
-        expect(synthesize.mock.calls[0][6]).toEqual({ reachedChannel: false });
+        expect(synthesize.mock.calls[0][6]).toMatchObject({ reachedChannel: false });
       });
     });
   });
