@@ -237,12 +237,12 @@ jobs:
   build:
     needs: [check-stable, configure-build]
     if: needs.check-stable.outputs.build_required == 'true'
-    name: Build Desktop App
+    name: Desktop 0 - ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.configure-build.outputs.matrix) }}
-    steps:
+    steps: &desktop-build-steps
       - name: Checkout release tooling
         uses: actions/checkout@v7
         with:
@@ -408,12 +408,95 @@ jobs:
           steps-json: ${{ toJSON(steps) }}
           job-status: ${{ job.status }}
 
+  inspect-0:
+    needs: [configure-build, build]
+    if: always() && needs.configure-build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: &inspection-permissions
+      actions: read
+      checks: read
+      contents: read
+    outputs: &inspection-outputs
+      matrix: ${{ steps.plan.outputs.matrix }}
+      retry: ${{ steps.plan.outputs.retry }}
+      partial: ${{ steps.plan.outputs.partial }}
+      mac: ${{ steps.plan.outputs.mac }}
+      both_mac: ${{ steps.plan.outputs.both_mac }}
+      ready: ${{ steps.plan.outputs.ready }}
+    steps: &inspection-steps
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: .github/scripts
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELECTED_MATRIX: ${{ needs.configure-build.outputs.matrix }}
+        run: node .github/scripts/desktopRunnerRetry.mjs
+
+  retry-1:
+    needs: [check-stable, inspect-0]
+    if: always() && needs.inspect-0.result == 'success' && needs.inspect-0.outputs.retry == 'true'
+    name: Desktop 1 - ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.inspect-0.outputs.matrix) }}
+    steps: *desktop-build-steps
+
+  inspect-1:
+    needs: [configure-build, retry-1, inspect-0]
+    if: always() && needs.configure-build.result == 'success' && needs.inspect-0.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: *inspection-permissions
+    outputs: *inspection-outputs
+    steps: *inspection-steps
+
+  retry-2:
+    needs: [check-stable, inspect-1]
+    if: always() && needs.inspect-1.result == 'success' && needs.inspect-1.outputs.retry == 'true'
+    name: Desktop 2 - ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.inspect-1.outputs.matrix) }}
+    steps: *desktop-build-steps
+
+  inspect-2:
+    needs: [configure-build, retry-2, inspect-1]
+    if: always() && needs.configure-build.result == 'success' && needs.inspect-1.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: *inspection-permissions
+    outputs: *inspection-outputs
+    steps: *inspection-steps
+
+  retry-3:
+    needs: [check-stable, inspect-2]
+    if: always() && needs.inspect-2.result == 'success' && needs.inspect-2.outputs.retry == 'true'
+    name: Desktop 3 - ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.inspect-2.outputs.matrix) }}
+    steps: *desktop-build-steps
+
+  inspect-3:
+    needs: [configure-build, retry-3, inspect-2]
+    if: always() && needs.configure-build.result == 'success' && needs.inspect-2.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: *inspection-permissions
+    outputs: *inspection-outputs
+    steps: *inspection-steps
+
   # ============================================
   # 合并 macOS 多架构文件
   # ============================================
   merge-mac-files:
-    needs: [build, check-stable, configure-build]
-    if: needs.check-stable.outputs.build_required == 'true'
+    needs: [inspect-3, check-stable]
+    if: always() && !cancelled() && needs.inspect-3.result == 'success' && needs.check-stable.outputs.build_required == 'true'
+    outputs:
+      partial: ${{ needs.inspect-3.outputs.partial }}
+      mac: ${{ needs.inspect-3.outputs.mac }}
     name: Merge macOS Release Files
     runs-on: ubuntu-latest
     permissions:
@@ -448,6 +531,7 @@ jobs:
           bun add --no-save yaml@2.8.1
 
       - name: Merge mac YAML files
+        if: needs.inspect-3.outputs.both_mac == 'true'
         run: bun run scripts/electronWorkflow/mergeMacReleaseFiles.js
 
       - name: Upload artifacts with merged macOS files
@@ -465,7 +549,7 @@ jobs:
     name: Publish to GitHub Release
     runs-on: ubuntu-latest
     # 手动触发时可选择跳过
-    if: ${{ needs.check-stable.outputs.build_required == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_github_release) }}
+    if: ${{ always() && !cancelled() && needs.merge-mac-files.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.skip_github_release) }}
     permissions:
       contents: write
     steps:
@@ -487,7 +571,7 @@ jobs:
           # Source resolution already requires an existing release; do not unpublish it on a rebuild.
           draft: false
           token: ${{ github.token }}
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: ${{ needs.merge-mac-files.outputs.partial != 'true' }}
           files: |
             release/latest*
             release/*.dmg*
@@ -508,7 +592,7 @@ jobs:
           tag_name: ${{ needs.check-stable.outputs.tag }}
           draft: false
           token: ${{ github.token }}
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: ${{ needs.merge-mac-files.outputs.partial != 'true' }}
           files: |
             release/latest*
             release/*.dmg*
@@ -529,7 +613,7 @@ jobs:
           tag_name: ${{ needs.check-stable.outputs.tag }}
           draft: false
           token: ${{ github.token }}
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: ${{ needs.merge-mac-files.outputs.partial != 'true' }}
           files: |
             release/latest*
             release/*.dmg*
@@ -558,7 +642,7 @@ jobs:
       core_published: ${{ steps.publish.outputs.core-published }}
       installers_published: ${{ steps.publish.outputs.installers-published }}
     # 手动触发时可选择跳过
-    if: ${{ needs.check-stable.outputs.build_required == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_s3_upload) }}
+    if: ${{ always() && !cancelled() && needs.merge-mac-files.result == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.skip_s3_upload) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -576,10 +660,10 @@ jobs:
           s3-endpoint: ${{ secrets.UPDATE_S3_ENDPOINT }}
 
   publish-sparkle:
-    needs: [publish-s3, check-stable]
+    needs: [publish-s3, check-stable, merge-mac-files]
     name: Publish Sparkle Appcast
     runs-on: macos-15
-    if: needs.check-stable.outputs.build_required == 'true'
+    if: always() && !cancelled() && needs.publish-s3.result == 'success' && needs.merge-mac-files.outputs.mac == 'true'
     outputs:
       published: ${{ steps.publish.outputs.published }}
     steps:
@@ -606,8 +690,8 @@ jobs:
 
   record-delivery:
     name: Record successful desktop delivery
-    needs: [check-stable, configure-build, build, publish-github, publish-s3, publish-sparkle]
-    if: always() && needs.check-stable.outputs.build_required == 'true'
+    needs: [check-stable, configure-build, inspect-3, publish-github, publish-s3, publish-sparkle]
+    if: always() && !cancelled() && needs.inspect-3.result == 'success' && needs.inspect-3.outputs.partial == 'false' && needs.configure-build.outputs.complete_matrix == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -630,5 +714,5 @@ jobs:
           SPARKLE_PUBLISHED: ${{ needs.publish-sparkle.outputs.published }}
           RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.skip_github_release || inputs.skip_s3_upload) }}
           BUILT_PLATFORMS: ${{ needs.configure-build.outputs.complete_matrix == 'true' && '["darwin-arm64","darwin-x64","linux-x64","win32-x64"]' || '[]' }}
-          PUBLICATION_OUTCOMES: '{"build":"${{ needs.build.result }}","github":"${{ needs.publish-github.result }}","s3":"${{ needs.publish-s3.result }}","sparkle":"${{ needs.publish-sparkle.result }}"}'
+          PUBLICATION_OUTCOMES: '{"build":"${{ needs.inspect-3.result }}","github":"${{ needs.publish-github.result }}","s3":"${{ needs.publish-s3.result }}","sparkle":"${{ needs.publish-sparkle.result }}"}'
         run: node .github/scripts/desktopReleaseCli.mjs publish
