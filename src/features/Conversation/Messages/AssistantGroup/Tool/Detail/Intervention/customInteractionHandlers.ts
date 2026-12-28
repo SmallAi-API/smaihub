@@ -1,3 +1,4 @@
+import { BrowserIdentifier, BrowserSignInApiName } from '@lobechat/builtin-tool-browser';
 import { ClaudeCodeIdentifier } from '@lobechat/builtin-tool-claude-code';
 import { CredsApiName, CredsIdentifier } from '@lobechat/builtin-tool-creds';
 import { LobeAgentApiName, LobeAgentIdentifier } from '@lobechat/builtin-tool-lobe-agent';
@@ -89,9 +90,10 @@ export const isHeteroInteractionIdentifier = (identifier: string) =>
  * drops the submit payload and approves; skip becomes reject-and-continue.
  */
 export const isApprovalBackedInteraction = (identifier: string, apiName?: string) =>
-  identifier === CredsIdentifier &&
-  (apiName === CredsApiName.requestCredsInput ||
-    apiName === CredsApiName.callConnectorWithCredential);
+  (identifier === CredsIdentifier &&
+    (apiName === CredsApiName.requestCredsInput ||
+      apiName === CredsApiName.callConnectorWithCredential)) ||
+  (identifier === BrowserIdentifier && apiName === BrowserSignInApiName.signIn);
 
 type InteractionAction =
   | { payload: Record<string, unknown>; type: 'submit' }
