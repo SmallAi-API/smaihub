@@ -24,11 +24,6 @@ export interface BuiltinToolResolveContext {
      */
     unsupportedMessageApis?: string[];
   };
-  /**
-   * The user can sign in to a site for the sandbox's browser (`lobe-browser`), which has none of
-   * their sign-ins otherwise.
-   */
-  browserSignIn?: boolean;
   /** Local secrets can only be used from an interactive personal server chat. */
   credentialSource?: 'market' | 'local' | 'local-client' | 'oauth-only';
   /**
@@ -61,6 +56,11 @@ export interface BuiltinToolResolveContext {
    */
   libraryToolsMerged?: boolean;
   /**
+   * The run has no device and its browser (`lobe-browser`) is the one of the conversation's
+   * sandbox. Lets a tool that only makes sense next to that browser leave every other run.
+   */
+  sandboxBrowser?: boolean;
+  /**
    * Conversation scope, e.g. 'main' | 'page' | 'task' | 'group' | 'group_agent'
    * | 'thread' | 'sub_agent'. Kept as a string to avoid coupling the tool layer
    * to the operation/message scope unions.
@@ -74,7 +74,7 @@ export interface BuiltinToolResolveContext {
  * looks them up with this.
  */
 export const EVERY_API_RESOLVE_CONTEXT: BuiltinToolResolveContext = {
-  browserSignIn: true,
   executionEnv: 'sandbox',
   libraryToolsMerged: true,
+  sandboxBrowser: true,
 };
