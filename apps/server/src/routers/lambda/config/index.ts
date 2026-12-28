@@ -20,20 +20,18 @@ export const configRouter = router({
   getGlobalConfig: publicProcedure.query(async ({ ctx }): Promise<GlobalRuntimeConfig> => {
     log('[GlobalConfig] Starting global config retrieval for user:', ctx.userId || 'anonymous');
 
-    const [serverConfig, serverFeatureFlags, billboard, businessDevDockAccess, loopConfig] =
-      await Promise.all([
-        getServerGlobalConfig(),
-        getServerFeatureFlagsStateFromRuntimeConfig(ctx.userId || undefined),
-        getInitialBillboard(),
-        getDevDockAccess(ctx.userId || undefined),
-        getLoopClientConfig(ctx.userId || undefined),
-      ]);
+    const [serverConfig, serverFeatureFlags, billboard, businessDevDockAccess] = await Promise.all([
+      getServerGlobalConfig(),
+      getServerFeatureFlagsStateFromRuntimeConfig(ctx.userId || undefined),
+      getInitialBillboard(),
+      getDevDockAccess(ctx.userId || undefined),
+    ]);
 
     log('[GlobalConfig] Server config retrieved');
 
     return {
       billboard,
-      serverConfig: { ...serverConfig, ...loopConfig },
+      serverConfig: { ...serverConfig, ...getLoopClientConfig(ctx.userId || undefined) },
       serverFeatureFlags: {
         ...serverFeatureFlags,
         enableDevDock: serverFeatureFlags.enableDevDock || businessDevDockAccess,
