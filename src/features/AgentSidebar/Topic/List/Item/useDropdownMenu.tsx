@@ -63,10 +63,10 @@ export const useTopicItemDropdownMenu = ({
   const refreshProject = useCallback(() => (scope ? refresh() : undefined), [refresh, scope]);
   const inspectItems = useTopicInspectItems({
     agentId,
-    harness: scopedTopic?.metadata?.harness,
     id,
     isHeterogeneous,
-    onUpgraded: refreshProject,
+    onEngineSwitched: refreshProject,
+    row: scopedTopic,
   });
 
   const placeItems = useCallback(() => {
