@@ -1,7 +1,9 @@
 /**
  * @vitest-environment happy-dom
  */
+import { MotionProvider } from '@lobehub/ui';
 import { fireEvent, render as rtlRender, screen } from '@testing-library/react';
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +12,12 @@ import { PendingAcceptanceCheckList } from './PendingAcceptanceCheckList';
 import TaskAcceptance from './TaskAcceptance';
 
 // The section links out to the acceptance report, so it needs router context.
-const render = (ui: ReactNode) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
+const render = (ui: ReactNode) =>
+  rtlRender(
+    <MotionProvider motion={m}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </MotionProvider>,
+  );
 
 const mocks = vi.hoisted(() => ({
   acceptanceSubject: null as null | { id: string },

@@ -1,10 +1,16 @@
 import type * as LobeUI from '@lobehub/ui';
-import { toast } from '@lobehub/ui';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { StrictMode } from 'react';
+import { MotionProvider, toast } from '@lobehub/ui';
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import * as m from 'motion/react-m';
+import { type ReactNode, StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UsageBreakdown } from './UsageBreakdown';
+
+const render = (ui: ReactNode) =>
+  rtlRender(ui, {
+    wrapper: ({ children }) => <MotionProvider motion={m}>{children}</MotionProvider>,
+  });
 
 vi.mock('@/business/client/features/RetainedMemberDrives', () => ({ default: () => null }));
 const navigate = vi.hoisted(() => vi.fn());

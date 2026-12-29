@@ -1,12 +1,13 @@
 'use client';
 
 import { type UserCredSummary } from '@lobechat/types';
-import { Button, Flexbox, Input, Spin, Text } from '@lobehub/ui';
+import { Button, Input, Text } from '@lobehub/ui';
 import { Form, useForm } from '@lobehub/ui/form';
 import { useMutation } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import FormSketch from '@/components/Skeleton/Sketch/Form';
 import { usePermission } from '@/hooks/usePermission';
 
 import { personalWriteErrorKey } from '../credError';
@@ -118,11 +119,7 @@ const EditKVForm: FC<EditKVFormProps> = ({
   };
 
   if (isLoading) {
-    return (
-      <Flexbox align="center" justify="center" style={{ padding: 48 }}>
-        <Spin />
-      </Flexbox>
-    );
+    return <FormSketch />;
   }
 
   return (

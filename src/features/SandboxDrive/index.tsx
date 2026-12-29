@@ -1,13 +1,14 @@
 'use client';
 
 import type { SandboxDrive } from '@lobechat/builtin-tool-cloud-sandbox';
-import { Button, Center, Flexbox, Icon, Spin, Tabs, Text } from '@lobehub/ui';
+import { Button, Center, Flexbox, Icon, Tabs, Text } from '@lobehub/ui';
 import { ChartPieIcon, LockIcon, UsersIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SandboxStorageUpgradeGuide } from '@/business/client/features/SandboxStorageUpsell';
 import { useActiveWorkspaceId } from '@/business/client/hooks/useActiveWorkspaceId';
+import RowsSketch from '@/components/Skeleton/Sketch/Rows';
 import { MAX_WIDTH } from '@/const/layoutTokens';
 import { useSandboxDriveEntitlement } from '@/hooks/useSandboxDriveEntitlement';
 
@@ -50,9 +51,11 @@ const DriveSettings = memo(() => {
 
   if (entitled === undefined) {
     return (
-      <Center style={{ minHeight: 320 }}>
-        <Spin />
-      </Center>
+      <RowsSketch
+        lead={'square'}
+        rows={6}
+        style={{ maxWidth: MAX_WIDTH, paddingInline: 12, width: '100%' }}
+      />
     );
   }
 

@@ -31,7 +31,8 @@ describe('DriveSettings', () => {
       </MemoryRouter>,
     );
     expect(screen.getByText('read-only explorer')).toBeInTheDocument();
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/settings/devices');
+    expect(screen.getByText('drive.migration.downloadOnly')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('keeps the explorer closed for an account without a captured drive', () => {
