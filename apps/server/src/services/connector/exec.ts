@@ -38,6 +38,7 @@ import {
   relayDeviceViewState,
 } from '@/server/services/mcp/deviceView';
 import { isMcpAppsEnabled } from '@/server/services/mcp/featureGate';
+import { isEvalStdioMcpAllowed } from '@/server/services/mcp/stdioAccess';
 import { redisService } from '@/server/services/redis';
 import type { McpRelayTargetEntry } from '@/server/services/redis/mcpDeviceRelay';
 import {
@@ -507,6 +508,7 @@ export const callConnectorToolById = async (
       params.fromApp &&
       shouldConnectViaDevice(connectorMcpEndpoint(connector), {
         deviceGatewayConfigured: deviceGateway.isConfigured,
+        stdioInProcess: isEvalStdioMcpAllowed(),
       });
     const refreshContext = relayedViewCall
       ? undefined
@@ -536,6 +538,7 @@ export const callConnectorToolById = async (
   if (
     shouldConnectViaDevice(connectorMcpEndpoint(connector), {
       deviceGatewayConfigured: deviceGateway.isConfigured,
+      stdioInProcess: isEvalStdioMcpAllowed(),
     })
   ) {
     // A connector bound to a device runs there: the caller's client may be on
@@ -923,6 +926,7 @@ export const readConnectorUiResourceById = async (
   // to the plain result.
   const viaDevice = shouldConnectViaDevice(connectorMcpEndpoint(connector), {
     deviceGatewayConfigured: deviceGateway.isConfigured,
+    stdioInProcess: isEvalStdioMcpAllowed(),
   });
   const binding = viaDevice ? connectorDeviceBinding(connector) : undefined;
   const viewDevice = viaDevice ? viewDeviceOf(params) : undefined;
