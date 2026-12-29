@@ -24,7 +24,11 @@ vi.mock('@/features/DeleteTopicConfirm', () => ({ confirmRemoveTopic: confirmDel
 vi.mock('@/hooks/useActiveLocation', () => ({ useActiveLocation: () => locationFixture }));
 
 const agentMapFixture = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-const scopeFixture = vi.hoisted(() => ({ enabled: false, providerType: null as string | null }));
+const scopeFixture = vi.hoisted(() => ({
+  enabled: false,
+  favorite: false,
+  providerType: null as string | null,
+}));
 const refreshProjectMock = vi.hoisted(() => vi.fn());
 const navigateMock = vi.hoisted(() => vi.fn());
 const autoRenameMock = vi.hoisted(() => vi.fn());
@@ -42,8 +46,9 @@ vi.mock('../../useScopedTopics', () => ({
     scopeFixture.enabled
       ? {
           agentHeterogeneousProviderType: scopeFixture.providerType,
-          id: 'topic-1',
           agentId: 'agent-other',
+          favorite: scopeFixture.favorite,
+          id: 'topic-1',
         }
       : undefined,
   useScopedTopics: () => ({
@@ -52,6 +57,23 @@ vi.mock('../../useScopedTopics', () => ({
   }),
 }));
 vi.mock('@/services/topic', () => ({ topicService: { cloneTopic: cloneMock } }));
+
+const openTopicShareMock = vi.hoisted(() => vi.fn());
+vi.mock('@/features/SharePopover/useOpenTopicShare', () => ({
+  useOpenTopicShare: () => openTopicShareMock,
+}));
+const changeRecentTopicMock = vi.hoisted(() =>
+  vi.fn((_id: string, _change: unknown, run: () => Promise<unknown>) => run()),
+);
+const refreshRecentsMock = vi.hoisted(() => vi.fn());
+vi.mock('@/store/home', () => {
+  const state = { changeRecentTopic: changeRecentTopicMock, refreshRecents: refreshRecentsMock };
+  return {
+    useHomeStore: Object.assign((selector: (s: typeof state) => unknown) => selector(state), {
+      getState: () => state,
+    }),
+  };
+});
 
 const permissionMock = vi.hoisted(() => ({
   create_content: true,
@@ -120,10 +142,6 @@ vi.mock('@/features/Electron/titlebar/RecentlyViewed/plugins', () => ({
   },
 }));
 
-vi.mock('@/features/ShareModal', () => ({
-  openShareModal: vi.fn(),
-}));
-
 vi.mock('@/features/Workspace/useWorkspaceAwareNavigate', () => ({
   useWorkspaceAwareNavigate: () => navigateMock,
 }));
@@ -168,7 +186,7 @@ vi.mock('@/store/electron', () => ({
 
 vi.mock('@/store/global', () => ({
   useGlobalStore: (selector: (state: Record<string, unknown>) => unknown) =>
-    selector({ openTopicInNewWindow: vi.fn() }),
+    selector({ openGroupTopicInNewWindow: vi.fn(), openTopicInNewWindow: vi.fn() }),
 }));
 
 const getMenuItem = (
@@ -188,6 +206,7 @@ const getCopySubmenuItem = (
 describe('useTopicItemDropdownMenu', () => {
   beforeEach(() => {
     scopeFixture.enabled = false;
+    scopeFixture.favorite = false;
     scopeFixture.providerType = null;
     agentMapFixture.value = {};
     vi.clearAllMocks();
@@ -427,17 +446,15 @@ describe('useTopicItemDropdownMenu', () => {
       'autoRename',
       'rename',
       'divider',
-      'openInNewTab',
-      'openOnRight',
-      'openInNewWindow',
-      'divider',
+      'share',
       'copy',
       'duplicate',
-      'share',
       'forwardToAgent',
       'moveToAgent',
       'divider',
-      'diagnose',
+      'openInNewTab',
+      'openOnRight',
+      'openInNewWindow',
       'divider',
       'delete',
     ]);
@@ -448,12 +465,12 @@ describe('useTopicItemDropdownMenu', () => {
         ? copyMenu.children.map((child) => (child && 'key' in child ? child.key : 'divider'))
         : [],
     ).toEqual(['copySessionId', 'copyLink', 'copyTopicPrompt']);
-    expect(getMenuItem(items, 'share')).toMatchObject({ label: 'shareModal.title' });
+    expect(getMenuItem(items, 'share')).toMatchObject({ label: 'share' });
   });
 
   it('offers the irreversible topic upgrade where the engine settings show', () => {
     const { result, rerender } = renderHook(() =>
-      useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+      useTopicItemDropdownMenu({ id: 'topic-1', placement: 'header', title: 'Topic 1' }),
     );
     const item = () => getMenuItem(result.current.dropdownMenu(), 'newHarness');
     expect(item()).toBeUndefined();
@@ -485,14 +502,58 @@ describe('useTopicItemDropdownMenu', () => {
     labState.enableTopicBugReport = true;
 
     const { result } = renderHook(() =>
-      useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+      useTopicItemDropdownMenu({ id: 'topic-1', placement: 'header', title: 'Topic 1' }),
     );
     const keys = result.current
       .dropdownMenu()
       .map((item) => (item && 'key' in item ? item.key : 'divider'));
 
     expect(keys.slice(-5)).toEqual(['divider', 'diagnose', 'reportProblem', 'divider', 'delete']);
-    expect(bugReportTargetMock).toHaveBeenCalledWith({ agentId: 'agent-1', topicId: 'topic-1' });
+    expect(bugReportTargetMock).toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: 'agent-1', topicId: 'topic-1' }),
+    );
+  });
+
+  it('leaves the message chain check to the open conversation, except on mobile', () => {
+    const check = () => {
+      const { result } = renderHook(() =>
+        useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+      );
+      return getMenuItem(result.current.dropdownMenu(), 'diagnose');
+    };
+
+    expect(check()).toBeUndefined();
+    // The mobile header has no topic menu to hold it.
+    vi.stubGlobal('__MOBILE__', true);
+    expect(check()).toBeDefined();
+  });
+
+  it('shows a pinned project topic as pinned in the conversation header', () => {
+    scopeFixture.enabled = true;
+    scopeFixture.favorite = true;
+    const { result } = renderHook(() =>
+      useTopicItemDropdownMenu({ id: 'topic-1', placement: 'header', title: 'Topic 1' }),
+    );
+
+    expect(getMenuItem(result.current.dropdownMenu(), 'favorite')).toMatchObject({
+      label: 'actions.unpin',
+    });
+  });
+
+  it.each([
+    ['delete', 'remove'],
+    ['markCompleted', 'remove'],
+    ['favorite', { favorite: true }],
+  ])('keeps Recent in step with %s', async (key, change) => {
+    const { result } = renderHook(() =>
+      useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+    );
+    const item = getMenuItem(result.current.dropdownMenu(), key);
+    if (!item || !('onClick' in item)) throw new Error('Missing action');
+    await item.onClick?.({} as never);
+    if (key === 'delete') await confirmDeleteMock.mock.calls[0][0].onConfirm(false);
+
+    expect(changeRecentTopicMock).toHaveBeenCalledWith('topic-1', change, expect.any(Function));
   });
 
   it('disables topic management actions for workspace viewers', () => {
@@ -592,7 +653,7 @@ describe('useTopicItemDropdownMenu', () => {
       scopeFixture.providerType = 'claude-code';
       labState.showHarnessSettings = true;
       const { result } = renderHook(() =>
-        useTopicItemDropdownMenu({ id: 'topic-1', title: 'Topic 1' }),
+        useTopicItemDropdownMenu({ id: 'topic-1', placement: 'header', title: 'Topic 1' }),
       );
 
       expect(result.current.canInlineArchive).toBe(true);

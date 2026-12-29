@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { MotionProvider } from '@lobehub/ui';
+import { fireEvent, render, screen } from '@testing-library/react';
+import * as m from 'motion/react-m';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import RecentListItem from './Item';
@@ -17,7 +19,8 @@ vi.mock('@/components/UserAvatar', () => ({
   default: ({ name }: { name: string }) => <span data-testid="recent-avatar">{name}</span>,
 }));
 vi.mock('./useDropdownMenu', () => ({
-  useRecentItemDropdownMenu: () => ({ dropdownMenu: () => [] }),
+  useRecentDocumentMenu: () => () => [{ key: 'document', label: 'Document menu' }],
+  useRecentTopicMenu: () => () => [{ key: 'topic', label: 'Topic menu' }],
 }));
 vi.mock('@/hooks/usePrefetchAgent', () => ({ usePrefetchAgent: () => vi.fn() }));
 vi.mock('@/hooks/usePrefetchPage', () => ({ usePrefetchPage: () => vi.fn() }));
@@ -40,22 +43,51 @@ describe('RecentListItem', () => {
   });
 
   it("leads a workspace conversation with its sender's avatar", () => {
-    render(<RecentListItem {...topic} />);
+    render(
+      <MotionProvider motion={m}>
+        <RecentListItem {...topic} />
+      </MotionProvider>,
+    );
 
     expect(screen.getByTestId('recent-avatar')).toHaveTextContent('Arvin Xu');
   });
 
   it('stays title-only when the sender is unknown', () => {
-    render(<RecentListItem {...topic} userId="user_gone" />);
+    render(
+      <MotionProvider motion={m}>
+        <RecentListItem {...topic} userId="user_gone" />
+      </MotionProvider>,
+    );
 
     expect(screen.queryByTestId('recent-avatar')).not.toBeInTheDocument();
   });
 
   it('stays title-only outside a workspace', () => {
     mocks.workspaceId = null;
-    render(<RecentListItem {...topic} />);
+    render(
+      <MotionProvider motion={m}>
+        <RecentListItem {...topic} />
+      </MotionProvider>,
+    );
 
     expect(screen.queryByTestId('recent-avatar')).not.toBeInTheDocument();
     expect(screen.getByText('Weekly report')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['topic', 'Topic menu'],
+    ['document', 'Document menu'],
+  ] as const)('opens the %s menu of the row', async (type, label) => {
+    render(
+      <MotionProvider motion={m}>
+        <RecentListItem {...topic} type={type} />
+      </MotionProvider>,
+    );
+
+    const button = screen.getByRole('button', { name: 'more' });
+    fireEvent.pointerEnter(button);
+    fireEvent.click(button);
+
+    expect(await screen.findByText(label)).toBeInTheDocument();
   });
 });
