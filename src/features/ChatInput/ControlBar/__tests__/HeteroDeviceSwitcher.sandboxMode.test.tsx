@@ -104,7 +104,7 @@ vi.mock('@/hooks/useEffectiveAgencyConfig', () => ({
     workspaceScoped: false,
   }),
 }));
-vi.mock('@/hooks/useLoopBinding', () => ({ useLoopBinding: () => state.goTopic }));
+vi.mock('@/hooks/useTurnBinding', () => ({ useTurnBinding: () => state.goTopic }));
 vi.mock('@/hooks/useLocalMachineDeviceIds', () => ({ useLocalMachineDeviceIds: () => [] }));
 vi.mock('@/services/device', () => ({ deviceService: {} }));
 vi.mock('@/services/electron/localFileService', () => ({ localFileService: {} }));
