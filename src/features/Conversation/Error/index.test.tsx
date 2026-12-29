@@ -569,6 +569,23 @@ describe('ErrorMessageExtra', () => {
     expect(screen.getByText('dynamic')).toBeInTheDocument();
   });
 
+  it.each([
+    ['first_chunk', 'FirstChunk'],
+    ['stream_idle', 'StreamIdle'],
+    ['too_slow', 'TooSlow'],
+  ])('renders the %s response timeout message', (stage, suffix) => {
+    const body = { elapsedMs: 660_000, stage, timeoutMs: 180_000 };
+    const error = { body, type: AgentRuntimeErrorType.ProviderResponseTimeout };
+    render(<ErrorMessageWithContent data={{ error, id: 'msg-silent' }} />);
+    expect(screen.getByText(`ProviderResponseTimeout${suffix}`)).toBeInTheDocument();
+  });
+
+  it('keeps the general text when the stage of a response timeout is unknown', () => {
+    const error = { type: AgentRuntimeErrorType.ProviderResponseTimeout };
+    render(<ErrorMessageWithContent data={{ error, id: 'msg-silent' }} />);
+    expect(screen.getByText('modelRuntime:ProviderResponseTimeout')).toBeInTheDocument();
+  });
+
   it.each(['owner', 'share', 'ordinary'])(
     'shows validated Go feedback only on a writable %s card',
     (kind) => {
