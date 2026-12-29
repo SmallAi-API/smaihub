@@ -24,7 +24,7 @@ import { ICON_SIZE } from '@/const/iconSize';
 import { useDensityTokens, useInterfaceDensity } from '@/styles/density';
 import { type AiProviderSourceType } from '@/types/aiProvider';
 import { formatTokenNumber } from '@/utils/format';
-import { getProviderLogoUrl } from '@/utils/providerLogo';
+import { getProviderAvatar } from '@/utils/providerLogo';
 
 import NewModelBadgeI18n, { NewModelBadge as NewModelBadgeCore } from './NewModelBadge';
 import RoutingBadge from './RoutingBadge';
@@ -313,7 +313,11 @@ export const ModelItemRender = memo<ModelItemRenderProps>(
           gap={8}
           style={{ flexShrink: 1, minWidth: 0, overflow: 'hidden' }}
         >
-          <ModelIcon model={id} size={compact ? iconSize : ICON_SIZE.xl} style={{ flexShrink: 0 }} />
+          <ModelIcon
+            model={id}
+            size={compact ? iconSize : ICON_SIZE.xl}
+            style={{ flexShrink: 0 }}
+          />
           <Text
             style={mobile ? { maxWidth: '60vw' } : { minWidth: 0, overflow: 'hidden' }}
             ellipsis={{
@@ -368,7 +372,6 @@ interface ProviderItemRenderProps {
 export const ProviderItemRender = memo<ProviderItemRenderProps>(
   ({ provider, name, type = 'mono', size = 16 }) => {
     const isMono = type === 'mono';
-    const logoUrl = getProviderLogoUrl(provider, name);
     return (
       <Flexbox
         horizontal
@@ -380,7 +383,7 @@ export const ProviderItemRender = memo<ProviderItemRenderProps>(
         }}
       >
         <Avatar
-          avatar={logoUrl}
+          avatar={getProviderAvatar(provider, name)}
           shape={'circle'}
           size={size}
           style={isMono ? { filter: 'grayscale(1)' } : {}}

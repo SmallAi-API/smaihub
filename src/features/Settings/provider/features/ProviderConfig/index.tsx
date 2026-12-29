@@ -54,7 +54,7 @@ import {
   type UpdateAiProviderConfigParams,
 } from '@/types/aiProvider';
 import { AiProviderSourceEnum } from '@/types/aiProvider';
-import { getProviderLogoUrl } from '@/utils/providerLogo';
+import { getProviderAvatar } from '@/utils/providerLogo';
 
 import { KeyVaultsConfigKey, LLMProviderApiTokenKey, LLMProviderBaseUrlKey } from '../../const';
 import { isResponsesApiSupportedSdkType } from '../providerSettings';
@@ -528,7 +528,7 @@ const ProviderConfig = memo<ProviderConfigProps>(
             : { filter: 'grayscale(100%)', maxHeight: 24, opacity: 0.66 }),
         }}
       >
-        <Avatar alt={name || id} avatar={getProviderLogoUrl(id, name)} size={28} />
+        <Avatar alt={name || id} avatar={getProviderAvatar(id, name)} size={28} />
         {name || id}
         {!isCustom && (
           <Tooltip title={t('providerModels.config.helpDoc')}>

@@ -1,3 +1,6 @@
+import { Codex } from '@lobehub/icons';
+import { createElement } from 'react';
+
 const PROVIDER_LOGO_MAP: Record<string, string> = {
   newapi: '/smallai.png',
   openai: '/smallai.png',
@@ -27,3 +30,8 @@ export const getProviderLogoUrl = (id?: string, name?: string): string => {
 
   return '/logo.png';
 };
+
+export const getProviderAvatar = (id?: string, name?: string) =>
+  id?.toLowerCase() === 'chatgpt'
+    ? createElement(Codex.Color, { 'aria-hidden': true, 'size': '100%' })
+    : getProviderLogoUrl(id, name);

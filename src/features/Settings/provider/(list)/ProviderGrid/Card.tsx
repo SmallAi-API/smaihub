@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsDark } from '@/hooks/useIsDark';
 import { useDensityTokens } from '@/styles/density';
 import { type AiProviderListItem } from '@/types/aiProvider';
-import { getProviderLogoUrl } from '@/utils/providerLogo';
+import { getProviderAvatar } from '@/utils/providerLogo';
 
 import EnableSwitch from './EnableSwitch';
 import { styles } from './style';
@@ -53,7 +53,7 @@ const ProviderCard = memo<ProviderCardProps>(
             <Flexbox gap={12} width={'100%'}>
               <Flexbox horizontal align={'center'} justify={'space-between'}>
                 <Flexbox horizontal align={'center'} gap={12}>
-                  <Avatar alt={name || id} avatar={getProviderLogoUrl(id, name)} size={28} />
+                  <Avatar alt={name || id} avatar={getProviderAvatar(id, name)} size={28} />
                   <Text style={{ fontSize: pageTitleFontSize, fontWeight: 'bold' }}>
                     {name || id}
                   </Text>

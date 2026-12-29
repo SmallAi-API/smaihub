@@ -2,7 +2,7 @@ import { Avatar, Flexbox, SortableList } from '@lobehub/ui';
 import { memo } from 'react';
 
 import { type AiProviderListItem } from '@/types/aiProvider';
-import { getProviderLogoUrl } from '@/utils/providerLogo';
+import { getProviderAvatar } from '@/utils/providerLogo';
 
 interface GroupItemProps extends AiProviderListItem {
   disabled?: boolean;
@@ -14,7 +14,7 @@ const GroupItem = memo<GroupItemProps>(({ id, name, disabled }) => {
       <Flexbox horizontal gap={8}>
         <Avatar
           alt={name || id}
-          avatar={getProviderLogoUrl(id, name)}
+          avatar={getProviderAvatar(id, name)}
           shape={'square'}
           size={24}
           style={{ borderRadius: 6 }}

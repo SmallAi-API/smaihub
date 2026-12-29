@@ -4,7 +4,7 @@ import { useLocation } from 'react-router';
 
 import NavItem from '@/features/NavPanel/components/NavItem';
 import { type AiProviderListItem } from '@/types/aiProvider';
-import { getProviderLogoUrl } from '@/utils/providerLogo';
+import { getProviderAvatar } from '@/utils/providerLogo';
 
 interface ProviderItemProps extends AiProviderListItem {
   onClick: (id: string) => void;
@@ -26,7 +26,7 @@ const ProviderItem = memo<ProviderItemProps>(({ id, name, enabled, onClick = () 
   const providerIcon = (
     <Avatar
       alt={name || id}
-      avatar={getProviderLogoUrl(id, name)}
+      avatar={getProviderAvatar(id, name)}
       shape={'square'}
       size={22}
       style={{ borderRadius: 4 }}
