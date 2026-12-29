@@ -107,8 +107,13 @@ export default {
     'Sign in to sync agents, groups, settings, and context across all devices.',
   'screen5.errors.desktopOnlyOidc':
     'OIDC authorization is only available in the desktop app runtime.',
+  'screen5.errors.localNetworkDenied.desc':
+    'macOS is keeping smai.ai off the local network this server is on. Turn on smai.ai under Privacy & Security › Local Network in System Settings, then try again. If it is already on, restart smai.ai.',
+  'screen5.errors.localNetworkDenied.title': 'smai.ai cannot reach your local network',
   'screen5.errors.timedOut': 'Authorization timed out, please try again',
   'screen5.legacyLocalDb.link': 'Migrate legacy local database',
+  'screen5.localNetwork.openSettings': 'Open System Settings',
+  'screen5.localNetwork.restart': 'Restart smai.ai',
   'screen5.methods.cloud.description':
     'Sign in with your smai.ai Cloud account to sync everything seamlessly',
   'screen5.methods.cloud.name': 'smai.ai',

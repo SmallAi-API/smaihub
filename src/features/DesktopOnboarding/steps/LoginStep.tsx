@@ -1,7 +1,10 @@
 'use client';
 
 import { type AuthorizationPhase, type AuthorizationProgress } from '@lobechat/electron-client-ipc';
-import { useWatchBroadcast } from '@lobechat/electron-client-ipc';
+import {
+  AUTHORIZATION_LOCAL_NETWORK_DENIED,
+  useWatchBroadcast,
+} from '@lobechat/electron-client-ipc';
 import { Alert, Button, Center, cssVar, Flexbox, Text } from '@lobehub/ui';
 import { Cloud, LogOutIcon, Undo2Icon } from 'lucide-react';
 import { memo, useEffect, useState } from 'react';
@@ -18,6 +21,7 @@ import { useElectronStore } from '@/store/electron';
 import { setDesktopAutoOidcFirstOpenHandled } from '@/utils/electron/autoOidc';
 
 import LobeMessage from '../components/LobeMessage';
+import LocalNetworkDenied from '../components/LocalNetworkDenied';
 
 const LEGACY_LOCAL_DB_MIGRATION_GUIDE_URL = urlJoin(
   OFFICIAL_SITE,
@@ -287,6 +291,9 @@ const LoginStep = memo<LoginStepProps>(({ mode = 'onboarding', onBack, onNext })
   // Render Cloud login content
   const renderCloudContent = () => {
     if (cloudLoginStatus === 'error') {
+      if (remoteError === AUTHORIZATION_LOCAL_NETWORK_DENIED)
+        return <LocalNetworkDenied onRetry={() => setCloudLoginStatus('idle')} />;
+
       const errorMessage = remoteError?.toLowerCase().includes('timed out')
         ? t('screen5.errors.timedOut')
         : remoteError || t('authResult.failed.desc');

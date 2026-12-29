@@ -1,5 +1,5 @@
 import type { DataSyncConfig } from '@lobechat/electron-client-ipc';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { electronSystemService } from '@/services/electron/system';
@@ -17,9 +17,21 @@ const mockElectronState = vi.hoisted(() => ({
 }));
 
 const mockSignOut = vi.hoisted(() => vi.fn());
+const broadcastHandlers = vi.hoisted(() => new Map<string, (params: any) => void>());
+const mockStreamingService = vi.hoisted(() => ({
+  openLocalNetworkSettings: vi.fn(),
+  restartApp: vi.fn(),
+}));
 
 vi.mock('@lobechat/electron-client-ipc', () => ({
-  useWatchBroadcast: vi.fn(),
+  AUTHORIZATION_LOCAL_NETWORK_DENIED: 'local_network_denied',
+  useWatchBroadcast: vi.fn((event: string, handler: (params: any) => void) =>
+    broadcastHandlers.set(event, handler),
+  ),
+}));
+
+vi.mock('@/services/electron/streaming', () => ({
+  electronStreamingService: mockStreamingService,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -38,6 +50,9 @@ vi.mock('react-i18next', () => ({
         'screen5.actions.signInCloud': 'Sign in Cloud',
         'screen5.actions.signOut': 'Sign out',
         'screen5.actions.tryAgain': 'Try again',
+        'screen5.errors.localNetworkDenied.title': 'smai.ai cannot reach your local network',
+        'screen5.localNetwork.openSettings': 'Open System Settings',
+        'screen5.localNetwork.restart': 'Restart smai.ai',
         'screen5.description':
           'Sign in to sync Agents, Groups, settings, and Context across all devices.',
         'screen5.methods.selfhost.description': 'Use self-hosted server',
@@ -196,6 +211,23 @@ describe('Desktop onboarding LoginStep', () => {
 
     expect(screen.getByText('Connected to your own server')).toBeInTheDocument();
     expect(screen.getByText('Syncing with https://my-server.example.com.')).toBeInTheDocument();
+  });
+
+  it('explains a Local Network refusal and opens the setting that lifts it', async () => {
+    mockElectronState.dataSyncConfig = { active: false, storageMode: 'cloud' };
+    await renderLoginStep();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in Cloud' }));
+    act(() => broadcastHandlers.get('authorizationFailed')?.({ error: 'local_network_denied' }));
+
+    expect(screen.getByText('smai.ai cannot reach your local network')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open System Settings' }));
+    expect(mockStreamingService.openLocalNetworkSettings).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Restart smai.ai' }));
+    expect(mockStreamingService.restartApp).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('button', { name: 'Sign in Cloud' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Use self-hosted server' })).toBeNull();
   });
 
   it('signs out through the shared flow in status mode rather than faking a logged-out screen', async () => {
