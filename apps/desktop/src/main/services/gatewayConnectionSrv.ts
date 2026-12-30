@@ -304,13 +304,7 @@ export default class GatewayConnectionService extends ServiceModule {
 
   /** Ensure a stored fallback id (pre-login device id until `resolveDeviceIdentity`). */
   loadOrCreateDeviceId() {
-    const stored = this.app.storeManager.get('gatewayDeviceId') as string | undefined;
-    if (stored) {
-      this.deviceId = stored;
-    } else {
-      this.deviceId = randomUUID();
-      this.app.storeManager.set('gatewayDeviceId', this.deviceId);
-    }
+    this.deviceId = this.getConnectionId();
     logger.debug(`Device ID: ${this.deviceId}`);
   }
 
@@ -342,14 +336,8 @@ export default class GatewayConnectionService extends ServiceModule {
     return userId ? (await this.resolveDeviceIdentity(userId)).deviceId : undefined;
   }
 
-  /**
-   * Connection routing key — the gateway's stale-socket dedupe key, decoupled
-   * from the stable `deviceId`. Reuses the persisted random UUID (historically
-   * `gatewayDeviceId`, now used purely as the connectionId) so a reconnect of
-   * this install replaces only its own previous socket, while a co-running
-   * `lh connect` on the same machine (same deviceId, different connectionId)
-   * stays connected.
-   */
+  /** Reuse this install's UUID so a reconnect replaces only its own socket.
+   * A concurrent `lh connect` shares the stable device ID but has its own connection ID. */
   getConnectionId(): string {
     let id = this.app.storeManager.get('gatewayDeviceId') as string | undefined;
     if (!id) {
@@ -614,12 +602,8 @@ export default class GatewayConnectionService extends ServiceModule {
       const identity = await this.resolveDeviceIdentity(userId);
       if (this.isStale(generation)) return CANCELLED;
       this.connectedDeviceId = identity.deviceId;
-      const refused = await registerBeforeConnect(
-        this.deviceRegistrar,
-        identity,
-        { serverUrl, token },
-        logger,
-      );
+      const auth = { serverUrl, token };
+      const refused = await registerBeforeConnect(this.deviceRegistrar, identity, auth, logger);
       if (this.isStale(generation)) return CANCELLED;
       if (refused) {
         const error = { code: 'device_limit_reached', detail: refused.message } as const;
@@ -1311,6 +1295,17 @@ export default class GatewayConnectionService extends ServiceModule {
       });
     }
   };
+
+  /** Refresh the registry when this device's remote control availability changes. */
+  async refreshDeviceRegistration() {
+    const session = this.session;
+    if (!session?.userId) return;
+    const token = await this.resolvePersonalToken(session);
+    if (!token) return;
+    const identity = await this.resolveDeviceIdentity(session.userId);
+    const auth = { serverUrl: session.serverUrl, token };
+    await registerBeforeConnect(this.deviceRegistrar, identity, auth, logger);
+  }
 
   // ─── Power Save Blocker ───
 

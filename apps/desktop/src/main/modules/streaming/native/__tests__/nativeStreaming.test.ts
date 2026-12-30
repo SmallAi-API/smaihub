@@ -1,17 +1,16 @@
 import { EventEmitter } from 'node:events';
+import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createNativeStreaming, mergePublishing, nativeStreamEnabled } from '../nativeStreaming';
 
 describe('nativeStreamEnabled', () => {
-  it('is on by default on a Mac whose app has the helper', () => {
+  it('is on on a Mac whose app has the helper', () => {
     const has = () => true;
     const release = '27.3.0';
     expect(nativeStreamEnabled({}, 'darwin', has, release)).toBe(true);
-    expect(nativeStreamEnabled({ LOBEHUB_NATIVE_STREAM: '1' }, 'darwin', has, release)).toBe(true);
-    // Turned off, or a build without the helper: the Electron streaming.
-    expect(nativeStreamEnabled({ LOBEHUB_NATIVE_STREAM: '0' }, 'darwin', has, release)).toBe(false);
+    // A build without the helper: the Electron streaming.
     expect(nativeStreamEnabled({}, 'darwin', () => false, release)).toBe(false);
     // Elsewhere there is no native streaming.
     expect(nativeStreamEnabled({}, 'win32', has, release)).toBe(false);
@@ -70,7 +69,7 @@ describe('createNativeStreaming', () => {
     native.supervisor.start();
     await vi.advanceTimersByTimeAsync(0);
     expect(deps.spawn).toHaveBeenCalledWith('/dev/helper', {
-      socket: '/tmp/ud/stream-helper/helper.sock',
+      socket: path.normalize('/tmp/ud/stream-helper/helper.sock'),
       version: '2.4.0',
     });
   });
@@ -115,12 +114,12 @@ describe('createNativeStreaming', () => {
     });
     expect(deps.openApp).toHaveBeenCalledWith([
       '-n',
-      '/Applications/LobeHub.app/Contents/Helpers/LobeHub Remote.app',
+      path.normalize('/Applications/LobeHub.app/Contents/Helpers/LobeHub Remote.app'),
       '--args',
       '--device',
       'air',
       '--socket',
-      '/tmp/ud/stream-helper/viewer.sock',
+      path.normalize('/tmp/ud/stream-helper/viewer.sock'),
       '--name',
       'Air',
       '--relay-only',
