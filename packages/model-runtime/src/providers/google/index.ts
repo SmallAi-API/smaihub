@@ -15,6 +15,7 @@ import {
   observeProviderAsyncIterable,
   recordProviderError,
 } from '../../core/providerDiagnostics';
+import { fetchWithProviderEvents } from '../../core/providerEvents';
 import { GoogleGenerativeAIStream } from '../../core/streams';
 import { LOBE_ERROR_KEY } from '../../core/streams/google';
 import { convertGoogleAIUsage } from '../../core/usageConverters/google-ai';
@@ -336,13 +337,19 @@ export class LobeGoogleAI implements LobeRuntimeAI {
         log(JSON.stringify(finalPayload), '\n');
       }
 
-      // Per-request headers ride on the SDK's request-level httpOptions, which it merges over
-      // the client headers and never serializes into the body. Kept out of `finalPayload` so
-      // diagnostics and debug logs stay unchanged.
-      const requestHeaders = options?.requestHeaders;
+      // Keep transport options out of the payload recorded in diagnostics and debug logs.
+      const { onProviderEvent, requestHeaders } = options ?? {};
+      const httpOptions: HttpOptions = {};
+      if (requestHeaders && Object.keys(requestHeaders).length > 0) {
+        httpOptions.headers = requestHeaders;
+      }
+      if (onProviderEvent) {
+        httpOptions.fetch = fetchWithProviderEvents(onProviderEvent, this.requestFetch);
+      }
+
       const geminiStreamResponse = await this.client.models.generateContentStream(
-        requestHeaders && Object.keys(requestHeaders).length > 0
-          ? { ...finalPayload, config: { ...config, httpOptions: { headers: requestHeaders } } }
+        httpOptions.headers || httpOptions.fetch
+          ? { ...finalPayload, config: { ...config, httpOptions } }
           : finalPayload,
       );
       const observedGeminiStream = observeProviderAsyncIterable(
