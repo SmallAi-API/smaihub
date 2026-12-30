@@ -178,13 +178,13 @@ describe('NewAPI Runtime - 100% Branch Coverage', () => {
       expect(Array.isArray(routers[2].models)).toBe(true);
     });
 
-    it('should handle missing baseURL by using empty string', () => {
+    it('uses the configured NewAPI default for unversioned and versioned routes when baseURL is missing', () => {
       const options = { apiKey: 'test' }; // No baseURL
       const routers = params.routers(options);
 
       expect(routers).toHaveLength(5);
-      expect(routers[0].options.baseURL).toBe('');
-      expect(routers[4].options.baseURL).toBe('v1'); // urlJoin('', '/v1') returns 'v1'
+      expect(routers[0].options.baseURL).toBe('https://api.smallai.asia');
+      expect(routers[4].options.baseURL).toBe('https://api.smallai.asia/v1');
     });
   });
 

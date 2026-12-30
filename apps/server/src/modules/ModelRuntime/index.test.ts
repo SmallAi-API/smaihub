@@ -23,7 +23,7 @@ import {
   ModelRuntime,
 } from '@lobechat/model-runtime';
 import { LobeVertexAI } from '@lobechat/model-runtime/vertexai';
-import { ChatErrorType, type ClientSecretPayload } from '@lobechat/types';
+import { AgentRuntimeErrorType, ChatErrorType, type ClientSecretPayload } from '@lobechat/types';
 import { ModelProvider } from 'model-bank';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -713,7 +713,7 @@ describe('initModelRuntimeWithUserPayload method', () => {
       expect(runtime['_runtime'].baseURL).toBe('https://user-azure.openai.azure.com/openai/v1');
     });
 
-    it('Custom Azure provider uses the Azure endpoint when the payload omits it', async () => {
+    it('does not inherit the deployment endpoint for a custom Azure provider', async () => {
       const jwtPayload: ClientSecretPayload = {
         apiKey: 'user-azure-key',
         azureApiVersion: '2024-06-01',
@@ -722,7 +722,9 @@ describe('initModelRuntimeWithUserPayload method', () => {
       const runtime = await initModelRuntimeWithUserPayload('custom-provider', jwtPayload);
       expect(runtime).toBeInstanceOf(ModelRuntime);
       expect(runtime['_runtime']).toBeInstanceOf(LobeAzureOpenAI);
-      expect(runtime['_runtime'].baseURL).toBe('https://test-azure.openai.azure.com/openai/v1');
+      expect(new URL(runtime['_runtime'].baseURL ?? '').hostname).not.toBe(
+        'test-azure.openai.azure.com',
+      );
     });
 
     it('ZhiPu AI provider: with apikey', async () => {
@@ -1149,13 +1151,10 @@ describe('initModelRuntimeWithUserPayload method', () => {
       expect(runtime['_runtime'].baseURL).toBe('http://custom-comfyui:8188');
     });
 
-    it('Unknown Provider', async () => {
-      const jwtPayload = {};
-      const runtime = await initModelRuntimeWithUserPayload('unknown', jwtPayload);
-
-      // 根据实际实现，你可能需要检查是否返回了默认的 runtime 实例，或者是否抛出了异常
-      // 例如，如果默认使用 OpenAI:
-      expect(runtime['_runtime']).toBeInstanceOf(LobeOpenAI);
+    it('rejects an unknown provider without its own API key', () => {
+      expect(() => initModelRuntimeWithUserPayload('unknown', {})).toThrow(
+        expect.objectContaining({ errorType: AgentRuntimeErrorType.InvalidProviderAPIKey }),
+      );
     });
   });
 });

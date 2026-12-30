@@ -1,9 +1,9 @@
 import { LOBE_DEFAULT_MODEL_LIST, ModelProvider } from 'model-bank';
-import urlJoin from 'url-join';
 
 import { createOpenAICompatibleRuntime } from '../../core/openaiCompatible';
 import { createRouterRuntime } from '../../core/RouterRuntime';
 import { type CreateRouterRuntimeOptions } from '../../core/RouterRuntime/createRuntime';
+import { joinBaseURL, stripBaseURLPath } from '../../utils/baseURL';
 import { detectModelProvider, processMultiProviderModelList } from '../../utils/modelParse';
 import { responsesAPIModels } from '../openai/modelId';
 import { resolveProviderRouteModels } from '../utils/resolveProviderRouteModels';
@@ -109,7 +109,7 @@ export const params = {
       typeof options?.providerId === 'string' ? options.providerId : ModelProvider.SMAI;
 
     // 获取 base URL（移除结尾的 API 版本路径，如 /v1、/v1beta 等）
-    const baseURL = openAIClient.baseURL.replace(/\/v\d+[a-z]*\/?$/, '');
+    const baseURL = stripBaseURLPath(openAIClient.baseURL, /\/v\d+[a-z]*\/?$/);
 
     const modelsPage = (await openAIClient.models.list()) as any;
     const modelList: SMAIModelCard[] = modelsPage.data || [];
@@ -160,15 +160,15 @@ export const params = {
   },
   routers: (options, runtimeContext?: { model?: string }) => {
     // 使用用户配置的 baseURL，如果没有则使用默认地址
-    const rawBaseURL = options.baseURL?.replace(/\/v\d+[a-z]*\/?$/, '') || undefined;
-    const userBaseURL = rawBaseURL || DEFAULT_BASE_URL;
+    const userBaseURL = stripBaseURLPath(options.baseURL || DEFAULT_BASE_URL, /\/v\d+[a-z]*\/?$/);
+    const v1BaseURL = joinBaseURL(userBaseURL, '/v1');
     return [
       {
         apiType: 'openai' as const,
         models: smaiVideoModelIds,
         options: {
           ...options,
-          baseURL: urlJoin(userBaseURL, '/v1'),
+          baseURL: v1BaseURL,
         },
         runtime: SMAIVideoRuntime,
       },
@@ -201,7 +201,7 @@ export const params = {
         ),
         options: {
           ...options,
-          baseURL: urlJoin(userBaseURL, '/v1'),
+          baseURL: v1BaseURL,
         },
       },
       {
@@ -213,7 +213,7 @@ export const params = {
         ),
         options: {
           ...options,
-          baseURL: urlJoin(userBaseURL, '/v1'),
+          baseURL: v1BaseURL,
           sdkType: 'openai',
         },
       },
@@ -221,7 +221,7 @@ export const params = {
         apiType: 'openai',
         options: {
           ...options,
-          baseURL: urlJoin(userBaseURL, '/v1'),
+          baseURL: v1BaseURL,
           chatCompletion: {
             useResponseModels: [...Array.from(responsesAPIModels), /gpt-\d(?!\d)/, /^o\d/],
           },
