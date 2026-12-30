@@ -91,7 +91,7 @@ describe('ServerLLMTransport with a silent provider', () => {
     const { transport, update } = createTransport(hang('Partial answer'));
 
     const run = transport.runAttempt(attempt('nvidia'));
-    await vi.advanceTimersByTimeAsync(180_100);
+    await vi.advanceTimersByTimeAsync(300_100);
     const execution = await run;
 
     expect(execution).toMatchObject({
@@ -114,7 +114,7 @@ describe('ServerLLMTransport with a silent provider', () => {
     void transport.runAttempt(attempt(BRANDING_PROVIDER)).then(() => {
       settled = true;
     });
-    await vi.advanceTimersByTimeAsync(900_000);
+    await vi.advanceTimersByTimeAsync(1_200_000);
 
     expect(settled).toBe(false);
   });
@@ -125,7 +125,7 @@ describe('ServerLLMTransport with a silent provider', () => {
     const run = transport
       .stream({ messages: [], model: 'some-model', provider: 'nvidia' } as any)
       .catch((error: unknown) => error);
-    await vi.advanceTimersByTimeAsync(180_100);
+    await vi.advanceTimersByTimeAsync(600_100);
 
     expect(await run).toMatchObject({ errorType: 'ProviderResponseTimeout' });
   });
@@ -143,7 +143,7 @@ describe('ServerLLMTransport with a silent provider', () => {
       .finally(() => {
         settled = true;
       });
-    await vi.advanceTimersByTimeAsync(599_000);
+    await vi.advanceTimersByTimeAsync(899_000);
     expect(settled).toBe(false);
 
     await vi.advanceTimersByTimeAsync(1100);
