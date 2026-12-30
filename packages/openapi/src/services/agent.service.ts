@@ -1,6 +1,6 @@
 import { and, count, desc, eq, ilike, inArray, isNull, not, or, sql } from 'drizzle-orm';
 
-import { AgentModel } from '@/database/models/agent';
+import { type AgentCreator, AgentModel } from '@/database/models/agent';
 import { ResourceTransferRequestModel } from '@/database/models/resourceTransferRequest';
 import type { FileItem, KnowledgeBaseItem, NewAgent } from '@/database/schemas';
 import { agents, agentsToSessions } from '@/database/schemas';
@@ -39,13 +39,15 @@ export class AgentService extends BaseService {
     super(db, userId, workspaceId);
   }
 
-  async duplicateAgent(id: string, title?: string) {
+  async duplicateAgent(id: string, title?: string, creator?: AgentCreator) {
     const permission = await this.resolveOperationPermission('AGENT_FORK', { targetAgentId: id });
     if (!permission.isPermitted)
       throw this.createAuthorizationError('No permission to duplicate agent');
     const result = await new AgentModel(this.db, this.userId, this.workspaceId).duplicate(
       id,
       title,
+      undefined,
+      creator,
     );
     if (!result) throw this.createNotFoundError('Agent not found');
 
@@ -119,9 +121,13 @@ export class AgentService extends BaseService {
   /**
    * 创建智能体
    * @param request 创建请求参数
+   * @param creator 发起创建的智能体及其运行信息，用户直接创建时省略
    * @returns 创建完成的 Agent 信息
    */
-  async createAgent(request: CreateAgentRequest): ServiceResult<AgentDetailResponse> {
+  async createAgent(
+    request: CreateAgentRequest,
+    creator?: AgentCreator,
+  ): ServiceResult<AgentDetailResponse> {
     this.log('info', 'create agent', { title: request.title });
 
     try {
@@ -133,6 +139,8 @@ export class AgentService extends BaseService {
           avatar: request.avatar || null,
           chatConfig: request.chatConfig || null,
           createdAt: new Date(),
+          createdByAgentId: creator?.agentId ?? null,
+          createdByOperationId: creator?.operationId ?? null,
           description: request.description || null,
           id: idGenerator('agents'),
           metadata: request.personal ? { personal: true } : null,
