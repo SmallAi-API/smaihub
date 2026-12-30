@@ -63,6 +63,7 @@
   "category.system": "系統通知",
   "category.workspace": "工作區更新",
   "channel_agent_message_title": "代理訊息",
+  "channel_authorization_requested_browserSignIn": "{{agentName}} 需要您在「{{place}}」中登入 {{site}}。",
   "channel_authorization_requested_connector": "連接 {{name}}，讓 {{agentName}} 能在「{{place}}」中繼續。",
   "channel_authorization_requested_credential": "{{agentName}} 請求您允許在「{{place}}」中使用 {{keys}}。",
   "channel_authorization_requested_deviceSecret": "{{agentName}} 需要您在「{{place}}」中，於您的裝置上輸入「{{label}}」。",

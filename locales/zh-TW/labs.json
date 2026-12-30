@@ -16,6 +16,8 @@
   "features.deviceStreaming.title": "遠端檢視",
   "features.groupChat.desc": "啟用多智能體群組聊天編排功能。",
   "features.groupChat.title": "群組聊天（多代理程式）",
+  "features.harnessSettings.desc": "顯示代理程式和主題的引擎設定。隱藏這些設定不會影響已使用新引擎的代理程式和主題。",
+  "features.harnessSettings.title": "新版代理程式引擎",
   "features.imessage.desc": "通過本地 smai.ai 桌面 BlueBubbles 橋接連接代理到 iMessage。",
   "features.imessage.title": "iMessage 頻道",
   "features.inAppBrowser.desc": "在對話側邊面板中顯示瀏覽器標籤：一個嵌入式瀏覽器，可以在此處打開搜索結果，並讓代理可見地瀏覽。",

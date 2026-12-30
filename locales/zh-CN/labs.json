@@ -16,6 +16,8 @@
   "features.deviceStreaming.title": "远程查看",
   "features.groupChat.desc": "启用多代理协同群聊功能。",
   "features.groupChat.title": "群聊（多代理）",
+  "features.harnessSettings.desc": "显示代理和话题的引擎设置。隐藏这些设置不会影响已使用新引擎的代理和话题。",
+  "features.harnessSettings.title": "新版代理引擎",
   "features.imessage.desc": "通过本地 smai.ai Desktop BlueBubbles 桥接将代理连接到 iMessage。",
   "features.imessage.title": "iMessage 频道",
   "features.inAppBrowser.desc": "在会话侧边栏显示「浏览器」标签页:内嵌浏览器可就地打开搜索结果,并让 Agent 的浏览操作实时可见。",

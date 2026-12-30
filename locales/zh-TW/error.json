@@ -152,6 +152,7 @@
   "response.RemoteServerCertInvalid": "由於證書問題，無法與伺服器建立安全連接。請檢查您的系統時鐘，或檢查是否有代理/防火牆攔截了連接。",
   "response.RemoteServerConnectionRefused": "與伺服器的連接被拒絕或重置。這通常表示本地網路問題 — 請檢查您的防火牆、代理或 VPN 設定，然後再試一次。",
   "response.RemoteServerDNSFailed": "無法解析伺服器地址。這通常表示本地網路或 DNS 問題 — 請檢查您的網路、DNS 或 VPN 設定，然後再試一次。",
+  "response.RemoteServerLocalNetworkDenied": "macOS 正在阻止 smai.ai 存取此伺服器所在的本機網路。請前往「系統設定」›「隱私權與安全性」›「本機網路」，開啟 smai.ai 的存取權限。若已開啟，請重新啟動 smai.ai。",
   "response.RemoteServerOffline": "您似乎處於離線狀態。這是您本地網路的問題，而不是應用程式的問題 — 請檢查您的網際網路連接，然後再試一次。",
   "response.RemoteServerTimeout": "與伺服器的連接超時。這通常表示本地網路問題 — 請檢查您的網路質量、代理或 VPN 設定，然後再試一次。",
   "response.RemoteServerUnreachable": "無法到達伺服器。這通常表示本地網路問題 — 請檢查您的網際網路連接、代理或 VPN 設定，然後再試一次。",
