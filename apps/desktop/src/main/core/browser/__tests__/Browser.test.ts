@@ -351,10 +351,10 @@ describe('Browser', () => {
   describe('retrieveOrInitialize', () => {
     const firstFrameSignals = () => ({
       loadingScreenPainted: mockBrowserWindow.webContents.ipc.once.mock.calls.findLast(
-        ([channel]: [string]) => channel === 'desktop:loading-screen-painted',
+        ([channel]) => channel === 'desktop:loading-screen-painted',
       )?.[1],
       readyToShow: mockBrowserWindow.once.mock.calls.findLast(
-        ([event]: [string]) => event === 'ready-to-show',
+        ([event]) => event === 'ready-to-show',
       )?.[1],
     });
 
@@ -573,7 +573,7 @@ describe('Browser', () => {
       it('should return true when shouldUseDarkColors is true', () => {
         mockNativeTheme.shouldUseDarkColors = true;
 
-        const _darkBrowser = new Browser(defaultOptions, mockApp);
+        const darkBrowser = new Browser(defaultOptions, mockApp);
         // Access private getter through handleAppThemeChange which uses isDarkMode
         darkBrowser.handleAppThemeChange();
         vi.advanceTimersByTime(0);

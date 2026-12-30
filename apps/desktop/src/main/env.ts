@@ -115,7 +115,7 @@ export const getDesktopEnv = memoize(() =>
       OFFICIAL_CLOUD_SERVER: z.string().optional().default(OFFICIAL_CLOUD_URL),
 
       // updater
-      // process.env.xxx will replace in build stage
+      // Build-time replacements are read through getRuntimeEnv.
       UPDATE_CHANNEL: z.string().optional(),
 
       // Custom update server URL (for stable channel)

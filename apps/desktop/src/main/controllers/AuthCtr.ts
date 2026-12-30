@@ -126,7 +126,7 @@ export default class AuthCtr extends ControllerModule {
     const remoteUrl = await this.remoteServerConfigCtr.getRemoteServerUrl(config);
 
     // Cache remote server URL for subsequent polling
-    this.cachedRemoteUrl = remoteUrl;
+    this.cachedRemoteUrl = remoteUrl ?? null;
 
     logger.info(
       `Requesting OAuth authorization, storageMode:${config.storageMode} server URL: ${remoteUrl}`,
@@ -135,6 +135,10 @@ export default class AuthCtr extends ControllerModule {
     // here, while LobeHub is in front, rather than from the poll once the browser has taken over.
     // An answer already given as "Don't Allow" fails at once, and a browser sign-in would then
     // end in a poll that can never reach the server.
+    if (!remoteUrl) {
+      this.clearAuthorizationState();
+      return { error: 'Remote server URL is not configured', success: false };
+    }
     if (await this.isBlockedFromServer(remoteUrl)) {
       this.clearAuthorizationState();
       this.broadcastAuthorizationFailed(AUTHORIZATION_LOCAL_NETWORK_DENIED);
@@ -198,7 +202,7 @@ export default class AuthCtr extends ControllerModule {
       return { success: true };
     } catch (error) {
       logger.error('Authorization request failed:', error);
-      return { error: error.message, success: false };
+      return { error: (error as Error).message, success: false };
     }
   }
 
@@ -337,7 +341,7 @@ export default class AuthCtr extends ControllerModule {
         this.broadcastAuthorizationFailed(
           error instanceof LocalNetworkDeniedError
             ? AUTHORIZATION_LOCAL_NETWORK_DENIED
-            : 'Polling error: ' + error.message,
+            : 'Polling error: ' + (error as Error).message,
         );
       }
     }, POLL_INTERVAL);
@@ -484,7 +488,7 @@ export default class AuthCtr extends ControllerModule {
     } catch (error) {
       if (isLocalNetworkDenial(errorMessage(error), this.cachedRemoteUrl ?? undefined))
         throw new LocalNetworkDeniedError();
-      logger.debug('Polling attempt failed (this is normal):', error.message);
+      logger.debug('Polling attempt failed (this is normal):', (error as Error).message);
       return null;
     }
   }
@@ -628,7 +632,7 @@ export default class AuthCtr extends ControllerModule {
       return { success: true };
     } catch (error) {
       logger.error('Exchanging authorization code failed:', error);
-      return { error: error.message, success: false };
+      return { error: (error as Error).message, success: false };
     }
   }
 

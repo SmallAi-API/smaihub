@@ -1,6 +1,6 @@
 'use client';
 
-import { useWatchBroadcast } from '@lobechat/electron-client-ipc';
+import { type McpInstallSchema, useWatchBroadcast } from '@lobechat/electron-client-ipc';
 import { useCallback, useState } from 'react';
 
 import { type McpInstallRequest } from '@/features/ProtocolUrlHandler/InstallPlugin/types';
@@ -11,7 +11,7 @@ const ProtocolUrlHandler = () => {
   const [installRequest, setInstallRequest] = useState<McpInstallRequest | null>(null);
 
   const handleMcpInstallRequest = useCallback(
-    (data: { marketId?: string; pluginId: string; schema: any }) => {
+    (data: { marketId?: string; pluginId: string; schema?: McpInstallSchema }) => {
       // 将原始数据传递给子组件处理
       setInstallRequest(data as McpInstallRequest);
     },

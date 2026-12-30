@@ -13,8 +13,8 @@ export interface ProtocolBroadcastEvents {
     marketId?: string;
     /** 插件ID */
     pluginId: string;
-    /** MCP Schema 对象 */
-    schema: McpInstallSchema;
+    /** 官方市场的安装请求不携带 MCP Schema。 */
+    schema?: McpInstallSchema;
   }) => void;
 
   /**

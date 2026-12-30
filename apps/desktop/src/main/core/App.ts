@@ -568,7 +568,7 @@ export class App {
 
     IoCContainer.shortcuts.get(ControllerClass)?.forEach((shortcut) => {
       this.shortcutMethodMap.set(shortcut.name, async () => {
-        (controller as any)[shortcut.methodName]();
+        (controller as unknown as Record<string, () => unknown>)[shortcut.methodName]();
       });
     });
 
