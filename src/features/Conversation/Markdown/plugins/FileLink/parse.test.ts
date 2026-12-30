@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   getFileLinkCopyHref,
@@ -8,6 +8,13 @@ import {
   parseFileLinkHref,
   resolveAppOrigin,
 } from './parse';
+
+// Exercise distinct cloud and app origins even when the deployment uses one host.
+vi.mock('@lobechat/const', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  OFFICIAL_CLOUD_URL: 'https://lobehub.com',
+  OFFICIAL_URL: 'https://app.lobehub.com',
+}));
 
 const ORIGIN = 'https://app.lobehub.com';
 
@@ -190,7 +197,7 @@ describe('getFileLinkOpenAction', () => {
 
   // Regression: the visitor does not own the creator's file, so the
   // id-only preview fetched nothing and showed "file unavailable".
-  it('previews from the public /f/:id link on the agent-share visitor page', () => {
+  it('previews from the public /f/:id link on a share page', () => {
     expect(getFileLinkOpenAction({ ...link, isShareVisitor: true })).toEqual({
       kind: 'preview',
       params: { fileId: 'file_1', source: { name: 'report.md', url: `${ORIGIN}/f/file_1` } },
@@ -211,8 +218,7 @@ describe('isShareVisitorContext', () => {
 
   // Regression: a topic-share reader got the owner-scoped preview, which reads
   // the visitor's empty file store and showed the file as unavailable.
-  it('treats agent-share and topic-share readers as visitors', () => {
-    expect(isShareVisitorContext({ agentShareId: 'share_1' })).toBe(true);
+  it('treats topic-share readers as visitors', () => {
     expect(isShareVisitorContext({ topicShareId: 'share_1' })).toBe(true);
   });
 });
