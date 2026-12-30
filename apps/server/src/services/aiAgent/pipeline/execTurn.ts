@@ -60,6 +60,7 @@ import {
 } from './runSlotQueue';
 import { traceSendStage } from './sendTracing';
 import { startOperation, type StartOperationInit } from './startOperation';
+import { signStreamToken } from './streamToken';
 import { resolveRunStartingModel } from './topicModelPin';
 import type { MayStopRun } from './topicStart';
 import { bindTopicWorkingDirectory } from './topicWorkingDirectory';
@@ -334,7 +335,7 @@ export const execAgentTurn = async (
   }
 
   if (engine === 'go-v1') {
-    return acceptTurn(
+    const result = await acceptTurn(
       deps,
       { ...params, shareGate },
       {
@@ -350,6 +351,9 @@ export const execAgentTurn = async (
         throwIfExecutionAborted,
       },
     ).catch(rethrowGoAgentRuntimeAdmissionError);
+    // A run that waits for its slot has nothing to follow yet.
+    if (!result.operationId) return result;
+    return { ...result, token: await signStreamToken(deps, shareGate?.visitorUserId) };
   }
 
   // The Go engine checks its own reservation when it admits the turn.
