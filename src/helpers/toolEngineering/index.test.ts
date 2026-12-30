@@ -227,8 +227,6 @@ vi.mock('@/store/serverConfig', () => ({
     vaultSource: mockVaultSource,
     serverConfig: mockServerConfig,
   }),
-  // Connector manifests ask whether MCP Apps are on (`buildClientConnectorManifests`)
-  serverConfigSelectors: { enableMcpApps: () => false },
 }));
 
 let mockIsCanUseFC = true;

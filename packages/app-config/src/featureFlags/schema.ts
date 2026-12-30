@@ -69,14 +69,6 @@ export const FeatureFlagsSchema = z.object({
   dashboard: FeatureFlagValue.optional(),
 
   /**
-   * MCP Apps: a tool result that declares an interactive `ui://` view renders
-   * that view (third-party HTML in a sandboxed iframe) in the conversation and
-   * stays on screen when the turn folds. Off: such results render as plain
-   * tool results. Array values are user ids.
-   */
-  mcp_apps: FeatureFlagValue.optional(),
-
-  /**
    * Artboard: the agent's builtin-artboard tool in project conversations, the
    * board card and side panel, and the Artboard Works tab. Off: the tool is
    * never offered and artboard Works are not requested. Array values are user
@@ -250,7 +242,6 @@ export const DEFAULT_FEATURE_FLAGS: IFeatureFlags = {
   next_message_suggestion: isDev,
 
   // Off until an admin publishes a user allowlist or flips it to true.
-  mcp_apps: false,
   webhook: false,
   agent_knowledge_space: true,
 
@@ -326,7 +317,8 @@ export const mapFeatureFlagsEnvToState = (
       'agent_runtime_slim_state',
     ),
     enableDashboard: evaluateFeatureFlag(config.dashboard, userId, 'dashboard'),
-    enableMcpApps: evaluateFeatureFlag(config.mcp_apps, userId, 'mcp_apps'),
+    // Deprecated compatibility field for released desktop clients; see IFeatureFlagsState.
+    enableMcpApps: true,
     enableWebhook: evaluateFeatureFlag(config.webhook, userId, 'webhook'),
     enableAgentKnowledgeSpace: evaluateFeatureFlag(
       config.agent_knowledge_space,

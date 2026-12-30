@@ -69,7 +69,6 @@ import {
 import { isAgentSignalEnabledForUser } from '@/server/services/agentSignal/featureGate';
 import { resolveUnsupportedMessageApis } from '@/server/services/bot/platforms/messageCapabilities';
 import { deviceGateway } from '@/server/services/deviceGateway';
-import { isMcpAppsEnabled } from '@/server/services/mcp/featureGate';
 import { buildPluginMcpParams } from '@/server/services/mcp/pluginParams';
 import { usesPersonalVault } from '@/server/services/personalVault/source';
 import { isSandboxAvailableForUser } from '@/server/services/sandbox/availability';
@@ -448,11 +447,7 @@ export const discoverTools = async (
 
     if (!ctx.isolatedVisitorUserId) {
       connectorManifests = [
-        ...buildConnectorManifests(
-          connectorsMcp,
-          connectorTools,
-          await isMcpAppsEnabled(deps.userId),
-        ),
+        ...buildConnectorManifests(connectorsMcp, connectorTools),
         ...boundConnectorManifests,
       ];
 
