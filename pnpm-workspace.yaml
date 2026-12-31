@@ -3,6 +3,8 @@ resolutionMode: highest
 dedupePeerDependents: true
 ignoreWorkspaceRootCheck: true
 enablePrePostScripts: true
+# Run install scripts one at a time to avoid hangs during native builds on Windows.
+childConcurrency: 1
 
 publicHoistPattern:
   - '*@umijs/lint*'
