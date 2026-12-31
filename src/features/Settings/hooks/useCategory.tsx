@@ -300,6 +300,11 @@ export const useCategory = () => {
         key: SettingsTabs.Trash,
         label: t('tab.trash'),
       },
+      {
+        icon: AppWindowIcon,
+        key: SettingsTabs.OAuthApps,
+        label: tAuth('tab.oauthApps'),
+      },
     ].filter(Boolean) as CategoryItem[];
 
     groups.push({
@@ -329,11 +334,6 @@ export const useCategory = () => {
         icon: Stethoscope,
         key: SettingsTabs.Advanced,
         label: t('tab.diagnostics'),
-      },
-      {
-        icon: AppWindowIcon,
-        key: SettingsTabs.OAuthApps,
-        label: tAuth('tab.oauthApps'),
       },
       {
         icon: FlaskConical,
