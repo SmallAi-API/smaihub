@@ -19,6 +19,7 @@ func init() {
 	// Filled here because the routes lead back into Convert.
 	vendorRouters = map[string]vendorRouter{
 		"aihubmix": routeAiHubMix, "lobebase": routeLobeBase, "newapi": routeNewAPI,
+		"smai":               routeSMAI,
 		"opencodecodingplan": routeOpenCodePlan, "opencodezen": routeOpenCodeZen, "zenmux": routeZenMux,
 	}
 }
