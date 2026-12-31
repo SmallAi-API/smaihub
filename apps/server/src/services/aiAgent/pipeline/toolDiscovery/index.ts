@@ -44,6 +44,7 @@ import {
   manifestBaseIdentifier,
   normalizeBuiltinToolIdentifier,
   normalizeBuiltinToolIdentifiers,
+  RequestTrigger,
   resolveToolMode,
   usesSandboxBrowser,
 } from '@lobechat/types';
@@ -129,6 +130,7 @@ export const discoverTools = async (
     provider,
     resolvedAgentId,
     shareGate,
+    trigger,
   } = ctx;
   const {
     additionalPluginIds,
@@ -738,6 +740,7 @@ export const discoverTools = async (
           ),
         },
       }),
+      channelReadOnly: trigger === RequestTrigger.Task,
       executionEnv,
       executionEnvUnroutedReason:
         executionPlan.kind === 'device-unrouted' ? executionPlan.reason : undefined,

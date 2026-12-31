@@ -27,6 +27,11 @@ export interface BuiltinToolResolveContext {
   /** Local secrets can only be used from an interactive personal server chat. */
   credentialSource?: 'market' | 'local' | 'local-client' | 'oauth-only';
   /**
+   * A Task run, which is in no Channel of its own: a tool for Channels keeps only its reads, which
+   * name the Channel (`TASK_CHANNEL_READ_APIS`).
+   */
+  channelReadOnly?: boolean;
+  /**
    * Where this run executes, derived from the resolved `ExecutionPlan`. The
    * routed desktop-local target stays `local`; other plans mirror their `kind`
    * (`device` / `device-unrouted` / `sandbox` / `none`). Lets exec-capable tools (e.g. builtin-skills)
