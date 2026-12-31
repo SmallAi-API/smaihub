@@ -9,7 +9,13 @@ const processMarkdown = (markdown: string, tagName: string) => {
   const processor = unified().use(remarkParse).use(createRemarkSelfClosingTagPlugin(tagName));
 
   const tree = processor.parse(markdown);
-  return processor.runSync(tree);
+  return processor.runSync(tree) as typeof tree;
+};
+
+const getParagraphChildren = (tree: ReturnType<typeof processMarkdown>) => {
+  const paragraph = tree.children[0];
+  if (paragraph.type !== 'paragraph') throw new Error('Expected a paragraph');
+  return paragraph.children;
 };
 
 describe('createRemarkSelfClosingTagPlugin', () => {
@@ -61,13 +67,11 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(3);
 
     expect(paragraphChildren[0].type).toBe('text');
-    expect(paragraphChildren[0].value).toBe('Here is a file: ');
+    expect(paragraphChildren[0]).toHaveProperty('value', 'Here is a file: ');
 
     const tagNode = paragraphChildren[1];
     expect(tagNode.type).toBe(tagName);
@@ -78,7 +82,7 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     expect(tagNode.data?.hName).toBe(tagName);
 
     expect(paragraphChildren[2].type).toBe('text');
-    expect(paragraphChildren[2].value).toBe(' Please review.');
+    expect(paragraphChildren[2]).toHaveProperty('value', ' Please review.');
   });
 
   it('should handle multiple tags within the same text block', () => {
@@ -86,19 +90,17 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(4);
 
-    expect(paragraphChildren[0].value).toBe('File 1: ');
+    expect(paragraphChildren[0]).toHaveProperty('value', 'File 1: ');
 
     const tagNode1 = paragraphChildren[1];
     expect(tagNode1.type).toBe(tagName);
     expect(tagNode1.data?.hProperties).toEqual({ name: 'a.txt', path: 'a' });
     expect(tagNode1.data?.hName).toBe(tagName);
 
-    expect(paragraphChildren[2].value).toBe(' and File 2: ');
+    expect(paragraphChildren[2]).toHaveProperty('value', ' and File 2: ');
 
     const tagNode2 = paragraphChildren[3];
     expect(tagNode2.type).toBe(tagName);
@@ -126,13 +128,11 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(2);
 
     expect(paragraphChildren[0].type).toBe('text');
-    expect(paragraphChildren[0].value).toBe('<other_tag name="ignore_me" /> ');
+    expect(paragraphChildren[0]).toHaveProperty('value', '<other_tag name="ignore_me" /> ');
 
     const tagNode = paragraphChildren[1];
     expect(tagNode.type).toBe(tagName);
@@ -154,11 +154,10 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, otherTagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(2);
 
-    expect(paragraphChildren[0].value).toBe('Data: ');
+    expect(paragraphChildren[0]).toHaveProperty('value', 'Data: ');
 
     const tagNode = paragraphChildren[1];
     expect(tagNode.type).toBe(otherTagName);
@@ -171,8 +170,7 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(2);
 
     const tagNode = paragraphChildren[0];
@@ -181,7 +179,7 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     expect(tagNode.data?.hName).toBe(tagName);
 
     expect(paragraphChildren[1].type).toBe('text');
-    expect(paragraphChildren[1].value).toBe(' Log started.');
+    expect(paragraphChildren[1]).toHaveProperty('value', ' Log started.');
   });
 
   it('should handle tag at the end of the text', () => {
@@ -189,12 +187,11 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(2);
 
     expect(paragraphChildren[0].type).toBe('text');
-    expect(paragraphChildren[0].value).toBe('Log ended: ');
+    expect(paragraphChildren[0]).toHaveProperty('value', 'Log ended: ');
 
     const tagNode = paragraphChildren[1];
     expect(tagNode.type).toBe(tagName);
@@ -289,7 +286,7 @@ describe('createRemarkSelfClosingTagPlugin', () => {
 
     // Second child should be the unordered list
     const listNode = tree.children[1];
-    expect(listNode.type).toBe('list');
+    if (listNode.type !== 'list') throw new Error('Expected a list');
     expect(listNode.ordered).toBe(false);
 
     // The list should have 2 items
@@ -325,13 +322,11 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     const tree = processMarkdown(markdown, tagName);
 
     expect(tree.children).toHaveLength(1);
-    expect(tree.children[0].type).toBe('paragraph');
-
-    const paragraphChildren = tree.children[0].children;
+    const paragraphChildren = getParagraphChildren(tree);
     expect(paragraphChildren).toHaveLength(3);
 
     expect(paragraphChildren[0].type).toBe('text');
-    expect(paragraphChildren[0].value).toBe('Use this file: ');
+    expect(paragraphChildren[0]).toHaveProperty('value', 'Use this file: ');
 
     // The tag should be parsed even inside backticks
     const tagNode = paragraphChildren[1];
@@ -342,7 +337,7 @@ describe('createRemarkSelfClosingTagPlugin', () => {
     });
 
     expect(paragraphChildren[2].type).toBe('text');
-    expect(paragraphChildren[2].value).toBe(' in your code.');
+    expect(paragraphChildren[2]).toHaveProperty('value', ' in your code.');
   });
 
   it('keeps backtick-wrapped tags literal when inlineCode is disabled', () => {
