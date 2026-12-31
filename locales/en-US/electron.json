@@ -158,7 +158,7 @@
   "remoteServer.statusConnected": "Connected",
   "remoteServer.statusDisconnected": "Not connected",
   "remoteServer.urlRequired": "Please enter the server address",
-  "startupUpdate.applying": "Restarting LobeHub…",
+  "startupUpdate.applying": "Restarting smai.ai…",
   "startupUpdate.checking": "Checking for updates…",
   "startupUpdate.downloading": "Downloading update",
   "startupUpdate.error": "Couldn’t finish the update",

@@ -94,7 +94,7 @@ export default {
   'consent.scope.device-read': 'View your devices and sandboxes, their files and git state',
   'consent.scope.document-read': 'Read your documents and pages',
   'consent.scope.document-write': 'Create, edit and delete your documents and pages',
-  'consent.scope.api': 'Use all of LobeHub as you',
+  'consent.scope.api': 'Use all of smai.ai as you',
   'consent.scope.bot-read': 'View the bots connected to your agents',
   'consent.scope.bot-write': 'Connect, configure and remove your bots, and send messages as them',
   'consent.scope.email': 'Access your email address',
@@ -127,7 +127,7 @@ export default {
   'consent.thirdParty.footnote':
     '{{clientName}} is built by {{developerName}}, not operated by {{productName}}. Once authorized, it can act on your behalf and use your account credits.',
   'consent.thirdParty.notice':
-    'This application is created by a third-party developer and is not operated by LobeHub. Once authorized, it can act on your behalf and use your account quota.',
+    'This application is created by a third-party developer and is not operated by smai.ai. Once authorized, it can act on your behalf and use your account quota.',
   'consent.thirdParty.privacyPolicy': 'Privacy Policy',
   'consent.thirdParty.unknownDeveloper': 'a third-party developer',
   'consent.title': 'Authorize {{clientName}}',

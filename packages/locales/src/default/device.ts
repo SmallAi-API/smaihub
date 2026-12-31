@@ -58,7 +58,7 @@ export default {
   'showcase.hero.ctaCreate': 'Create cloud machine',
   'showcase.hero.ctaUpgrade': 'Upgrade to unlock cloud machines',
   'showcase.hero.personal.desc':
-    'Skip local setup and keep your computer off. LobeHub runs a dedicated cloud machine with persistent files that wakes on demand.',
+    'Skip local setup and keep your computer off. smai.ai runs a dedicated cloud machine with persistent files that wakes on demand.',
   'showcase.hero.personal.hintUpgrade':
     'Included on paid plans with monthly cloud machine runtime.',
   'showcase.hero.personal.pillars.alwaysOn.desc':
@@ -89,7 +89,7 @@ export default {
   'showcase.toolbar.ctaCreate': 'Create cloud machine',
   'showcase.toolbar.ctaUpgrade': 'Get cloud machine',
   'streaming.access.accessibility.desc':
-    'System Settings is open on {{name}}. Turn on LobeHub in the Accessibility list there, then try again.',
+    'System Settings is open on {{name}}. Turn on smai.ai in the Accessibility list there, then try again.',
   'streaming.access.consent.expires': 'The request is declined after 30 seconds without an answer.',
   'streaming.access.consent.stepAllow':
     'Click “Allow”. To skip this next time, click “Always Allow This Device”.',
@@ -102,7 +102,7 @@ export default {
   'streaming.access.denied.title': 'Viewing {{name}} needs approval',
   'streaming.access.retry': 'Try again',
   'streaming.access.screenRecording.stepAllow':
-    'Turn on LobeHub in the list. If macOS asks, quit and reopen LobeHub.',
+    'Turn on smai.ai in the list. If macOS asks, quit and reopen smai.ai.',
   'streaming.access.screenRecording.stepFind':
     'On that Mac, go to System Settings. It is open at the screen recording permission.',
   'streaming.access.screenRecording.stepRetry':
@@ -123,7 +123,7 @@ export default {
   'streaming.clipboard.sync': 'Sync automatically',
   'streaming.clipboard.syncFailed': 'Clipboard sync is not working: {{detail}}',
   'streaming.clipboard.syncOutdated':
-    'Update LobeHub on the remote computer to bring what you copy there back here',
+    'Update smai.ai on the remote computer to bring what you copy there back here',
   'streaming.clipboard.syncTooLarge': 'Not synced: the copied content is over 10 MB',
   'streaming.clipboard.title': 'Clipboard',
   'streaming.clipboard.writeFailed': 'Could not write to this clipboard: {{detail}}',
@@ -132,37 +132,37 @@ export default {
   'streaming.connection.ended': 'Ended',
   'streaming.connection.reconnecting': 'Reconnecting',
   'streaming.ended.app_gone':
-    'LobeHub stopped unexpectedly, so the session ended. Open LobeHub and try again.',
-  'streaming.ended.app_quit': 'LobeHub quit, so the session ended.',
+    'smai.ai stopped unexpectedly, so the session ended. Open smai.ai and try again.',
+  'streaming.ended.app_quit': 'smai.ai quit, so the session ended.',
   'streaming.ended.busy': 'That computer is already being viewed from another device',
   'streaming.ended.close': 'Close window',
   'streaming.ended.closePortal': 'Close',
   'streaming.ended.closed': 'The session was closed',
   'streaming.ended.code': 'Code',
   'streaming.ended.connect_timeout':
-    'The remote computer did not answer. Make sure it is online and runs the latest LobeHub.',
+    'The remote computer did not answer. Make sure it is online and runs the latest smai.ai.',
   'streaming.ended.connection_failed': 'Could not connect to the remote computer',
   'streaming.ended.connection_lost': 'The connection was lost',
   'streaming.ended.copyDetails': 'Copy Details',
   'streaming.ended.disconnected_on_host': 'Disconnected on the remote computer',
   'streaming.ended.helper_gone':
-    "LobeHub's streaming helper on this Mac stopped. Open LobeHub and try again.",
+    "smai.ai's streaming helper on this Mac stopped. Open smai.ai and try again.",
   'streaming.ended.host_exited': 'Streaming stopped unexpectedly',
-  'streaming.ended.host_restarting': 'LobeHub on {{name}} is restarting. Try again in a moment.',
+  'streaming.ended.host_restarting': 'smai.ai on {{name}} is restarting. Try again in a moment.',
   'streaming.ended.host_start_failed':
-    "Remote view couldn't start on this computer. Update LobeHub and try again.",
+    "Remote view couldn't start on this computer. Update smai.ai and try again.",
   'streaming.ended.host_stopped':
     'Remote control on {{name}} stopped. It was turned off there, or the PC is restarting.',
   'streaming.ended.local_network_denied':
-    "LobeHub can't reach your local network. If it's already on in System Settings → Privacy & Security → Local Network, restart LobeHub. Otherwise, turn it on there first.",
+    "smai.ai can't reach your local network. If it's already on in System Settings → Privacy & Security → Local Network, restart smai.ai. Otherwise, turn it on there first.",
   'streaming.ended.not_personal': 'Only your own devices can be viewed',
   'streaming.ended.peer_closed': 'The remote computer ended the session',
   'streaming.ended.peer_local_network_denied':
-    "LobeHub on {{name}} can't reach the local network. Restart LobeHub on that Mac. If that doesn't help, turn it on there in System Settings → Privacy & Security → Local Network.",
+    "smai.ai on {{name}} can't reach the local network. Restart smai.ai on that Mac. If that doesn't help, turn it on there in System Settings → Privacy & Security → Local Network.",
   'streaming.ended.publisher_failed':
-    "Streaming couldn't start on {{name}}. Restart LobeHub there and try again.",
+    "Streaming couldn't start on {{name}}. Restart smai.ai there and try again.",
   'streaming.ended.publishing_unavailable':
-    "{{name}} can't be viewed yet. If it's a Windows PC, turn on remote control there: LobeHub › Settings › Devices › This computer.",
+    "{{name}} can't be viewed yet. If it's a Windows PC, turn on remote control there: smai.ai › Settings › Devices › This computer.",
   'streaming.ended.rejected': '{{name}} turned the session down',
   'streaming.ended.relay_unavailable':
     "These two devices can't connect directly, and this month's relayed connections are used up. Put both on the same network, or upgrade your plan for more.",
@@ -171,37 +171,37 @@ export default {
   'streaming.ended.remote_control_declined':
     "Remote control wasn't turned on at {{name}}: someone there said no, or Windows didn't allow it.",
   'streaming.ended.remote_control_failed':
-    "Remote control couldn't be turned on at {{name}}. Turn it on there in LobeHub › Settings › Devices › This computer.",
+    "Remote control couldn't be turned on at {{name}}. Turn it on there in smai.ai › Settings › Devices › This computer.",
   'streaming.ended.remote_control_off':
-    '{{name}} has not turned on remote control. On that PC, open LobeHub › Settings › Devices › This computer and turn on "Allow remote control of this PC".',
+    '{{name}} has not turned on remote control. On that PC, open smai.ai › Settings › Devices › This computer and turn on "Allow remote control of this PC".',
   'streaming.ended.remote_control_other_account':
-    'Remote control on {{name}} was turned on for another LobeHub account. On that PC, sign in to this account and turn it on again.',
+    'Remote control on {{name}} was turned on for another smai.ai account. On that PC, sign in to this account and turn it on again.',
   'streaming.ended.remote_control_other_user':
     'Someone else is signed in to Windows on {{name}}. Remote control works for the Windows user who turned it on.',
   'streaming.ended.remote_control_outdated':
-    'Remote control on {{name}} is updating to match LobeHub. Try again in a minute.',
+    'Remote control on {{name}} is updating to match smai.ai. Try again in a minute.',
   'streaming.ended.remote_control_unreachable':
-    "Remote control is on but {{name}} isn't answering. Restart LobeHub on that PC, then try again.",
+    "Remote control is on but {{name}} isn't answering. Restart smai.ai on that PC, then try again.",
   'streaming.ended.replaced': 'A newer session replaced this one',
   'streaming.ended.self': 'This is the computer you are using',
   'streaming.ended.signed_out': 'You signed out',
   'streaming.ended.target_cannot_stream':
-    'This device cannot be viewed remotely. Update LobeHub on that computer.',
+    'This device cannot be viewed remotely. Update smai.ai on that computer.',
   'streaming.ended.target_offline': 'The remote computer is offline',
   'streaming.ended.title': 'Remote view ended',
   'streaming.ended.unknown': 'The session ended',
   'streaming.ended.viewer_closed': 'Closed',
   'streaming.ended.viewer_failed':
-    "Remote view couldn't start on this Mac. Restart LobeHub and try again.",
+    "Remote view couldn't start on this Mac. Restart smai.ai and try again.",
   'streaming.error.adb_missing':
     'That computer has no adb. Install Android Platform Tools there to stream a phone.',
   'streaming.error.audio_unavailable': 'Sound is unavailable',
   'streaming.error.boot_failed': 'The Simulator could not boot',
   'streaming.error.consent_denied': 'Viewing the desktop was not allowed on the remote computer',
   'streaming.error.input_unavailable':
-    'You can watch but not control. LobeHub needs permission to control that Mac; a guide is now open on it.',
+    'You can watch but not control. smai.ai needs permission to control that Mac; a guide is now open on it.',
   'streaming.error.screen_recording_denied':
-    'That Mac has not given LobeHub Screen Recording permission. System Settings is now open on it.',
+    'That Mac has not given smai.ai Screen Recording permission. System Settings is now open on it.',
   'streaming.error.source_stopped': 'What you were viewing has stopped',
   'streaming.error.source_unavailable': 'This is no longer available on the remote computer',
   'streaming.error.unknown': 'Something went wrong',
@@ -222,12 +222,12 @@ export default {
   'streaming.files.dropUnsupported': "{{name}} can't receive files yet",
   'streaming.files.failed.cancelled': 'Cancelled',
   'streaming.files.failed.downloads_denied':
-    "LobeHub on {{name}} can't save to Downloads. Allow it on that Mac in System Settings → Privacy & Security → Files & Folders.",
-  'streaming.files.failed.downloads_deniedPc': "LobeHub on {{name}} couldn't save to Downloads.",
+    "smai.ai on {{name}} can't save to Downloads. Allow it on that Mac in System Settings → Privacy & Security → Files & Folders.",
+  'streaming.files.failed.downloads_deniedPc': "smai.ai on {{name}} couldn't save to Downloads.",
   'streaming.files.failed.ended': 'The view ended before this file was sent',
   'streaming.files.failed.folder': "Folders can't be sent yet. Compress it and send the archive.",
   'streaming.files.failed.not_allowed': 'Open the desktop first, then send the file again',
-  'streaming.files.failed.outdated': 'Update LobeHub on {{name}} to receive files',
+  'streaming.files.failed.outdated': 'Update smai.ai on {{name}} to receive files',
   'streaming.files.failed.too_large_for_relay':
     'Over a relayed connection, files can be up to {{message}}. Put both devices on the same network to send it.',
   'streaming.files.failed.unreadable': "This file couldn't be read",
@@ -261,7 +261,7 @@ export default {
   'streaming.hostPermissions.screen.detail': 'Required · lets your other devices see this screen',
   'streaming.hostPermissions.screen.title': 'Screen Recording',
   'streaming.hostPermissions.subtitle':
-    'Allow each one once. It shows as Allowed here as soon as you do; LobeHub does not need to restart.',
+    'Allow each one once. It shows as Allowed here as soon as you do; smai.ai does not need to restart.',
   'streaming.hostPermissions.title': 'Remote view on this Mac',
   'streaming.hostPermissions.unavailable': 'Native streaming is not running on this Mac.',
   'streaming.keyboard.commandAsCtrl': 'Ctrl',
@@ -279,20 +279,20 @@ export default {
   'streaming.keys.volumeDown': 'Volume down',
   'streaming.keys.volumeUp': 'Volume up',
   'streaming.localNetwork.openSettings': 'Open System Settings',
-  'streaming.localNetwork.restart': 'Restart LobeHub',
+  'streaming.localNetwork.restart': 'Restart smai.ai',
   'streaming.localNetwork.restartConfirm.content':
-    'LobeHub quits and opens again. Agent runs, terminals and remote views running in it stop.',
+    'smai.ai quits and opens again. Agent runs, terminals and remote views running in it stop.',
   'streaming.localNetwork.restartConfirm.ok': 'Restart',
-  'streaming.localNetwork.restartConfirm.title': 'Restart LobeHub?',
-  'streaming.localNetwork.restartPeer': 'Restart LobeHub on {{name}}',
+  'streaming.localNetwork.restartConfirm.title': 'Restart smai.ai?',
+  'streaming.localNetwork.restartPeer': 'Restart smai.ai on {{name}}',
   'streaming.localNetwork.restartPeerConfirm.content':
-    'LobeHub on {{name}} quits and opens again. Agent runs, terminals and remote views running in it stop.',
-  'streaming.localNetwork.restartPeerConfirm.title': 'Restart LobeHub on {{name}}?',
-  'streaming.localNetwork.restartPeerFailed': "Couldn't restart LobeHub on {{name}}: {{message}}",
+    'smai.ai on {{name}} quits and opens again. Agent runs, terminals and remote views running in it stop.',
+  'streaming.localNetwork.restartPeerConfirm.title': 'Restart smai.ai on {{name}}?',
+  'streaming.localNetwork.restartPeerFailed': "Couldn't restart smai.ai on {{name}}: {{message}}",
   'streaming.localNetwork.restartPeerSent':
-    'LobeHub on {{name}} is restarting. Try again in a moment.',
+    'smai.ai on {{name}} is restarting. Try again in a moment.',
   'streaming.localNetwork.restartPeerUnsupported':
-    'LobeHub on {{name}} is too old to restart from here. Restart it on that computer.',
+    'smai.ai on {{name}} is too old to restart from here. Restart it on that computer.',
   'streaming.menu.about': 'About {{name}}',
   'streaming.menu.bringAllToFront': 'Bring All to Front',
   'streaming.menu.edit': 'Edit',
@@ -312,7 +312,7 @@ export default {
   'streaming.portal.title': '{{name}} · Simulator',
   'streaming.quality.auto': 'Automatic',
   'streaming.quality.maxBitrate': 'Maximum bitrate',
-  'streaming.quality.outdated': 'Update LobeHub on {{name}} to change the picture quality',
+  'streaming.quality.outdated': 'Update smai.ai on {{name}} to change the picture quality',
   'streaming.quality.resolution': 'Resolution',
   'streaming.quality.scale': 'Pixel density',
   'streaming.quality.scaleSharp': 'Sharp (2×)',
@@ -331,20 +331,20 @@ export default {
   'streaming.remoteControl.dialog.intro':
     'Once it is on, you can view and operate this PC from your other devices, a Mac for example:',
   'streaming.remoteControl.dialog.service':
-    'For this, LobeHub installs the "remote control service". It runs in the background with system rights and only lets in devices you allowed. You can turn it off here at any time.',
+    'For this, smai.ai installs the "remote control service". It runs in the background with system rights and only lets in devices you allowed. You can turn it off here at any time.',
   'streaming.remoteControl.dialog.uacAdmin':
-    'After you click Continue, Windows shows a window like this one. It says "Unknown publisher" because LobeHub for Windows is not digitally signed yet. That is expected: click "Yes".',
+    'After you click Continue, Windows shows a window like this one. It says "Unknown publisher" because smai.ai for Windows is not digitally signed yet. That is expected: click "Yes".',
   'streaming.remoteControl.dialog.uacStandard':
-    'After you click Continue, Windows asks for an administrator\'s password in a window like this one. It says "Unknown publisher" because LobeHub for Windows is not digitally signed yet. That is expected.',
+    'After you click Continue, Windows asks for an administrator\'s password in a window like this one. It says "Unknown publisher" because smai.ai for Windows is not digitally signed yet. That is expected.',
   'streaming.remoteControl.failed':
-    'Could not turn on remote control. Try again, or restart LobeHub.',
+    'Could not turn on remote control. Try again, or restart smai.ai.',
   'streaming.remoteControl.issue.otherAccount':
-    'Turned on for another LobeHub account. Turn it off and on again to use it with this one.',
+    'Turned on for another smai.ai account. Turn it off and on again to use it with this one.',
   'streaming.remoteControl.issue.otherUser':
     'Another Windows user is signed in at this PC, so it cannot be controlled remotely right now.',
   'streaming.remoteControl.issue.outdated':
-    'The remote control service is updating to match LobeHub. If this stays, update LobeHub to the latest version.',
-  'streaming.remoteControl.notSignedIn': 'Sign in to LobeHub first, then turn on remote control.',
+    'The remote control service is updating to match smai.ai. If this stays, update smai.ai to the latest version.',
+  'streaming.remoteControl.notSignedIn': 'Sign in to smai.ai first, then turn on remote control.',
   'streaming.remoteControl.otherUser':
     '{{name}} is signed in to another Windows user right now, so it cannot be controlled remotely.',
   'streaming.remoteControl.retry': 'Try again',
@@ -360,7 +360,7 @@ export default {
     'For safety, remote control has to be turned on once at that computer itself. At {{name}}:',
   'streaming.remoteControlGuide.ok': 'Got it',
   'streaming.remoteControlGuide.outro': 'Once it is on, come back here to view and operate it.',
-  'streaming.remoteControlGuide.step1': 'Open LobeHub and go to Settings › Devices › This computer',
+  'streaming.remoteControlGuide.step1': 'Open smai.ai and go to Settings › Devices › This computer',
   'streaming.remoteControlGuide.step2': 'Turn on "Allow remote control of this PC"',
   'streaming.remoteControlGuide.step3': 'When Windows asks whether to allow it, click "Yes"',
   'streaming.remoteControlGuide.title': '{{name}} has not turned on remote control',
@@ -445,7 +445,7 @@ export default {
   'streaming.status.waitingPicture': 'Waiting for the picture…',
   'streaming.systemKeys.allow': 'Allow',
   'streaming.systemKeys.desc':
-    'Allow LobeHub to use Input Monitoring and Accessibility so every shortcut, ⌘Tab and ⌘Space included, goes to {{name}}. LobeHub may need a restart afterwards.',
+    'Allow smai.ai to use Input Monitoring and Accessibility so every shortcut, ⌘Tab and ⌘Space included, goes to {{name}}. smai.ai may need a restart afterwards.',
   'streaming.systemKeys.dismiss': 'Dismiss',
   'streaming.systemKeys.title': '⌘Tab and ⌘Space still act on this Mac',
   'streaming.unattended.desc':
@@ -458,7 +458,7 @@ export default {
   'streaming.unattended.title': 'Devices that view this Mac without asking',
   'streaming.unattended.titlePc': 'Devices that view this PC without asking',
   'streaming.unlock.notAllowed':
-    'This Mac can’t be unlocked from here. Allow viewing its desktop, and allow LobeHub under Privacy & Security → Accessibility on that Mac.',
+    'This Mac can’t be unlocked from here. Allow viewing its desktop, and allow smai.ai under Privacy & Security → Accessibility on that Mac.',
   'streaming.unlock.placeholder': 'Login password of {{name}}',
   'streaming.unlock.remember': 'Remember in Vault',
   'streaming.unlock.saveFailed': 'Unlocked, but the password couldn’t be saved to Vault',
@@ -474,13 +474,13 @@ export default {
     "An app you pop out gets its own Dock icon and shows up in ⌘Tab and Spotlight. They're kept in Applications › LobeHub Remote in your home folder.",
   'streaming.welcome.apps.title': "Use its apps like this Mac's own",
   'streaming.welcome.keys.detail':
-    '⌘Tab, ⌘Space and every other shortcut you press in the picture go there. The first time, allow LobeHub to use Input Monitoring.',
+    '⌘Tab, ⌘Space and every other shortcut you press in the picture go there. The first time, allow smai.ai to use Input Monitoring.',
   'streaming.welcome.keys.title': 'Shortcuts go to {{name}}',
   'streaming.welcome.pcFiles.detail':
     "Drop files onto the picture: they're saved to Downloads on {{name}} and dropped into the window you let go over.",
   'streaming.welcome.pcFiles.title': 'Drag files in',
   'streaming.welcome.pcKeys.detail':
-    '⌘C, ⌘V and other ⌘ shortcuts arrive as Ctrl, ⌘Tab switches its apps and ⌘Space opens Start. To send the Windows key instead, pick it under the keyboard button in the toolbar. The first time, allow LobeHub to use Input Monitoring.',
+    '⌘C, ⌘V and other ⌘ shortcuts arrive as Ctrl, ⌘Tab switches its apps and ⌘Space opens Start. To send the Windows key instead, pick it under the keyboard button in the toolbar. The first time, allow smai.ai to use Input Monitoring.',
   'streaming.welcome.pcKeys.title': 'Mac shortcuts work on {{name}}',
   'streaming.welcome.pcRdp.detail':
     'The bolt beside Fit in the toolbar switches to Remote Desktop: sharper text and smoother scrolling. You sign in to Windows, and the PC locks while you use it.',
@@ -695,7 +695,7 @@ export default {
   // Branch picked for a new topic, switched or forked on send.
   'workingDirectory.branchCheckedOutHere': 'Checked out here',
   'workingDirectory.deviceOutdated':
-    'The LobeHub app or lh CLI on this device is too old for this. Update it and try again.',
+    'The smai.ai app or lh CLI on this device is too old for this. Update it and try again.',
   'workingDirectory.drive.pickFailedRetry':
     "Couldn't switch to this folder. Check your network and try again.",
   'workingDirectory.occupiedBranchConfirm': 'Create branch and send',

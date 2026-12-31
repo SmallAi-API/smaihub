@@ -366,13 +366,13 @@ export default {
     'WebSocket mode provides real-time event delivery and automatic reconnection without needing a callback URL. To migrate, create a new bot on QQ Open Platform without configuring a callback URL, then switch the Connection Mode to WebSocket under Connection options on the Connect tab.',
   'channel.webhook.botId': 'Bot ID',
   'channel.webhook.botIdHint':
-    'A name for this bot, unique across LobeHub. It is part of the inbound URL and is sent back as `botId` in every callback.',
+    'A name for this bot, unique across smai.ai. It is part of the inbound URL and is sent back as `botId` in every callback.',
   'channel.webhook.botIdPlaceholder': 'e.g. support-bot',
   'channel.webhook.botIdInvalid':
     'Use 3–64 letters, digits, "-" or "_", starting with a letter or digit (not a UUID).',
   'channel.webhook.callbackUrl': 'Callback URL',
   'channel.webhook.callbackUrlHint':
-    "Where LobeHub POSTs the agent's replies. It must be publicly reachable; private and internal addresses are refused.",
+    "Where smai.ai POSTs the agent's replies. It must be publicly reachable; private and internal addresses are refused.",
   'channel.webhook.callbackUrlInvalid': 'Enter an http:// or https:// URL.',
   'channel.webhook.signingSecret': 'Signing Secret',
   'channel.webhook.signingSecretHint':

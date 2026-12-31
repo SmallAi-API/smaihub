@@ -793,8 +793,6 @@
   "share.entry": "分享此代理",
   "share.settings.modelRestriction.description": "要選擇來自其他提供者的模型，請先關閉共享。",
   "share.settings.modelRestriction.title": "已啟用分享：模型僅限使用 smai.ai 供應商提供的模型",
-  "share.visitor.upload.creatorStorageBlocked": "此代理的上傳空間已滿。請要求建立者釋放空間或提高上限。",
-  "share.visitor.upload.fileTooLarge": "檔案必須小於 {{max}}。",
   "transfer.button": "移動",
   "transfer.confirm.botChannels": "移動後，機器人連接可能需要刷新",
   "transfer.confirm.chatGroups": "多代理群組關聯將被移除",

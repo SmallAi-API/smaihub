@@ -324,7 +324,7 @@ export default {
   'acceptance.local.saved': 'Saved {{file}}. Tell your agent you have finished reviewing.',
   'acceptance.local.share': 'Share',
   'acceptance.local.shareHint':
-    'Comments, mentions and a shareable link need LobeHub. Ask your agent to publish this acceptance, or run:',
+    'Comments, mentions and a shareable link need smai.ai. Ask your agent to publish this acceptance, or run:',
   'acceptance.local.shareTitle': 'Review with your team',
   'acceptance.local.unsaved': '{{count}} unsaved review(s)',
   'acceptance.comments.title': 'Discussion',
@@ -821,7 +821,7 @@ export default {
   'acceptance.workspace.onboarding.enable.description': 'Run this from your project root.',
   'acceptance.workspace.onboarding.enable.title': 'Enable Acceptance',
   'acceptance.workspace.onboarding.install.description': 'Install the CLI once on this device.',
-  'acceptance.workspace.onboarding.install.title': 'Install the LobeHub CLI',
+  'acceptance.workspace.onboarding.install.title': 'Install the smai.ai CLI',
   'acceptance.workspace.onboarding.installSection': 'Install Acceptance',
   'acceptance.workspace.onboarding.manual.description':
     'Run both commands yourself from the project root.',

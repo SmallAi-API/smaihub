@@ -90,7 +90,7 @@ export default {
   PermissionDenied:
     'Sorry, you do not have permission to access this service. Please check if your key has the necessary access rights.',
   UnsupportedClient:
-    '{{provider}} only accepts requests from certain client apps, so LobeHub cannot use this channel. Please switch to another provider or key.',
+    '{{provider}} only accepts requests from certain client apps, so smai.ai cannot use this channel. Please switch to another provider or key.',
   ProviderBaseURLBlocked:
     'The {{provider}} endpoint points to a private or local network address, which the server is not allowed to reach for security reasons. This address only works from your own device — use a publicly reachable endpoint instead.',
   ProviderBizError:

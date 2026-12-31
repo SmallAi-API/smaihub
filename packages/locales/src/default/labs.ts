@@ -23,7 +23,7 @@ export default {
     'Show two desktop tabs side by side, with independent navigation and a resizable divider.',
   'features.desktopSplitView.title': 'Split tab view',
   'features.deviceStreaming.desc':
-    "View and control another of your computers from here: its desktop, or a Mac's iOS Simulator beside the conversation. That computer needs LobeHub Desktop signed in to the same account.",
+    "View and control another of your computers from here: its desktop, or a Mac's iOS Simulator beside the conversation. That computer needs smai.ai Desktop signed in to the same account.",
   'features.deviceStreaming.title': 'Remote view',
   'features.harnessSettings.desc':
     'Show the engine settings of agents and topics. Hiding them changes nothing for agents and topics that already use the new engine.',
@@ -48,7 +48,7 @@ export default {
     'This runs model calls in the background and uses additional quota. Each nightly review covers up to 50 conversations.',
   'features.selfLearning.title': 'Self-evolving',
   'features.topicBugReport.desc':
-    'Adds Report bug to the topic menu. Send the topic’s IDs, your app environment, and optional attachments to the LobeHub support team.',
+    'Adds Report bug to the topic menu. Send the topic’s IDs, your app environment, and optional attachments to the smai.ai support team.',
   'features.topicBugReport.title': 'Report bug',
   'group.desktop': 'Desktop',
   'group.general': 'General',

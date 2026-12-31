@@ -141,7 +141,7 @@ export default {
   'response.AgentConcurrencyLimitExceeded':
     'Too many agent tasks are running at once. Try again when one finishes.',
   'response.InsufficientBudgetForAgentRunFee':
-    'Not enough credits for the agent run fee. Running agents in LobeHub’s cloud carries a run fee per task, including when you use your own API key or CLI account. Top up or upgrade your plan, then try again.',
+    'Not enough credits for the agent run fee. Running agents in smai.ai’s cloud carries a run fee per task, including when you use your own API key or CLI account. Top up or upgrade your plan, then try again.',
   'response.InsufficientBudgetForModel':
     'Your remaining balance is insufficient for this model. Please top up, upgrade your plan, or try a less expensive model.',
   'response.GoogleAIBlockReason.BLOCKLIST':
@@ -224,7 +224,7 @@ export default {
   'response.DeviceBindingStale':
     'The device this agent is bound to is no longer registered. Reconnect it, or choose another device for this agent.',
   'response.DeviceClientUnsupported':
-    'The device is online, but no LobeHub client on it can run this agent. Open or update the LobeHub desktop app on that device, then try again.',
+    'The device is online, but no smai.ai client on it can run this agent. Open or update the smai.ai desktop app on that device, then try again.',
   'response.DeviceGatewayError':
     'The device connection service ran into an error. Check whether this run has already started before trying again.',
   'response.DeviceGatewayRateLimited':
@@ -236,7 +236,7 @@ export default {
   'response.DeviceNotBound':
     'This agent has no device to run on. Choose a device for it, then try again.',
   'response.DeviceOffline':
-    "The device this agent runs on is offline, so this run didn't start. Open the LobeHub desktop app on that device, then try again.",
+    "The device this agent runs on is offline, so this run didn't start. Open the smai.ai desktop app on that device, then try again.",
   'response.ManagedDeviceConcurrencyLimitExceeded':
     "Your plan is already running as many cloud devices as it can, so this one didn't start. Let another one go to sleep, then try again.",
   'response.ManagedDeviceFundsExhausted':
@@ -247,7 +247,7 @@ export default {
     "Couldn't connect to the cloud device, so this run didn't start. This is a problem on our side. Try again in a moment.",
   'response.ManagedDeviceWakeFailed':
     "The cloud device didn't start, so this run didn't start either. This is a problem on our side. Try again in a moment.",
-  'response.OnboardingRequired': 'Finish setting up your account to use LobeHub models.',
+  'response.OnboardingRequired': 'Finish setting up your account to use smai.ai models.',
   'response.PlanModelNotIncluded':
     "Your current plan doesn't include this model. Upgrade your plan or switch to another model to continue.",
   'response.UsageSecurityBlocked':

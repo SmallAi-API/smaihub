@@ -283,12 +283,12 @@ export default {
   'messenger.linq.code.label': 'Your one-time link code',
   'messenger.linq.code.sendTo': 'Text it to {{number}}',
   'messenger.linq.code.tip':
-    'Scan the QR code with your phone camera or tap Open in Messages on your phone, then send the prefilled message. The number is shared — LobeHub recognizes you by the phone you text from. The code works once.',
+    'Scan the QR code with your phone camera or tap Open in Messages on your phone, then send the prefilled message. The number is shared — smai.ai recognizes you by the phone you text from. The code works once.',
   'messenger.linq.code.waiting': 'Waiting for your message…',
   'messenger.linq.connectCta': 'Get link code',
   'messenger.linq.connected': 'iMessage connected.',
   'messenger.linq.error.alreadyLinkedToOther':
-    'This phone number is already connected to another LobeHub account.',
+    'This phone number is already connected to another smai.ai account.',
   'messenger.linq.error.codeUnavailable': 'Could not create a link code. Please try again.',
   'messenger.linq.error.pollFailed':
     'Could not check the link status. Please generate a new code and try again.',
@@ -298,7 +298,7 @@ export default {
   'messenger.linq.retry': 'Get a new code',
   'messenger.linq.setupTitle': 'Connect iMessage',
   'messenger.list.linq.description':
-    'Text your LobeHub agents from iMessage or SMS — no app to install, and /agents switches agents.',
+    'Text your smai.ai agents from iMessage or SMS — no app to install, and /agents switches agents.',
   'messenger.unlinkConfirmLinq':
     'Messages from this phone number will no longer reach your agents. You can reconnect any time with a new link code.',
   'messenger.linq.code.expiresAt': 'Valid until {{time}}',

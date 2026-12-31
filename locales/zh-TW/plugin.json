@@ -40,6 +40,7 @@
   "builtins.builtin-agent-builder.render.updatePrompt.unchanged": "系統提示詞未變更",
   "builtins.builtin-agent-builder.title": "智能體建構專家",
   "builtins.builtin-artboard.apiName.askArtboardQuestion": "在畫板上提問",
+  "builtins.builtin-artboard.apiName.checkArtboard": "檢查畫板",
   "builtins.builtin-artboard.apiName.createArtboard": "建立畫板",
   "builtins.builtin-artboard.apiName.listArtboardComments": "讀取畫板留言",
   "builtins.builtin-artboard.apiName.listArtboards": "列出畫板",

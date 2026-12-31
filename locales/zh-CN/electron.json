@@ -158,7 +158,7 @@
   "remoteServer.statusConnected": "已连接",
   "remoteServer.statusDisconnected": "未连接",
   "remoteServer.urlRequired": "请输入服务器地址",
-  "startupUpdate.applying": "正在重新打开 LobeHub…",
+  "startupUpdate.applying": "正在重新打开 smai.ai…",
   "startupUpdate.checking": "正在检查更新…",
   "startupUpdate.downloading": "正在下载更新",
   "startupUpdate.error": "暂时无法完成更新",

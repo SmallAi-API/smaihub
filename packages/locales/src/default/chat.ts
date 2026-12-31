@@ -505,7 +505,7 @@ export default {
   'clearCurrentMessages': 'Clear current conversation messages',
   'codexLogin.modal.close': 'Done',
   'codexLogin.modal.desc':
-    'Open the OpenAI page, sign in to ChatGPT and enter this code. LobeHub keeps the login encrypted and uses it whenever you run Codex in the cloud sandbox or on a cloud machine. Other workspace members cannot use it.',
+    'Open the OpenAI page, sign in to ChatGPT and enter this code. smai.ai keeps the login encrypted and uses it whenever you run Codex in the cloud sandbox or on a cloud machine. Other workspace members cannot use it.',
   'codexLogin.modal.done': 'Signed in to Codex',
   'codexLogin.modal.doneAs': 'Signed in to Codex as {{account}}',
   'codexLogin.modal.enableHint':
@@ -521,7 +521,7 @@ export default {
   'codexLogin.notice.signedOut.desc':
     'Sign in once to use it in the cloud sandbox and on all your cloud machines.',
   'codexLogin.notice.signedOut.title': 'Codex is not signed in',
-  'codexLogin.notice.updateRequired.desc': 'Update the LobeHub client on it first.',
+  'codexLogin.notice.updateRequired.desc': 'Update the smai.ai client on it first.',
   'codexLogin.notice.updateRequired.title': 'This cloud machine cannot use your Codex login yet',
   'codexLogin.row.expired': '{{account}} · login expired',
   'codexLogin.row.signedOut':
@@ -536,7 +536,7 @@ export default {
   'codexLogin.signOut.menu': 'Sign out of the cloud login',
   'codexLogin.signOut.title': 'Sign out of Codex?',
   'codexLogin.status.desc':
-    'LobeHub keeps this login. You run Codex with it in the cloud sandbox and on all your cloud machines; other members cannot use it.',
+    'smai.ai keeps this login. You run Codex with it in the cloud sandbox and on all your cloud machines; other members cannot use it.',
   'codexLogin.status.expired': 'Expired',
   'codexLogin.status.signedIn': 'Signed in',
   'compressedHistory': 'Compressed history',
@@ -1239,11 +1239,11 @@ export default {
   'input.agentRunFeeUnfunded.free.descOwnKey':
     'Resets on {{date}}. Upgrade to {{plan}} for model usage and more agent runs, or choose {{basic}} ({{price}}/month) if you only use your own API key.',
   'input.agentRunFeeUnfunded.free.descOwnKeyNoReset':
-    'Besides your API key, running agents in LobeHub’s cloud carries a run fee of {{fee}} per task. {{basic}} ({{price}}/month) includes a monthly run fee allowance, and {{plan}} also includes LobeHub-hosted models.',
+    'Besides your API key, running agents in smai.ai’s cloud carries a run fee of {{fee}} per task. {{basic}} ({{price}}/month) includes a monthly run fee allowance, and {{plan}} also includes smai.ai-hosted models.',
   'input.agentRunFeeUnfunded.free.title': 'Upgrade to keep running agents',
   'input.agentRunFeeUnfunded.free.upgrade': 'Upgrade plan',
   'input.agentRunFeeUnfunded.ownKey.desc':
-    'Besides your API key, running agents in LobeHub’s cloud carries a run fee of {{fee}} per task, and your credits can’t cover it right now.',
+    'Besides your API key, running agents in smai.ai’s cloud carries a run fee of {{fee}} per task, and your credits can’t cover it right now.',
   'input.agentRunFeeUnfunded.title': 'Not enough credits for the agent run fee',
   'input.agentRunFeeUnfunded.titleSwitchToAuto':
     'Usage is used up. Switch to Auto model to continue',
@@ -2028,7 +2028,7 @@ export default {
   'connectAgent.create.doneTitleMany': '{{total}} agents connected',
   'connectAgent.create.syncHistory': 'Sync chat history',
   'connectAgent.create.syncHistoryHint':
-    'Bring earlier local sessions into LobeHub as topics you can continue',
+    'Bring earlier local sessions into smai.ai as topics you can continue',
   'connectAgent.create.syncHistoryNone': 'No local history to sync',
   'connectAgent.create.syncHistoryResult': 'Synced {{sessions}} sessions · {{messages}} messages',
   'connectAgent.create.syncHistoryFailed': ', {{count}} failed',
@@ -2058,7 +2058,7 @@ export default {
   // Connect agent device guard banner
   'platformAgent.deviceGuard.deviceOffline.title': '{{name}} is offline',
   'platformAgent.deviceGuard.deviceOffline.desc':
-    'Open LobeHub on that device, or run lh connect there to reconnect.',
+    'Open smai.ai on that device, or run lh connect there to reconnect.',
   'platformAgent.deviceGuard.platformUnavailable.title': "{{name}} isn't installed on {{device}}",
   'platformAgent.deviceGuard.platformUnavailable.desc':
     'Install it there and check again, or change the device.',
@@ -4652,7 +4652,7 @@ export default {
   'workingPanel.overview.pr.autoFix.disableFailed': "Couldn't turn off auto-fix for {{name}}",
   'workingPanel.overview.pr.autoFix.enableFailed': "Couldn't turn on auto-fix for {{name}}",
   'workingPanel.overview.pr.autoFix.noApp':
-    'Install the LobeHub GitHub App on this repository to use auto-fix',
+    'Install the smai.ai GitHub App on this repository to use auto-fix',
   'workingPanel.overview.pr.autoFix.openOwner': 'Go to that topic',
   'workingPanel.overview.pr.autoFix.otherTopic': 'Notifies the agent in the topic "{{title}}"',
   'workingPanel.overview.pr.autoFix.otherTopicHidden': 'Notifies the agent in another topic',

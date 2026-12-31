@@ -32,6 +32,7 @@
   "codemirror.theme": "主題",
   "codemirror.useTabs": "使用定位字元",
   "confirm": "確認",
+  "documentFrontmatter.title": "元數據",
   "file.error": "錯誤：{{message}}",
   "file.preparing": "準備上傳中…",
   "file.processing": "檔案處理中…",

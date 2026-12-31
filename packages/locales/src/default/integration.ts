@@ -49,10 +49,10 @@ export default {
   'github.installResult.error.installation_not_yours':
     'The GitHub account you authorized cannot access this installation.',
   'github.installResult.error.installation_taken':
-    'This installation is already connected to another LobeHub account or workspace.',
+    'This installation is already connected to another smai.ai account or workspace.',
   'github.installResult.error.missing_installation': 'GitHub did not report an installation.',
   'github.installResult.error.session_mismatch':
-    'This connection was started by a different LobeHub account. Sign in with that account, or start again from Connect account.',
+    'This connection was started by a different smai.ai account. Sign in with that account, or start again from Connect account.',
   'github.installResult.error.unknown': 'Connecting GitHub failed ({{code}}).',
   'github.installResult.error.workspace_forbidden':
     'Only workspace members can connect GitHub here.',
@@ -67,7 +67,7 @@ export default {
   'github.connectorPage.description':
     'Connect your account to give agents GitHub tools. Install the app to sync pull requests, CI results and reviews.',
   'github.repositoryAccess.description':
-    'Install the LobeHub app to sync pull request activity and use repositories in projects and environments.',
+    'Install the smai.ai app to sync pull request activity and use repositories in projects and environments.',
   'github.repositoryAccess.title': 'Repository access',
   'linear.connections.connect': 'Connect workspace',
   'linear.connections.connectedAs': 'Connected as {{name}} · {{date}}',
@@ -80,7 +80,7 @@ export default {
   'linear.connections.title': 'Connections',
   'linear.disconnect.confirm': 'Disconnect',
   'linear.disconnect.content':
-    'Disconnect {{account}}? LobeHub will no longer have access to this Linear workspace.',
+    'Disconnect {{account}}? smai.ai will no longer have access to this Linear workspace.',
   'linear.disconnect.failed': 'Could not disconnect. Please try again.',
   'linear.disconnect.success': 'Linear disconnected',
   'linear.disconnect.title': 'Disconnect Linear',
@@ -94,7 +94,7 @@ export default {
     'The connection request expired. Please start again from Connect workspace.',
   'linear.installResult.error.missing_code': 'Linear did not return an authorization code.',
   'linear.installResult.error.save_failed':
-    'Linear authorized the connection, but LobeHub could not save it. Please try connecting again.',
+    'Linear authorized the connection, but smai.ai could not save it. Please try connecting again.',
   'linear.installResult.error.unknown': 'Connecting Linear failed ({{code}}).',
   'linear.installResult.error.workspace_forbidden':
     'Only workspace members can connect Linear here.',
@@ -128,7 +128,7 @@ export default {
   'linear.sync.job.finished': 'Linear sync finished: {{result}}',
   'linear.sync.job.inProgress': 'Syncing…',
   'linear.sync.job.inProgressCreated': 'Syncing in the background · {{count}} created so far',
-  'linear.sync.job.keptLocalEdits': '{{count}} tasks were edited in LobeHub; your edits were kept.',
+  'linear.sync.job.keptLocalEdits': '{{count}} tasks were edited in smai.ai; your edits were kept.',
   'linear.sync.job.leave': 'Continue in background',
   'linear.sync.job.listTitle': 'Sync runs',
   'linear.sync.job.runningIssues': 'Syncing {{count}} issues…',

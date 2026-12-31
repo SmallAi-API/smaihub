@@ -65,7 +65,7 @@
   "StateStoreReadError": "此操作无法继续，因为会话状态不可用。请重新打开对话以继续；如果问题仍然存在，请联系支持人员。",
   "StreamChunkError": "解析流式请求的消息块时发生错误。请检查当前API接口是否符合标准规范，或联系您的API提供商以获取帮助。",
   "ToolCallIdEmbedsThoughtSignature": "您的中转服务将 Gemini 的思维签名嵌入了工具调用 ID，导致无法保存此次工具调用。重试无法解决此问题。如果使用 LiteLLM，请升级到 v1.109.0 或更高版本，并关闭 thought_signature_in_tool_call_id。如果使用其他中转服务，请向其提供商反馈此问题。",
-  "UnsupportedClient": "{{provider}} 仅接受来自特定客户端应用的请求，因此 LobeHub 无法使用此渠道。请更换提供商或密钥。",
+  "UnsupportedClient": "{{provider}} 仅接受来自特定客户端应用的请求，因此 smai.ai 无法使用此渠道。请更换提供商或密钥。",
   "UpstreamGatewayError": "上游网关或代理返回错误。请稍后重试；如果问题仍然存在，请检查您的代理/端点配置。",
   "UpstreamHttpError": "提供商返回了HTTP错误，但未提供进一步详细信息。请重试，或检查您的请求和模型配置。",
   "UpstreamMalformedResponse": "提供商返回了无法解析的格式错误响应。请重试；如果问题仍然存在，请尝试使用其他模型或提供商。",

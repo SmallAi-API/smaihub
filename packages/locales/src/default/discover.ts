@@ -170,15 +170,15 @@ export default {
   'marketplaceAgents.detail.message': 'Message',
   'marketplaceAgents.detail.notAdded': 'Not added',
   'marketplaceAgents.detail.noticeCommunity':
-    'Made by community member {{author}}, not reviewed by LobeHub. Once added, it can take actions for you.',
+    'Made by community member {{author}}, not reviewed by smai.ai. Once added, it can take actions for you.',
   'marketplaceAgents.detail.noticeVerified':
-    'Made by {{author}} and reviewed by LobeHub before listing. Once added, it can take actions for you.',
+    'Made by {{author}} and reviewed by smai.ai before listing. Once added, it can take actions for you.',
   'marketplaceAgents.detail.showAll': 'Show all',
   'marketplaceAgents.detail.showLess': 'Show less',
   'marketplaceAgents.detail.skills': 'Skills',
   'marketplaceAgents.detail.source': 'Source',
   'marketplaceAgents.detail.sourceCommunity': 'Community',
-  'marketplaceAgents.detail.sourceVerified': 'Reviewed by LobeHub',
+  'marketplaceAgents.detail.sourceVerified': 'Reviewed by smai.ai',
   'marketplaceAgents.detail.updatedAt': 'Updated',
   'marketplaceAgents.detail.version': 'Version',
   'marketplaceAgents.emptySearch': 'No matching agents',
@@ -441,7 +441,7 @@ export default {
   'mcp.details.localOnly.connectCli': 'Connect a computer with lh CLI',
 
   'mcp.details.localOnly.desc':
-    'This server runs as a program on your own computer, so the web app can’t install it. Install it in the LobeHub desktop app, or connect a computer with the lh CLI and add it there as a custom connector using the config below.',
+    'This server runs as a program on your own computer, so the web app can’t install it. Install it in the smai.ai desktop app, or connect a computer with the lh CLI and add it there as a custom connector using the config below.',
 
   'mcp.details.localOnly.downloadDesktop': 'Download desktop app',
 

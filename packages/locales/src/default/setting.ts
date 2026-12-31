@@ -16,7 +16,7 @@ export default {
   'connectorMarket.refresh': 'Refresh',
   'connectorMarket.search.placeholder': 'Search connectors',
   'connectorMarket.section.installed': 'Installed',
-  'connectorMarket.section.lobehub': 'LobeHub',
+  'connectorMarket.section.lobehub': 'smai.ai',
   'connectorMarket.section.showAll': 'Show all',
   'connectorMarket.section.showLess': 'Show less',
   'connectorMarket.source': 'Source',
@@ -804,7 +804,7 @@ export default {
   'heterogeneousStatus.command.placeholder': 'Command name or absolute path',
   'heterogeneousStatus.detecting': 'Detecting {{name}} CLI...',
   'heterogeneousStatus.entrypoint.description':
-    'LobeHub reports {{name}} as the launch source to Claude Code by default. You can turn this off to use Claude Code’s default for future runs.',
+    'smai.ai reports {{name}} as the launch source to Claude Code by default. You can turn this off to use Claude Code’s default for future runs.',
   'heterogeneousStatus.entrypoint.label': 'Launch source',
   'heterogeneousStatus.install.action': 'Install',
   'heterogeneousStatus.install.askOwner':
@@ -1279,7 +1279,7 @@ export default {
   'devices.lastSeen': 'Last connected {{time}}',
   'devices.managed.badge': 'Cloud',
   'devices.managed.badgeTooltip':
-    'A cloud machine that LobeHub runs for you. It sleeps when idle and wakes when an agent needs it.',
+    'A cloud machine that smai.ai runs for you. It sleeps when idle and wakes when an agent needs it.',
   'devices.managed.create.button': 'Create cloud machine',
   'devices.managed.create.class.label': 'Size',
   'devices.managed.create.class.notIncluded': 'Not in your plan',
@@ -1408,7 +1408,7 @@ export default {
     'The shell runs on the device and starts in your home directory. It closes when you leave this tab or the page.',
   'devices.terminal.offline': 'This device is offline',
   'devices.terminal.offlineDesc':
-    'Start LobeHub Desktop or run lh connect on the device, then come back to open a terminal.',
+    'Start smai.ai Desktop or run lh connect on the device, then come back to open a terminal.',
   'devices.terminal.reopen': 'Open a new shell',
   'devices.terminal.restart': 'Restart the shell',
   'devices.terminal.retry': 'Try again',
@@ -1420,7 +1420,7 @@ export default {
   'devices.terminal.title': 'Terminal',
   'devices.terminal.unsupported': 'This device cannot open a terminal yet',
   'devices.terminal.unsupportedDesc':
-    'Its LobeHub CLI or Desktop version is too old. Update the CLI (lh) or the desktop app on the device, then reconnect.',
+    'Its smai.ai CLI or Desktop version is too old. Update the CLI (lh) or the desktop app on the device, then reconnect.',
   'devices.terminal.wakeFailed': 'Could not wake this cloud device',
   'devices.terminal.wakeSlow': 'The cloud device is still starting',
   'devices.terminal.waking': 'Waking the cloud device…',
@@ -1889,7 +1889,7 @@ export default {
   'settingAgent.driver.externalPicker.scanFailedDetails': 'Details',
   'settingAgent.driver.externalPicker.scanning': 'Looking for external agents on this device…',
   'settingAgent.driver.externalPicker.title': 'Choose an external agent',
-  'settingAgent.driver.harness': 'LobeHub',
+  'settingAgent.driver.harness': 'smai.ai',
   'settingAgent.driver.brings.harness': 'You choose the model, tools, and instruction.',
   'settingAgent.driver.brings.hetero':
     'Brings its own model, tools and instruction; you set where it runs.',
@@ -2026,7 +2026,7 @@ export default {
   'settingAgent.documentRules.filter.any': 'All',
   'settingAgent.documentRules.filter.title': 'Filter by {{column}}',
   'settingAgent.documentRules.help.audience':
-    '“Owner only” documents work in LobeHub and in your direct messages with the IM bot. In group chats, or when someone else messages the bot, the agent cannot find or read them. The bot recognizes you by “Your Platform User ID” in its settings.',
+    '“Owner only” documents work in smai.ai and in your direct messages with the IM bot. In group chats, or when someone else messages the bot, the agent cannot find or read them. The bot recognizes you by “Your Platform User ID” in its settings.',
   'settingAgent.documentRules.help.mode':
     '“Always” puts the full text into every reply, which suits rules and decisions that must hold each time. “On demand” lists only the title, and the agent opens the document when it needs it. The length limit counts tokens; text past it is cut.',
   'settingAgent.documentRules.maxTokens.notApplicable': '—',
@@ -2171,16 +2171,16 @@ export default {
     'Packs the last 24 hours of logs with the app version and system details into one file. Attach it when you report a problem.',
   'settingAbout.diagnostics.bundle.title': 'Diagnostics package',
   'settingAbout.remoteDebugging.activeDesc':
-    'On: programs on this computer can control LobeHub through port {{port}}. Turn it off when you finish debugging.',
+    'On: programs on this computer can control smai.ai through port {{port}}. Turn it off when you finish debugging.',
   'settingAbout.remoteDebugging.confirm.content':
-    'After you restart LobeHub, programs on this computer can connect to port {{port}}, control LobeHub windows, and read your signed-in session and data. The port opens on every launch until you turn this off. Turn it on only while debugging.',
+    'After you restart smai.ai, programs on this computer can connect to port {{port}}, control smai.ai windows, and read your signed-in session and data. The port opens on every launch until you turn this off. Turn it on only while debugging.',
   'settingAbout.remoteDebugging.confirm.ok': 'Allow',
   'settingAbout.remoteDebugging.confirm.title': 'Allow remote debugging?',
   'settingAbout.remoteDebugging.desc':
-    'For developers troubleshooting LobeHub. When on, other programs on this computer can control LobeHub and read your signed-in session and data. Keep it off for everyday use.',
+    'For developers troubleshooting smai.ai. When on, other programs on this computer can control smai.ai and read your signed-in session and data. Keep it off for everyday use.',
   'settingAbout.remoteDebugging.launchOptionDesc':
     'Remote debugging was turned on by a launch option for this session.',
-  'settingAbout.remoteDebugging.restartToApply': 'Restart LobeHub to apply this change.',
+  'settingAbout.remoteDebugging.restartToApply': 'Restart smai.ai to apply this change.',
   'settingAbout.remoteDebugging.title': 'Remote debugging',
   'settingAppearance.appTray.desc':
     'Show the smai.ai icon in the system tray or macOS menu bar. Disabling it also removes tray menu access.',
@@ -2665,7 +2665,7 @@ export default {
   'skillStore.search': 'Search skills by name or keyword, press Enter to search…',
   'skillStore.tabs.community': 'Marketplace',
   'skillStore.tabs.custom': 'Custom',
-  'skillStore.tabs.lobehub': 'LobeHub',
+  'skillStore.tabs.lobehub': 'smai.ai',
   'skillStore.tabs.mcp': 'MCP',
   'skillStore.tabs.skills': 'Skills',
   'skillStore.title': 'Skill store',
@@ -5515,7 +5515,7 @@ When I am ___, I need ___
     'Manage connections to your desktop devices. List online devices, activate a device for remote operations, and check connection status.',
   'tools.builtins.lobe-remote-device.title': 'Remote device',
   'tools.builtins.builtin-skill-store.description':
-    'Browse and install agent skills from the LobeHub marketplace. Use this when you need extended capabilities or want to install a specific skill.',
+    'Browse and install agent skills from the smai.ai marketplace. Use this when you need extended capabilities or want to install a specific skill.',
   'tools.builtins.builtin-skill-store.title': 'Skill store',
   'tools.builtins.builtin-skills.description':
     "Activate and use reusable skill packages, and write this agent's own skills",
@@ -6444,13 +6444,13 @@ When I am ___, I need ___
   'automations.status.paused': 'Paused',
   'automations.error.auth': "The connector's authorization has expired.",
   'automations.error.connection_refused':
-    'The connector could not connect to LobeHub to deliver events.',
-  'automations.error.timeout': 'The connector timed out delivering events to LobeHub.',
-  'automations.error.tls_error': 'The connector could not open a secure connection to LobeHub.',
-  'automations.error.http_4xx': "LobeHub rejected the connector's deliveries.",
-  'automations.error.http_5xx': "LobeHub failed while receiving the connector's deliveries.",
+    'The connector could not connect to smai.ai to deliver events.',
+  'automations.error.timeout': 'The connector timed out delivering events to smai.ai.',
+  'automations.error.tls_error': 'The connector could not open a secure connection to smai.ai.',
+  'automations.error.http_4xx': "smai.ai rejected the connector's deliveries.",
+  'automations.error.http_5xx': "smai.ai failed while receiving the connector's deliveries.",
   'automations.error.challenge_failed':
-    "The connector could not verify LobeHub's callback address.",
+    "The connector could not verify smai.ai's callback address.",
   'automations.error.delivery_suspended':
     'The connector had paused delivery after repeated failures and has been asked to resume. This clears when the next event arrives.',
   'automations.error.wake_cap':
