@@ -34,23 +34,6 @@ describe('useShowLeftPanel', () => {
     expect(result.current).toBe(false);
   });
 
-  it.each(['/agent/santa-2026', '/lobe-team/agent/santa-2026/'])(
-    'uses the full window for %s and restores the ordinary agent sidebar on exit',
-    (path) => {
-      pathname = path;
-      const { result, rerender } = renderHook(() => useShowLeftPanel());
-      expect(result.current).toBe(false);
-      expect(useGlobalStore.getState().status.showLeftPanel).toBe(true);
-
-      pathname = '/agent/santa-2026-other';
-      rerender();
-      expect(result.current).toBe(true);
-      pathname = '/agent/santa-2026/docs';
-      rerender();
-      expect(result.current).toBe(true);
-    },
-  );
-
   it.each(['/lobe-team/artboards/art-1', '/lobe-team/resource/file/file_1'])(
     'hides the panel on %s without changing the preference',
     (path) => {

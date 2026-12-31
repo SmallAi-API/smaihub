@@ -2,7 +2,6 @@
 
 import type { RouteObject } from 'react-router';
 
-import ConversationSegmentSkeleton from '@/components/Skeleton/Conversation/Segment';
 import { agentRouteMeta } from '@/routes/(main)/agent/features/routeMeta';
 import {
   groupPermissionRouteMeta,
@@ -55,15 +54,6 @@ const agentSubPages = overlayRoutes(agentPageChildren, {
 
 export const mobileAgentRoute: RouteObject = {
   children: [
-    {
-      element: dynamicElement(() => import('@/routes/(main)/santa'), 'Santa', {
-        preloadId: 'santa',
-      }),
-      handle: {
-        meta: routeMeta({ Skeleton: ConversationSegmentSkeleton, titleKey: 'home:santa.title' }),
-      },
-      path: 'santa-2026',
-    },
     {
       element: redirectElement('..'),
       index: true,

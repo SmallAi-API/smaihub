@@ -13,7 +13,6 @@ import { EntityLinkHostProvider } from '@/features/EntityLink/host';
  */
 import HomeInbox from '@/features/HomeInbox';
 import type { RailContentState } from '@/features/HomeInbox/railContentState';
-import { useSantaHomeEntry } from '@/features/Santa';
 import { useCacheScope } from '@/libs/swr/useCacheScope';
 import { useChatStore } from '@/store/chat';
 import { chatPortalSelectors } from '@/store/chat/selectors';
@@ -404,7 +403,6 @@ const Home = memo(() => {
   const showHomePortrait = useGlobalStore(systemStatusSelectors.showHomePortrait);
   const hiddenWidgets = useGlobalStore(systemStatusSelectors.hiddenHomeWidgets);
   const promo = useHomePromoLine();
-  const santa = useSantaHomeEntry();
   const minimal = useHomeMinimalLayout();
   const [inputValue, setInputValue] = useState('');
 
@@ -446,20 +444,6 @@ const Home = memo(() => {
     [cacheScope],
   );
   const portraitVisible = Boolean(isLogin && showHomePortrait);
-  // Both layouts share one invitation. An archived visit leaves the normal
-  // portrait message in place and stays accessible beside the greeting.
-  const inPortrait = portraitVisible && santa?.mode === 'live';
-  const portraitLine = inPortrait ? santa.entry : <PortraitBubble promo={promo} />;
-  const greeting = <HomeHeader centered={minimal} />;
-  const header =
-    santa && !inPortrait ? (
-      <Flexbox horizontal align="flex-end" flex={1} gap={12} justify="space-between" wrap="wrap">
-        {greeting}
-        {santa.entry}
-      </Flexbox>
-    ) : (
-      greeting
-    );
 
   const handleInputValueChange = useCallback((value: string) => {
     setInputValue(value);
@@ -502,10 +486,12 @@ const Home = memo(() => {
         gap={minimalStackGap}
       >
         <div className={styles.minimalHero}>
-          {header}
+          <HomeHeader centered />
           {portraitVisible && (
             <div className={styles.minimalSpeech} data-testid={'home-minimal-speech'}>
-              <div className={styles.bubbleSlot}>{portraitLine}</div>
+              <div className={styles.bubbleSlot}>
+                <PortraitBubble promo={promo} />
+              </div>
               <div className={styles.portrait}>
                 <HomePortrait />
               </div>
@@ -525,11 +511,15 @@ const Home = memo(() => {
         className={cx(styles.hero, portraitVisible && styles.heroWithSpeech, styles.heroCollapsed)}
         data-rail-collapsed={contentCollapsed}
       >
-        <div className={styles.header}>{header}</div>
+        <div className={styles.header}>
+          <HomeHeader />
+        </div>
         {portraitVisible && (
           <div className={styles.speech} data-collapsed={contentCollapsed}>
             {/* Keep the agent's line and artwork together in both header layouts. */}
-            <div className={styles.bubbleSlot}>{portraitLine}</div>
+            <div className={styles.bubbleSlot}>
+              <PortraitBubble promo={promo} />
+            </div>
             <div className={styles.portrait}>
               <HomePortrait isTyping={Boolean(inputValue)} />
             </div>

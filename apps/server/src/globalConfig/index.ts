@@ -26,7 +26,6 @@ import {
 } from '@/server/services/pageCollab/config';
 import { usesPersonalVault } from '@/server/services/personalVault/source';
 import { getSandboxDeployment } from '@/server/services/sandbox/deployment';
-import { santaMode } from '@/server/services/santa/config';
 import { type GlobalServerConfig } from '@/types/serverConfig';
 import { cleanObject } from '@/utils/object';
 
@@ -211,7 +210,6 @@ export const getServerGlobalConfig = async () => {
     ...(goDeviceGateway && { deviceGatewayEngine: 'go-v1', deviceGatewayUrl: goDeviceGateway }),
     disableEmailPassword: authEnv.AUTH_DISABLE_EMAIL_PASSWORD,
     enableBusinessFeatures: ENABLE_BUSINESS_FEATURES,
-    santaMode: santaMode(),
     enablePersonalVault: usesPersonalVault(),
     enableEmailVerification: authEnv.AUTH_EMAIL_VERIFICATION,
     enableComposio: !!composioEnv.COMPOSIO_API_KEY,

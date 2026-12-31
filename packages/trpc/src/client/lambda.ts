@@ -362,8 +362,8 @@ const buildHttpLinks = (options: typeof linkOptions) =>
   splitLink({
     condition: (op) => !!getLlmRelayHeaders(op),
     false: splitLink({
-      // Keep live Santa replies and large Canvas snapshots out of buffered batches.
-      condition: (op) => op.path === 'canvas.getProject' || op.path === 'santa.stream',
+      // Source snapshots can exceed the serverless buffered-response limit.
+      condition: (op) => op.path === 'canvas.getProject',
       false: buildBatchedHttpLinks(options),
       true: httpBatchStreamLink({ ...options, maxItems: 1 }),
     }),

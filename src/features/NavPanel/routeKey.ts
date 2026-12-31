@@ -26,8 +26,6 @@ export const resolveNavPanelKey = (
     }
 
     case 'agent': {
-      if (childSegment === 'santa-2026' && !grandchildSegment) return FULLSCREEN_NAV_KEY;
-
       // An own skill's page (`/agent/:aid/skills/:skillId`) shares the docs
       // sidebar; the bare `/agent/:aid/skills` is the profile Skills tab.
       const isResourcePage =
