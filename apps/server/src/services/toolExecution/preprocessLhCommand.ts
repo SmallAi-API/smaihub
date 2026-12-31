@@ -159,12 +159,15 @@ const DEVICE_RUN_TOKEN_TTL = '1h';
  * missing sign-in.
  */
 export const signDeviceRunToken = async ({
+  channelPost,
   deviceId,
   operationId,
   shareVisitor,
   userId,
   workspaceId,
 }: {
+  /** Lets `lh channel list|post` act as the run's Agent; see `mayPostToChannels`. */
+  channelPost?: boolean;
   deviceId?: string;
   operationId?: string;
   shareVisitor?: boolean;
@@ -175,7 +178,11 @@ export const signDeviceRunToken = async ({
 
   try {
     return await signHeteroOperationJWT({
-      capabilities: ['caller:act', 'work:write'],
+      capabilities: [
+        'caller:act',
+        ...(channelPost ? (['channel:post'] as const) : []),
+        'work:write',
+      ],
       deviceId,
       expiresIn: DEVICE_RUN_TOKEN_TTL,
       operationId,
@@ -300,6 +307,8 @@ export interface PreprocessLhCommandOptions {
    * actions to the agent instead of refusing to post as the user.
    */
   agentId?: string;
+  /** Lets `lh channel list|post` act as the run's Agent; see `mayPostToChannels`. */
+  channelPost?: boolean;
   /**
    * The run this command belongs to (`context.operationId`). Every other runtime
    * hands its process its own `LOBEHUB_OPERATION_ID`; without it here, an agent
@@ -339,7 +348,14 @@ export const preprocessLhCommand = async (
   userId: string,
   options: PreprocessLhCommandOptions = {},
 ): Promise<PreprocessResult> => {
-  const { agentId, operationId, shareVisitorBlocked = false, topicId, workspaceId } = options;
+  const {
+    agentId,
+    channelPost,
+    operationId,
+    shareVisitorBlocked = false,
+    topicId,
+    workspaceId,
+  } = options;
 
   if (!isLhCommand(command)) {
     return { command, isLhCommand: false, skipSkillLookup: false };
@@ -363,7 +379,10 @@ export const preprocessLhCommand = async (
   }
 
   try {
-    const jwt = await signUserJWT(userId);
+    const jwt =
+      channelPost && operationId
+        ? await signUserJWT(userId, undefined, { channelPostOperationId: operationId })
+        : await signUserJWT(userId);
 
     const serverUrl = resolveLhServerUrl();
 
