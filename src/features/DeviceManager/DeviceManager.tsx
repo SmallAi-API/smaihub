@@ -19,6 +19,7 @@ import {
 import {
   ChevronRightIcon,
   CloudIcon,
+  CodeXmlIcon,
   FolderCogIcon,
   GaugeIcon,
   LaptopIcon,
@@ -324,6 +325,8 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     return extras.length > 0 ? [...scopeDevices, ...extras] : scopeDevices;
   }, [adminCloudDevices.extraDevices, isWorkspace, scopeDevices]);
   const {
+    codingPlanCount,
+    codingPlanDevices,
     isSearching,
     keyword,
     managedCount,
@@ -410,9 +413,11 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
 
   const isCurrent = (id: string) => !!currentDeviceId && id === currentDeviceId;
 
-  // Tabs: personal scope splits Cloud vs Self-hosted when both exist; workspace
-  // scope also splits Self-hosted (public, quota-counted) vs Personal (private,
-  // unlimited) once any self-hosted device exists.
+  // Tabs: Coding Plan devices get their own tab whenever present so the Cloud
+  // tab stays 1:1 with the subscription quota; personal scope splits Cloud vs
+  // Self-hosted when both exist; workspace scope also splits Self-hosted
+  // (public, quota-counted) vs Personal (private, unlimited) once any
+  // self-hosted device exists.
   const [pickedTab, setTab] = useState<DeviceTab>();
   const [usageRefreshKey, setUsageRefreshKey] = useState(0);
   const showUsageTab =
@@ -424,6 +429,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     if (managedCount > 0 || showUsageTab) void refreshManagedDeviceQuota();
   };
   const { activeTab, availableTabs, hasTabs } = resolveDeviceTabs({
+    codingPlanCount,
     managedCount,
     ownCount,
     pickedTab,
@@ -432,23 +438,29 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
     showUsageTab,
   });
   const isUsageTab = activeTab === 'usage';
-  // Self-hosted workspace tabs already partition by visibility; only the Cloud
-  // tab mixes public and private machines and needs the visibility dropdown.
-  const showVisibilityFilter = isWorkspace && activeTab === 'cloud' && managedCount > 0;
+  // Self-hosted workspace tabs already partition by visibility; only managed
+  // cloud tabs can mix public and private machines and need the visibility dropdown.
+  const showVisibilityFilter =
+    isWorkspace &&
+    ((activeTab === 'cloud' && managedCount > 0) ||
+      (activeTab === 'codingPlan' && codingPlanCount > 0));
   const connectVisibility: DeviceVisibility | undefined = isWorkspace
     ? activeTab === 'own'
       ? 'public'
       : 'private'
     : undefined;
   const showCloud = activeTab === 'cloud' && managedDevices.length > 0;
+  const showCodingPlan = activeTab === 'codingPlan' && codingPlanDevices.length > 0;
   const showOwn = activeTab === 'own' && ownDevices.length > 0;
   const showPrivate = activeTab === 'private' && privateDevices.length > 0;
+
+  const hasOwnTab = availableTabs.includes('own') || availableTabs.includes('private');
+  const showConnectAction =
+    !hasTabs || activeTab === 'own' || activeTab === 'private' || (!hasOwnTab && !isUsageTab);
 
   // Workspace machines are headless, so that pool enrolls through the CLI
   // only; the personal wizard also offers the desktop app.
   const renderActions = (size?: 'small') => (
-    // Wraps (capped to the row) so the search + scope filter fit a narrow mobile
-    // page instead of clipping the actions offscreen.
     <Flexbox
       horizontal
       align={'center'}
@@ -457,40 +469,26 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       style={{ flex: 'none', maxWidth: '100%' }}
       wrap={'wrap'}
     >
-      {!isUsageTab && showSearch && (
-        <SearchBar
-          allowClear
-          aria-label={t('devices.search.placeholder')}
-          placeholder={t('devices.search.placeholder')}
-          size={size}
-          style={{ maxWidth: '100%', width: 220 }}
-          value={keyword}
-          variant={'filled'}
-          onInputChange={setKeyword}
-        />
-      )}
-      {showVisibilityFilter && (
-        <VisibilityFilter value={visibilityFilter} onChange={setVisibilityFilter} />
-      )}
-      {isWorkspace ? (
-        <Button
-          icon={<Icon icon={TerminalIcon} />}
-          size={size}
-          variant={'primary'}
-          onClick={() => onConnect('cli', connectVisibility)}
-        >
-          {t('devices.empty.methodCli.title')}
-        </Button>
-      ) : (
-        <Button
-          icon={<Icon icon={MonitorUpIcon} />}
-          size={size}
-          variant={'primary'}
-          onClick={() => onConnect()}
-        >
-          {t('devices.connectWizard.button')}
-        </Button>
-      )}
+      {showConnectAction &&
+        (isWorkspace ? (
+          <Button
+            icon={<Icon icon={TerminalIcon} />}
+            size={size}
+            variant={'primary'}
+            onClick={() => onConnect('cli', connectVisibility)}
+          >
+            {t('devices.empty.methodCli.title')}
+          </Button>
+        ) : (
+          <Button
+            icon={<Icon icon={MonitorUpIcon} />}
+            size={size}
+            variant={'primary'}
+            onClick={() => onConnect()}
+          >
+            {t('devices.connectWizard.button')}
+          </Button>
+        ))}
       {/* Last, as on the subscription accounts page: refreshing is secondary to
           adding a device. */}
       <ActionIcon
@@ -502,6 +500,46 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
         title={t('devices.actions.refresh')}
         onClick={handleRefresh}
       />
+    </Flexbox>
+  );
+
+  const activeTabHint =
+    activeTab === 'cloud'
+      ? t('devices.sections.cloudHint')
+      : activeTab === 'codingPlan'
+        ? t('devices.sections.codingPlanHint')
+        : undefined;
+
+  const filterBar = !isUsageTab && (showSearch || showVisibilityFilter) && (
+    <Flexbox
+      horizontal
+      align={'center'}
+      gap={12}
+      justify={'space-between'}
+      width={'100%'}
+      wrap={'wrap'}
+    >
+      <Flexbox horizontal align={'center'} gap={8} style={{ maxWidth: '100%' }} wrap={'wrap'}>
+        {showSearch && (
+          <SearchBar
+            allowClear
+            aria-label={t('devices.search.placeholder')}
+            placeholder={t('devices.search.placeholder')}
+            style={{ maxWidth: '100%', width: 240 }}
+            value={keyword}
+            variant={'filled'}
+            onInputChange={setKeyword}
+          />
+        )}
+        {showVisibilityFilter && (
+          <VisibilityFilter value={visibilityFilter} onChange={setVisibilityFilter} />
+        )}
+      </Flexbox>
+      {hasTabs && activeTabHint && (
+        <Text color={cssVar.colorTextTertiary} fontSize={12}>
+          {activeTabHint}
+        </Text>
+      )}
     </Flexbox>
   );
 
@@ -556,6 +594,21 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
               >
                 {cloudQuotaPill.label}
               </span>
+            </Flexbox>
+          </Tooltip>
+        ),
+      };
+    }
+
+    if (tabKey === 'codingPlan') {
+      return {
+        icon: <Icon icon={CodeXmlIcon} />,
+        key: 'codingPlan',
+        label: (
+          <Tooltip title={t('devices.sections.codingPlanHint')}>
+            <Flexbox horizontal align={'center'} gap={6}>
+              {t('devices.sections.codingPlan')}
+              <span className={styles.sectionCount}>{codingPlanDevices.length}</span>
             </Flexbox>
           </Tooltip>
         ),
@@ -676,7 +729,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       loading={<DeviceGridSkeleton />}
       onRetry={() => mutate()}
     >
-      {showCloud || showOwn || showPrivate ? (
+      {showCloud || showCodingPlan || showOwn || showPrivate ? (
         <Flexbox gap={16}>
           {showCloud && (
             <Flexbox gap={12}>
@@ -702,6 +755,17 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
             </Flexbox>
           )}
 
+          {showCodingPlan && (
+            <Flexbox gap={12}>
+              {!hasTabs && (
+                <Text color={cssVar.colorTextTertiary} fontSize={12}>
+                  {t('devices.sections.codingPlanHint')}
+                </Text>
+              )}
+              <DeviceGrid>{codingPlanDevices.map(renderDevice)}</DeviceGrid>
+            </Flexbox>
+          )}
+
           {showOwn && <DeviceGrid>{ownDevices.map(renderDevice)}</DeviceGrid>}
 
           {showPrivate && <DeviceGrid>{privateDevices.map(renderDevice)}</DeviceGrid>}
@@ -714,7 +778,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
           icon={SearchXIcon}
           style={{ paddingBlock: 48 }}
         />
-      ) : activeTab === 'cloud' ? (
+      ) : activeTab === 'cloud' || activeTab === 'codingPlan' ? (
         <Empty
           description={t('visibilityFilter.empty', { ns: 'common' })}
           style={{ paddingBlock: 48 }}
@@ -748,6 +812,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   return (
     <Flexbox gap={16}>
       {toolbarSlot}
+      {filterBar}
       {list}
     </Flexbox>
   );
