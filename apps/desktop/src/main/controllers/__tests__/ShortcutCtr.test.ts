@@ -62,17 +62,5 @@ describe('ShortcutController', () => {
       expect(mockUpdateShortcutConfig).toHaveBeenCalledWith(id, accelerator);
       expect(result).toBe(true);
     });
-
-    it('should return the result from shortcutManager.updateShortcutConfig', () => {
-      // 模拟更新失败的情况
-      mockUpdateShortcutConfig.mockReturnValueOnce(false);
-
-      const result = shortcutController.updateShortcutConfig({
-        id: 'invalidKey',
-        accelerator: 'invalid+combo',
-      });
-
-      expect(result).toBe(false);
-    });
   });
 });

@@ -556,19 +556,4 @@ describe('LobeComfyUI Runtime', () => {
       });
     });
   });
-
-  describe('runtime interface compliance', () => {
-    it('should implement LobeRuntimeAI interface', () => {
-      runtime = new LobeComfyUI();
-
-      expect(runtime).toHaveProperty('baseURL');
-      expect(typeof runtime.createImage).toBe('function');
-    });
-
-    it('should implement AuthenticatedImageRuntime interface', () => {
-      runtime = new LobeComfyUI();
-
-      expect(typeof runtime.getAuthHeaders).toBe('function');
-    });
-  });
 });

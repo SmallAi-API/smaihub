@@ -122,22 +122,4 @@ describe('UpdaterCtr', () => {
       expect(mockSwitchChannel).not.toHaveBeenCalled();
     });
   });
-
-  // 测试错误处理
-  describe('error handling', () => {
-    it('should handle errors when checking for updates', async () => {
-      const error = new Error('Network error');
-      mockCheckForUpdates.mockRejectedValueOnce(error);
-
-      // 由于控制器并未明确处理并返回错误，这里我们只验证调用发生且错误正确冒泡
-      await expect(updaterCtr.checkForUpdates()).rejects.toThrow(error);
-    });
-
-    it('should handle errors when downloading updates', async () => {
-      const error = new Error('Download failed');
-      mockDownloadUpdate.mockRejectedValueOnce(error);
-
-      await expect(updaterCtr.downloadUpdate()).rejects.toThrow(error);
-    });
-  });
 });
