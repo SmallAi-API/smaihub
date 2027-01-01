@@ -138,6 +138,7 @@ describe('localSystemRuntime', () => {
     it('should dispatch the authorized device tool call with correct arguments', async () => {
       const context: ToolExecutionContext = {
         activeDeviceId: 'device-1',
+        operationId: 'op-1',
         toolManifestMap: {},
         userId: 'user-1',
       };

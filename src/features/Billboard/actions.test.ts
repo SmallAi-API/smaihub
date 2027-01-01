@@ -98,8 +98,8 @@ describe('resolveBillboardAction', () => {
     }
   });
 
-  it('should resolve resetOnboarding on the lobehub.com web origin', () => {
-    window.location.href = 'https://lobehub.com/';
+  it('should resolve resetOnboarding on an official cloud subdomain', () => {
+    window.location.href = `https://staging.${new URL(OFFICIAL_URL).hostname}/`;
 
     expect(resolveBillboardAction('resetOnboarding')).toBe('resetOnboarding');
   });
@@ -130,10 +130,10 @@ describe('resolveBillboardAction', () => {
     }
   });
 
-  it('should resolve resetOnboarding on desktop synced to a lobehub.com self-host url', async () => {
+  it('should resolve resetOnboarding on desktop synced to the official URL in self-host mode', async () => {
     electronState.dataSyncConfig = {
       active: true,
-      remoteServerUrl: 'https://lobehub.com',
+      remoteServerUrl: OFFICIAL_URL,
       storageMode: 'selfHost',
     };
 
@@ -202,7 +202,7 @@ describe('runBillboardAction', () => {
       await desktopActions.runBillboardAction('resetOnboarding');
 
       expect(resetOnboarding).toHaveBeenCalledTimes(1);
-      expect(openExternalLink).toHaveBeenCalledWith('https://app.lobehub.com/onboarding');
+      expect(openExternalLink).toHaveBeenCalledWith(new URL('/onboarding', OFFICIAL_URL).href);
     } finally {
       restoreDesktopMock();
     }
