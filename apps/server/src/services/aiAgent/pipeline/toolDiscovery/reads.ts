@@ -34,7 +34,6 @@ import {
   getRunSelectableDevices,
   getScopedOnlineDevices,
 } from '@/server/services/deviceGateway/scopedDevices';
-import { isWebhookEnabled } from '@/server/services/inboundWebhook/featureGate';
 import { listCredentialFacts } from '@/server/services/market/listCredentialFacts';
 import { listLocalFacts } from '@/server/services/personalVault/credentials';
 import { usesPersonalVault } from '@/server/services/personalVault/source';
@@ -305,8 +304,7 @@ const readConnectors = async (
       connectorsMcp,
       hasEventConnector:
         !ctx.shareGate &&
-        hasSupportedEventConnector([...connectorsMcp, ...discoverable.connectorsMcp]) &&
-        (await isWebhookEnabled(deps.userId)),
+        hasSupportedEventConnector([...connectorsMcp, ...discoverable.connectorsMcp]),
       connectorTools,
       discoverableConnectorManifests: discoverable.manifests,
       discoverableConnectorsMcp: discoverable.connectorsMcp,

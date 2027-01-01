@@ -36,9 +36,11 @@ const {
 // pipeline/__tests__/toolDiscovery.featureGate.test.ts.
 vi.mock('@/server/featureFlags', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getServerFeatureFlagsStateFromRuntimeConfig: vi
-    .fn()
-    .mockResolvedValue({ enableArtboard: true, enableDashboard: true, enableWebhook: true }),
+  getServerFeatureFlagsStateFromRuntimeConfig: vi.fn().mockResolvedValue({
+    enableArtboard: true,
+    enableDashboard: true,
+    enableVideoGenerationSkill: true,
+  }),
 }));
 
 vi.mock('@/libs/trusted-client', () => ({

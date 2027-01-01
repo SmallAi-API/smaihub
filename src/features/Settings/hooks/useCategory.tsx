@@ -92,7 +92,6 @@ export const useCategory = () => {
     userProfileSelectors.nickName(s),
   ]);
   const remoteServerUrl = useElectronStore(electronSyncSelectors.remoteServerUrl);
-  const enableWebhook = useServerConfigStore(serverConfigSelectors.enableWebhook);
 
   const avatarUrl = useMemo(() => {
     if (!avatar) return undefined;
@@ -257,13 +256,13 @@ export const useCategory = () => {
       },
       // What connectors fire on their own: the event subscriptions agents made
       // through them. Connectors themselves are managed in the Marketplace.
-      enableWebhook && {
+      {
         icon: ZapIcon,
         key: SettingsTabs.Automations,
         label: t('tab.automations'),
       },
       // URLs outside systems call to wake an agent; made on each agent's page, managed here too.
-      enableWebhook && {
+      {
         icon: WebhookIcon,
         key: SettingsTabs.Webhooks,
         label: t('tab.webhooks'),
@@ -361,7 +360,6 @@ export const useCategory = () => {
     hideDocs,
     mobile,
     showProvider,
-    enableWebhook,
     avatarUrl,
     username,
   ]);

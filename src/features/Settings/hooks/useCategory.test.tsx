@@ -119,8 +119,11 @@ describe('settings useCategory', () => {
       SettingsTabs.Usage,
       SettingsTabs.Referral,
     ]);
-    // Connection keeps the MCP shortcut even when webhook-gated entries are hidden.
-    expect(groupKeys(SettingsGroupKey.Connection)).toEqual([SettingsTabs.Mcp]);
+    expect(groupKeys(SettingsGroupKey.Connection)).toEqual([
+      SettingsTabs.Mcp,
+      SettingsTabs.Automations,
+      SettingsTabs.Webhooks,
+    ]);
     expect(groupKeys(SettingsGroupKey.Data)).toEqual([
       SettingsTabs.Stats,
       SettingsTabs.Storage,
@@ -269,12 +272,12 @@ describe('settings useCategory', () => {
 });
 
 describe('settings useCategory automations', () => {
-  const connectionKeys = (enableWebhook: boolean) => {
+  const connectionKeys = () => {
     const Wrapper = ({ children }: { children: ReactNode }) => (
       <Provider
         createStore={() =>
           initServerConfigStore({
-            featureFlags: { ...mapFeatureFlagsEnvToState({}), enableWebhook },
+            featureFlags: mapFeatureFlagsEnvToState({}),
             serverConfig: { aiProvider: {}, telemetry: {} },
           })
         }
@@ -294,7 +297,7 @@ describe('settings useCategory automations', () => {
       <Provider
         createStore={() =>
           initServerConfigStore({
-            featureFlags: { ...mapFeatureFlagsEnvToState({}), enableWebhook: true },
+            featureFlags: mapFeatureFlagsEnvToState({}),
             serverConfig: { aiProvider: {}, telemetry: {} },
           })
         }
@@ -311,13 +314,8 @@ describe('settings useCategory automations', () => {
     );
   });
 
-  // Unreleased: the tab follows the `webhook` flag (LOBE-UX-015).
-  it('hides Automations while MCP Events is off', () => {
-    expect(connectionKeys(false) ?? []).not.toContain(SettingsTabs.Automations);
-  });
-
   it('keeps Automations and Webhooks now that connectors live in the Marketplace', () => {
-    const keys = connectionKeys(true) ?? [];
+    const keys = connectionKeys() ?? [];
 
     expect(keys).not.toContain(SettingsTabs.Connector);
     expect(keys).not.toContain('integrations');
