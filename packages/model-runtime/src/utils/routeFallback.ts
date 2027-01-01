@@ -50,6 +50,10 @@ const FALLBACK_MESSAGE_PATTERNS = [
 
 const IMAGE_DECODING_MESSAGE_PATTERNS = [
   'failed to decode image data',
+  'image_decode_failed',
+  'invalid image data',
+  'invalid image or video input',
+  'the image format could not be determined',
   'unable to process input image',
 ];
 
