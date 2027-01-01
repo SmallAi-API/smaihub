@@ -23,6 +23,7 @@ export const OIDC_AUTH_HEADER = 'Oidc-Auth';
  * `fetch`.
  */
 export const BACKEND_PATH_PREFIXES = [
+  '/rpc',
   '/trpc',
   '/webapi',
   '/api/auth',

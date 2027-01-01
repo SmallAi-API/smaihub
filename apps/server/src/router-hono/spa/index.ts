@@ -91,6 +91,7 @@ const renderShell = (route: PageRoute, request: Request, isPublic: boolean) => {
 const BACKEND_PREFIXES = [
   '/api',
   '/trpc',
+  '/rpc',
   '/webapi',
   '/oidc',
   '/oauth/connector',
