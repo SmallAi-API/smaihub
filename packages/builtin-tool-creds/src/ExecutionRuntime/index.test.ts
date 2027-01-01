@@ -7,6 +7,7 @@ import {
 import { CredsExecutionRuntime, type ICredsService } from './index';
 
 const createCredsService = (overrides: Partial<ICredsService> = {}): ICredsService => ({
+  getByKey: vi.fn<ICredsService['getByKey']>(),
   getOAuthAuthorizeUrl: vi.fn(),
   getOAuthConnectionStatus: vi.fn(),
   injectCreds: vi.fn(),
