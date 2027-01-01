@@ -331,28 +331,16 @@ describe('MacOSMenu', () => {
       expect(mainWindow.broadcast).toHaveBeenCalledWith('reopenClosedTab');
     });
 
-    it('should handle visit website click', async () => {
+    it('keeps upstream website and repository shortcuts out of the local Help menu', () => {
       macOSMenu.buildAndSetAppMenu();
 
       const template = (Menu.buildFromTemplate as any).mock.calls[0][0];
       const helpMenu = template.find((item: any) => item.label === 'Help');
-      const visitWebsiteItem = helpMenu.submenu.find((item: any) => item.label === 'Open Website');
+      const labels = helpMenu.submenu.map((item: { label?: string }) => item.label);
 
-      expect(visitWebsiteItem).toBeDefined();
-      await visitWebsiteItem.click();
-      expect(shell.openExternal).toHaveBeenCalledWith('https://lobehub.com');
-    });
-
-    it('should handle github repo click', async () => {
-      macOSMenu.buildAndSetAppMenu();
-
-      const template = (Menu.buildFromTemplate as any).mock.calls[0][0];
-      const helpMenu = template.find((item: any) => item.label === 'Help');
-      const githubItem = helpMenu.submenu.find((item: any) => item.label === 'GitHub Repository');
-
-      expect(githubItem).toBeDefined();
-      await githubItem.click();
-      expect(shell.openExternal).toHaveBeenCalledWith('https://github.com/lobehub/lobe-chat');
+      expect(labels).toContain('Open Logs Directory');
+      expect(labels).not.toContain('Open Website');
+      expect(labels).not.toContain('GitHub Repository');
     });
 
     it('should handle open logs directory click', () => {
