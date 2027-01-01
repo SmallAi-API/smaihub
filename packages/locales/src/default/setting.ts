@@ -28,6 +28,7 @@ export default {
   'devices.addDevice.desktop.desc': 'Sign in to LobeHub on another computer',
   'devices.addDevice.desktop.title': 'Desktop app',
   'devices.addDevice.upgrade': 'Upgrade',
+  'devices.connectWizard.button': 'Connect device',
   'devices.detail.agentsCard': 'Agents',
   'devices.detail.apps': 'Apps on this device',
   'devices.detail.copyId': 'Copy device ID',
