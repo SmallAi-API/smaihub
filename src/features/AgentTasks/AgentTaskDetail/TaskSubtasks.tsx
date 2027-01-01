@@ -421,7 +421,7 @@ const TaskSubtasks = memo(() => {
                 blockNode
                 defaultExpandAll
                 showLine
-                classNames={{ title: styles.subtaskTreeTitle }}
+                classNames={{ title: stylex.props(styles.subtaskTreeTitle).className }}
                 styles={{ node: { height: 36 } }}
                 treeData={treeData}
                 onRightClick={handleRightClick}

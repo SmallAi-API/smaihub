@@ -1,5 +1,6 @@
 import type { TaskPriority, TaskStatus } from '@lobechat/types';
 import { Block, cssVar, Icon, Text } from '@lobehub/ui';
+import * as stylex from '@stylexjs/stylex';
 import { ArchiveIcon, Stamp, TagIcon } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -79,21 +80,23 @@ const TaskProperties = memo(() => {
   const priorityMeta = PRIORITY_META[priority as TaskPriority] ?? PRIORITY_META[0];
 
   return (
-    <div className={styles.properties}>
-      <section className={styles.propertyGroup}>
-        <div className={styles.propertyGroupTitle}>{t('taskDetail.properties')}</div>
+    <div className={stylex.props(styles.properties).className}>
+      <section className={stylex.props(styles.propertyGroup).className}>
+        <div className={stylex.props(styles.propertyGroupTitle).className}>
+          {t('taskDetail.properties')}
+        </div>
         <TaskStatusTag scheduled={scheduled} status={status} taskIdentifier={taskId}>
           <Block
             clickable
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             variant={'borderless'}
           >
             {/* `running` covers both an executing agent and a stopped one whose
                 acceptance round has yet to settle; only the first is "in progress". */}
-            <span className={styles.propertyIcon}>
+            <span className={stylex.props(styles.propertyIcon).className}>
               {acceptanceWait ? (
                 <Icon color={cssVar.colorWarning} icon={Stamp} size={ICON_SIZE.sm} />
               ) : (
@@ -120,7 +123,7 @@ const TaskProperties = memo(() => {
           <Block
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             variant={'borderless'}
           >
@@ -135,7 +138,7 @@ const TaskProperties = memo(() => {
             clickable
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             variant={'borderless'}
           >
@@ -160,7 +163,7 @@ const TaskProperties = memo(() => {
               clickable
               horizontal
               align="center"
-              className={styles.propertyItem}
+              className={stylex.props(styles.propertyItem).className}
               gap={8}
               variant={'borderless'}
             >
@@ -187,7 +190,7 @@ const TaskProperties = memo(() => {
             clickable
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             variant={'borderless'}
           >
@@ -205,16 +208,20 @@ const TaskProperties = memo(() => {
       {/* Who runs it and how: the agent, its model and where the run lands.
           Run, stop and schedule themselves live in the status strip under the
           title. */}
-      <section className={styles.propertyGroup}>
-        <div className={styles.propertyGroupTitle}>{t('taskDetail.executionGroup')}</div>
+      <section className={stylex.props(styles.propertyGroup).className}>
+        <div className={stylex.props(styles.propertyGroupTitle).className}>
+          {t('taskDetail.executionGroup')}
+        </div>
         <TaskDetailAssignee />
         <TaskModelConfig />
         <TaskExecutionConfig />
         <TaskCredentialConfig />
       </section>
 
-      <section className={styles.propertyGroup}>
-        <div className={styles.propertyGroupTitle}>{t('taskLabel.label')}</div>
+      <section className={stylex.props(styles.propertyGroup).className}>
+        <div className={stylex.props(styles.propertyGroupTitle).className}>
+          {t('taskLabel.label')}
+        </div>
         <TaskLabelPicker
           disabled={!taskDatabaseId}
           value={labels}
@@ -226,7 +233,7 @@ const TaskProperties = memo(() => {
             clickable
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             // Property rows have a fixed height; this one grows with wrapped chips
             // so a second line never overlaps the row below.
@@ -252,8 +259,10 @@ const TaskProperties = memo(() => {
         </TaskLabelPicker>
       </section>
 
-      <section className={styles.propertyGroup}>
-        <div className={styles.propertyGroupTitle}>{t('taskProject.label')}</div>
+      <section className={stylex.props(styles.propertyGroup).className}>
+        <div className={stylex.props(styles.propertyGroupTitle).className}>
+          {t('taskProject.label')}
+        </div>
         {/* A subtask lives in its parent's project: the server refuses to split them. */}
         <ProjectSelector
           fullWidth
@@ -266,7 +275,7 @@ const TaskProperties = memo(() => {
             clickable
             horizontal
             align="center"
-            className={styles.propertyItem}
+            className={stylex.props(styles.propertyItem).className}
             gap={8}
             variant={'borderless'}
           >

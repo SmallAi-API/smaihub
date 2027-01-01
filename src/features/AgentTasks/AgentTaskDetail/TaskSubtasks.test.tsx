@@ -1,7 +1,9 @@
 /**
  * @vitest-environment happy-dom
  */
+import { MotionProvider } from '@lobehub/ui';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import * as m from 'motion/react-m';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -173,10 +175,6 @@ vi.mock('../shared/AccordionArrowIcon', () => ({
   default: () => <span>arrow</span>,
 }));
 
-vi.mock('../shared/style', () => ({
-  styles: { subtaskTreeTitle: 'subtask-tree-title' },
-}));
-
 vi.mock('./RunSubtasksPreview', () => ({
   default: () => <div>preview</div>,
 }));
@@ -209,7 +207,11 @@ describe('TaskSubtasks', () => {
   });
 
   it("opens a selected subtask using the subtask's assignee agent", () => {
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     fireEvent.click(screen.getByTestId('subtask-tree-node'));
 
@@ -219,7 +221,11 @@ describe('TaskSubtasks', () => {
   });
 
   it('routes right-click on a subtask through @/libs/contextMenu', () => {
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     fireEvent.contextMenu(screen.getByTestId('subtask-tree-node'));
 
@@ -237,7 +243,11 @@ describe('TaskSubtasks', () => {
       },
     ];
 
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
     fireEvent.contextMenu(screen.getByTestId('subtask-tree-node'));
 
     const expectedTarget = expect.objectContaining({
@@ -261,7 +271,11 @@ describe('TaskSubtasks', () => {
       },
     ];
 
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     expect(screen.getByText('member assignee')).toBeInTheDocument();
   });
@@ -278,7 +292,11 @@ describe('TaskSubtasks', () => {
       },
     ];
 
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     expect(screen.getByText('member assignee')).toBeInTheDocument();
   });
@@ -293,7 +311,11 @@ describe('TaskSubtasks', () => {
       },
     ];
 
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     fireEvent.click(screen.getByTestId('subtask-tree-node'));
 
@@ -312,14 +334,22 @@ describe('TaskSubtasks', () => {
       },
     ];
 
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     expect(screen.getByTestId('topic-status-icon')).toBeTruthy();
   });
 
   it('keeps carrying the source task list into a subtask', () => {
     locationMock.state = { taskListOrigin: '/tasks?collection=mine' };
-    render(<TaskSubtasks />);
+    render(
+      <MotionProvider motion={m}>
+        <TaskSubtasks />
+      </MotionProvider>,
+    );
 
     fireEvent.click(screen.getByTestId('subtask-tree-node'));
 

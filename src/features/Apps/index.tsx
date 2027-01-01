@@ -3,6 +3,7 @@
 import { DOWNLOAD_URL, isDesktop } from '@lobechat/const';
 import { Button, Tag, Text } from '@lobehub/ui';
 import { Lark, QQ, Telegram, WeChat } from '@lobehub/ui/icons';
+import * as stylex from '@stylexjs/stylex';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -48,16 +49,18 @@ const AppsPage = () => {
   const channelPath = `/agent/${resolveInboxAgentRouteId(inboxAgentId)}/channel`;
 
   return (
-    <div className={styles.page}>
-      <main className={styles.content}>
-        <h1 className={styles.headline}>{t('apps.title')}</h1>
+    <div className={stylex.props(styles.page).className}>
+      <main className={stylex.props(styles.content).className}>
+        <h1 className={stylex.props(styles.headline).className}>{t('apps.title')}</h1>
 
-        <div className={styles.grid}>
-          <article className={`${styles.card} ${styles.spanFull}`}>
-            <div className={styles.heroInner}>
-              <div className={styles.cardBody}>
+        <div className={stylex.props(styles.grid).className}>
+          <article {...stylex.props(styles.card, styles.spanFull)}>
+            <div className={stylex.props(styles.heroInner).className}>
+              <div className={stylex.props(styles.cardBody).className}>
                 <div style={{ alignItems: 'center', display: 'flex', gap: 10 }}>
-                  <h2 className={styles.cardTitle}>{t('apps.desktop.title')}</h2>
+                  <h2 className={stylex.props(styles.cardTitle).className}>
+                    {t('apps.desktop.title')}
+                  </h2>
                   {isDesktop && (
                     <Tag icon={<Check size="1em" />} size="small">
                       {t('apps.desktop.inUse')}
@@ -67,17 +70,19 @@ const AppsPage = () => {
                 <Text style={{ marginTop: 8 }} type="secondary">
                   {t(isDesktop ? 'apps.desktop.inUseDesc' : 'apps.desktop.desc')}
                 </Text>
-                <ul className={styles.bullets}>
+                <ul className={stylex.props(styles.bullets).className}>
                   {DESKTOP_FEATURES.map((feature) => (
-                    <li key={feature}>
-                      <strong>{t(`apps.desktop.features.${feature}.label`)}</strong>
+                    <li key={feature} {...stylex.props(styles.bulletItem)}>
+                      <strong {...stylex.props(styles.bulletStrong)}>
+                        {t(`apps.desktop.features.${feature}.label`)}
+                      </strong>
                       {' — '}
                       {t(`apps.desktop.features.${feature}.desc`)}
                     </li>
                   ))}
                 </ul>
                 {!isDesktop && (
-                  <div className={styles.ctaRow}>
+                  <div className={stylex.props(styles.ctaRow).className}>
                     <Button variant="primary" onClick={() => openExternal(DOWNLOAD_URL.default)}>
                       {t('apps.desktop.cta')}
                     </Button>
@@ -88,16 +93,16 @@ const AppsPage = () => {
             </div>
           </article>
 
-          <article className={styles.card}>
-            <div className={styles.cardBody}>
-              <div className={styles.cardIcon}>
+          <article className={stylex.props(styles.card).className}>
+            <div className={stylex.props(styles.cardBody).className}>
+              <div className={stylex.props(styles.cardIcon).className}>
                 <ProductLogo size={ICON_SIZE.xxl} />
               </div>
-              <h2 className={styles.cardTitle}>{t('apps.apiKey.title')}</h2>
+              <h2 className={stylex.props(styles.cardTitle).className}>{t('apps.apiKey.title')}</h2>
               <Text style={{ marginTop: 8 }} type="secondary">
                 {t('apps.apiKey.desc')}
               </Text>
-              <div className={styles.ctaRow}>
+              <div className={stylex.props(styles.ctaRow).className}>
                 <Button
                   icon={ArrowUpRight}
                   iconPosition="end"
@@ -109,15 +114,17 @@ const AppsPage = () => {
             </div>
           </article>
 
-          <article className={styles.card}>
-            <div className={styles.cardBody} style={{ paddingBottom: 20 }}>
-              <h2 className={styles.cardTitle}>{t('apps.messenger.title')}</h2>
+          <article className={stylex.props(styles.card).className}>
+            <div className={stylex.props(styles.cardBody).className} style={{ paddingBottom: 20 }}>
+              <h2 className={stylex.props(styles.cardTitle).className}>
+                {t('apps.messenger.title')}
+              </h2>
               <Text style={{ marginTop: 8 }} type="secondary">
                 {t('apps.messenger.desc')}
               </Text>
             </div>
             {CHANNEL_PLATFORMS.map(({ Avatar, id, name }) => (
-              <div className={styles.channelRow} key={id}>
+              <div className={stylex.props(styles.channelRow).className} key={id}>
                 <Avatar size={32} />
                 <Text style={{ flex: 1 }} weight={500}>
                   {name}

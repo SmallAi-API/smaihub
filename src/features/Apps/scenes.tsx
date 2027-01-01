@@ -1,18 +1,20 @@
 'use client';
 
+import * as stylex from '@stylexjs/stylex';
+
 import { APP_SHOTS } from './const';
 import { styles } from './style';
 
 export const DesktopScene = () => (
-  <div className={styles.stage}>
+  <div className={stylex.props(styles.stage).className}>
     <img
       alt=""
-      className={`${styles.desktopShot} ${styles.lightOnly}`}
+      {...stylex.props(styles.desktopShot, styles.lightOnly)}
       src={APP_SHOTS.desktopLight}
     />
     <img
       alt=""
-      className={`${styles.desktopShot} ${styles.darkOnly}`}
+      {...stylex.props(styles.desktopShot, styles.darkOnly)}
       src={APP_SHOTS.desktopDark}
     />
   </div>

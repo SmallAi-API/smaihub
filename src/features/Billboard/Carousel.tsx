@@ -1,14 +1,8 @@
 'use client';
 
-import {
-  ActionIcon,
-  Button,
-  Carousel,
-  createStaticStyles,
-  cssVar,
-  Flexbox,
-  Tooltip,
-} from '@lobehub/ui';
+import { ActionIcon, Button, Carousel, Flexbox, Tooltip } from '@lobehub/ui';
+import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { X } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -18,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { useAnalytics } from '@/libs/analytics/client';
-import { densityVars } from '@/styles/densityVars';
+import { densityTokens } from '@/styles/density.stylex';
 import type { GlobalBillboard, GlobalBillboardItem } from '@/types/serverConfig';
 
 import { resolveBillboardAction, runBillboardAction } from './actions';
@@ -35,106 +29,90 @@ interface BillboardCarouselProps {
   set: GlobalBillboard;
 }
 
-const styles = createStaticStyles(({ css }) => ({
-  card: css`
-    transform-origin: bottom left;
-
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-
-    /* Reserve space above generation instead of overlaying the sidebar's navigation. */
-    flex-shrink: 0;
-
-    min-width: 0;
-    margin-block: 4px 8px;
-    margin-inline: 4px;
-    border: 1px solid ${cssVar.colorBorderSecondary};
-    border-radius: ${cssVar.borderRadiusLG};
-
-    background: ${cssVar.colorBgElevated};
-    box-shadow: ${cssVar.boxShadowSecondary};
-  `,
-  description: css`
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-
-    font-size: ${densityVars.fontSize};
-    color: ${cssVar.colorTextSecondary};
-    text-overflow: ellipsis;
-  `,
-  dot: css`
-    cursor: pointer;
-
-    width: 6px;
-    height: 6px;
-    padding: 0;
-    border: 0;
-    border-radius: 3px;
-
-    background: ${cssVar.colorFillSecondary};
-
-    transition:
-      width 0.2s ${cssVar.motionEaseOut},
-      background 0.2s ${cssVar.motionEaseOut};
-
-    &:focus-visible {
-      outline: 2px solid ${cssVar.colorPrimary};
-      outline-offset: 2px;
-    }
-  `,
-  dotActive: css`
-    width: 16px;
-    background: ${cssVar.colorPrimary};
-  `,
-  footer: css`
-    min-height: 24px;
-    padding: 12px;
-  `,
-  header: css`
-    padding-block: 8px 4px;
-    padding-inline: 12px 8px;
-    font-size: 12px;
-    color: ${cssVar.colorTextTertiary};
-  `,
-  headerTitle: css`
-    overflow: hidden;
-    flex: 1;
-
-    min-width: 0;
-
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  `,
-  image: css`
-    display: block;
-
-    width: 100%;
-    height: 112px;
-    margin-block-end: 4px;
-    border-radius: ${cssVar.borderRadius};
-
-    object-fit: cover;
-    background: ${cssVar.colorFillTertiary};
-  `,
-  itemBody: css`
-    padding: ${densityVars.contentGap};
-  `,
-  title: css`
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-
-    font-size: ${densityVars.pageTitleFontSize};
-    font-weight: 600;
-    line-height: 22px;
-    color: ${cssVar.colorText};
-    text-overflow: ellipsis;
-  `,
-}));
+const styles = stylex.create({
+  card: {
+    transformOrigin: 'bottom left',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+    flexShrink: 0,
+    minWidth: '0',
+    marginBlockStart: '4px',
+    marginBlockEnd: '8px',
+    marginInline: '4px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: cssVar.colorBorderSecondary,
+    borderRadius: cssVar.borderRadiusLG,
+    backgroundColor: cssVar.colorBgElevated,
+    backgroundImage: 'none',
+    boxShadow: cssVar.boxShadowSecondary,
+  },
+  description: {
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: '3',
+    fontSize: densityTokens['--lobe-density-font-size'],
+    color: cssVar.colorTextSecondary,
+    textOverflow: 'ellipsis',
+  },
+  dot: {
+    cursor: 'pointer',
+    width: '6px',
+    height: '6px',
+    padding: '0',
+    borderStyle: 'none',
+    borderRadius: '3px',
+    backgroundColor: cssVar.colorFillSecondary,
+    backgroundImage: 'none',
+    transition: `width 0.2s ${cssVar.motionEaseOut},
+      background 0.2s ${cssVar.motionEaseOut}`,
+    outlineWidth: { 'default': null, ':focus-visible': '2px' },
+    outlineStyle: { 'default': null, ':focus-visible': 'solid' },
+    outlineColor: { 'default': null, ':focus-visible': cssVar.colorPrimary },
+    outlineOffset: { 'default': null, ':focus-visible': '2px' },
+  },
+  dotActive: { width: '16px', backgroundColor: cssVar.colorPrimary, backgroundImage: 'none' },
+  footer: { minHeight: '24px', padding: '12px' },
+  header: {
+    paddingBlockStart: '8px',
+    paddingBlockEnd: '4px',
+    paddingInlineStart: '12px',
+    paddingInlineEnd: '8px',
+    fontSize: '12px',
+    color: cssVar.colorTextTertiary,
+  },
+  headerTitle: {
+    overflow: 'hidden',
+    flex: '1',
+    minWidth: '0',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  image: {
+    display: 'block',
+    width: '100%',
+    height: '112px',
+    marginBlockEnd: '4px',
+    borderRadius: cssVar.borderRadius,
+    objectFit: 'cover',
+    backgroundColor: cssVar.colorFillTertiary,
+    backgroundImage: 'none',
+  },
+  itemBody: { padding: densityTokens['--lobe-density-content-gap'] },
+  title: {
+    overflow: 'hidden',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: '2',
+    fontSize: densityTokens['--lobe-density-page-title-font-size'],
+    fontWeight: 600,
+    lineHeight: '22px',
+    color: cssVar.colorText,
+    textOverflow: 'ellipsis',
+  },
+});
 
 const hasCta = (item: BillboardItem) =>
   Boolean(resolveBillboardAction(item.action) || item.linkUrl);
@@ -161,20 +139,20 @@ const ItemContent = memo<{ item: BillboardItem }>(({ item }) => {
   }, [resolved.description]);
 
   const titleNode = (
-    <div className={styles.title} ref={titleRef}>
+    <div {...stylex.props(styles.title)} ref={titleRef}>
       {resolved.title}
     </div>
   );
 
   const descNode = resolved.description && (
-    <div className={styles.description} ref={descRef}>
+    <div {...stylex.props(styles.description)} ref={descRef}>
       {resolved.description}
     </div>
   );
 
   return (
-    <Flexbox className={styles.itemBody} gap={4}>
-      {item.cover && <img alt="" className={styles.image} src={item.cover} />}
+    <Flexbox className={stylex.props(styles.itemBody).className} gap={4}>
+      {item.cover && <img alt="" {...stylex.props(styles.image)} src={item.cover} />}
       {titleOverflow ? (
         <Tooltip placement="top" title={resolved.title}>
           {titleNode}
@@ -306,7 +284,7 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
     return createPortal(
       <m.div
         {...cardDataProps}
-        className={styles.card}
+        {...stylex.props(styles.card)}
         initial={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] }}
         animate={
@@ -320,8 +298,15 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
           if (closing) onAnimationFinish?.();
         }}
       >
-        <Flexbox horizontal align="center" className={styles.header} gap={8}>
-          <span className={styles.headerTitle}>{resolveBillboardTitle(set, i18n.language)}</span>
+        <Flexbox
+          horizontal
+          align="center"
+          className={stylex.props(styles.header).className}
+          gap={8}
+        >
+          <span {...stylex.props(styles.headerTitle)}>
+            {resolveBillboardTitle(set, i18n.language)}
+          </span>
           <ActionIcon aria-label={t('close')} icon={X} size={14} onClick={onClose} />
         </Flexbox>
 
@@ -347,7 +332,7 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
           <Flexbox
             horizontal
             align="center"
-            className={styles.footer}
+            className={stylex.props(styles.footer).className}
             gap={8}
             justify={single ? 'flex-end' : 'space-between'}
           >
@@ -357,7 +342,7 @@ const BillboardCarousel = memo<BillboardCarouselProps>(
                   <button
                     aria-current={currentIndex === idx}
                     aria-label={`${idx + 1} / ${set.items.length}`}
-                    className={`${styles.dot} ${currentIndex === idx ? styles.dotActive : ''}`}
+                    {...stylex.props(styles.dot, currentIndex === idx && styles.dotActive)}
                     key={item.id}
                     type="button"
                     onClick={() => setCurrent(idx)}

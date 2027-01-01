@@ -1,94 +1,90 @@
 'use client';
 
 import { type McpInstallSchema } from '@lobechat/electron-client-ipc';
-import { Block, createStaticStyles, Flexbox, Text } from '@lobehub/ui';
+import { Block, Flexbox, Text } from '@lobehub/ui';
+import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
+import * as stylex from '@stylexjs/stylex';
 import { LinkIcon, Settings2Icon } from 'lucide-react';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import KeyValueEditor from '@/components/KeyValueEditor';
 
-const styles = createStaticStyles(({ css, cssVar }) => ({
-  configEditor: css`
-    margin-block-start: ${cssVar.marginSM};
-  `,
-  configSection: css`
-    margin-block-end: ${cssVar.marginLG};
-    padding: ${cssVar.paddingSM};
-    border-radius: ${cssVar.borderRadius};
-  `,
-  configTitle: css`
-    display: flex;
-    gap: ${cssVar.marginXS};
-    align-items: center;
+const styles = stylex.create({
+  configEditor: {
+    marginBlockStart: cssVar.marginSM,
+  },
+  configSection: {
+    borderRadius: cssVar.borderRadius,
+    marginBlockEnd: cssVar.marginLG,
+    padding: cssVar.paddingSM,
+  },
+  configTitle: {
+    alignItems: 'center',
+    color: cssVar.colorTextHeading,
+    display: 'flex',
+    fontWeight: 600,
+    gap: cssVar.marginXS,
+    height: 24,
+  },
 
-    height: 24px;
+  previewContainer: {
+    paddingInline: cssVar.paddingXS,
+  },
 
-    font-weight: 600;
-    color: ${cssVar.colorTextHeading};
-  `,
+  previewItem: {
+    alignItems: 'center',
+    borderBlockEndColor: { ':not(:last-child)': cssVar.colorBorderSecondary, 'default': null },
+    borderBlockEndStyle: { ':not(:last-child)': 'solid', 'default': null },
+    borderBlockEndWidth: { ':not(:last-child)': 1, 'default': null },
+    display: 'flex',
+    justifyContent: 'space-between',
+    paddingBlock: cssVar.paddingXS,
+    paddingInline: 0,
+  },
 
-  previewContainer: css`
-    padding-inline: ${cssVar.paddingXS};
-  `,
+  previewLabel: {
+    alignItems: 'center',
+    color: cssVar.colorTextSecondary,
+    display: 'flex',
+    fontSize: cssVar.fontSizeSM,
+    fontWeight: 500,
+    gap: cssVar.marginXS,
+  },
 
-  previewItem: css`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  previewValue: {
+    backgroundColor: cssVar.colorFillQuaternary,
+    borderRadius: cssVar.borderRadiusSM,
+    color: cssVar.colorText,
+    fontFamily: cssVar.fontFamilyCode,
+    fontSize: cssVar.fontSizeSM,
+    fontWeight: 600,
+    paddingBlock: cssVar.paddingXXS,
+    paddingInline: cssVar.paddingXS,
+  },
 
-    padding-block: ${cssVar.paddingXS};
-    padding-inline: 0;
+  typeValue: {
+    alignItems: 'center',
+    display: 'flex',
+    gap: cssVar.marginXS,
+  },
 
-    &:not(:last-child) {
-      border-block-end: 1px solid ${cssVar.colorBorderSecondary};
-    }
-  `,
-
-  previewLabel: css`
-    display: flex;
-    gap: ${cssVar.marginXS};
-    align-items: center;
-
-    font-size: ${cssVar.fontSizeSM};
-    font-weight: 500;
-    color: ${cssVar.colorTextSecondary};
-  `,
-
-  previewValue: css`
-    padding-block: ${cssVar.paddingXXS};
-    padding-inline: ${cssVar.paddingXS};
-    border-radius: ${cssVar.borderRadiusSM};
-
-    font-family: ${cssVar.fontFamilyCode};
-    font-size: ${cssVar.fontSizeSM};
-    font-weight: 600;
-    color: ${cssVar.colorText};
-
-    background: ${cssVar.colorFillQuaternary};
-  `,
-
-  typeValue: css`
-    display: flex;
-    gap: ${cssVar.marginXS};
-    align-items: center;
-  `,
-
-  urlValue: css`
-    max-width: 300px;
-    padding-block: ${cssVar.paddingXS};
-    padding-inline: ${cssVar.paddingSM};
-    border: 1px solid ${cssVar.colorBorder};
-    border-radius: ${cssVar.borderRadius};
-
-    font-family: ${cssVar.fontFamilyCode};
-    font-size: ${cssVar.fontSizeSM};
-    font-weight: 500;
-    word-break: auto-phrase;
-
-    background: ${cssVar.colorBgElevated};
-  `,
-}));
+  urlValue: {
+    backgroundColor: cssVar.colorBgElevated,
+    borderColor: cssVar.colorBorder,
+    borderRadius: cssVar.borderRadius,
+    borderStyle: 'solid',
+    borderWidth: 1,
+    fontFamily: cssVar.fontFamilyCode,
+    fontSize: cssVar.fontSizeSM,
+    fontWeight: 500,
+    maxWidth: 300,
+    paddingBlock: cssVar.paddingXS,
+    paddingInline: cssVar.paddingSM,
+    // oxlint-disable-next-line @stylexjs/valid-styles -- the rule's list predates auto-phrase; the compiler emits it as written
+    wordBreak: 'auto-phrase',
+  },
+});
 
 interface ConfigDisplayProps {
   onConfigUpdate?: (updatedConfig: {
@@ -101,19 +97,19 @@ interface ConfigDisplayProps {
 const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
   const { t } = useTranslation('plugin');
 
-  // 本地状态管理配置数据
+  // Local state management for config data
   const [currentEnv, setCurrentEnv] = useState<Record<string, string>>(schema.config.env || {});
   const [currentHeaders, setCurrentHeaders] = useState<Record<string, string>>(
     schema.config.headers || {},
   );
 
-  // 处理环境变量更新
+  // Handle environment variable updates
   const handleEnvUpdate = (newEnv: Record<string, string>) => {
     setCurrentEnv(newEnv);
     onConfigUpdate?.({ env: newEnv, headers: currentHeaders });
   };
 
-  // 处理 Headers 更新
+  // Handle Headers updates
   const handleHeadersUpdate = (newHeaders: Record<string, string>) => {
     setCurrentHeaders(newHeaders);
     onConfigUpdate?.({ env: currentEnv, headers: newHeaders });
@@ -121,46 +117,52 @@ const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
 
   return (
     <Flexbox gap={16}>
-      {/* 安装信息 */}
-      <Block className={styles.configSection} variant={'outlined'}>
-        <div className={styles.configTitle}>
+      {/* Installation info */}
+      <Block className={stylex.props(styles.configSection).className} variant={'outlined'}>
+        <div {...stylex.props(styles.configTitle)}>
           <LinkIcon size="1em" />
           {t('protocolInstall.install.title')}
         </div>
 
-        <div className={styles.previewContainer}>
-          {/* 连接类型 */}
-          <div className={styles.previewItem}>
-            <span className={styles.previewLabel}>{t('protocolInstall.config.type.label')}</span>
-            <div className={styles.typeValue}>
-              <Text className={styles.previewValue}>
+        <div {...stylex.props(styles.previewContainer)}>
+          {/* Connection type */}
+          <div {...stylex.props(styles.previewItem)}>
+            <span {...stylex.props(styles.previewLabel)}>
+              {t('protocolInstall.config.type.label')}
+            </span>
+            <div {...stylex.props(styles.typeValue)}>
+              <Text className={stylex.props(styles.previewValue).className}>
                 {schema.config.type === 'stdio' ? 'STDIO' : 'HTTP'}
               </Text>
             </div>
           </div>
 
-          {/* HTTP 类型显示 URL */}
+          {/* HTTP type shows URL */}
           {schema.config.type === 'http' && schema.config.url && (
-            <div className={styles.previewItem}>
-              <span className={styles.previewLabel}>{t('protocolInstall.config.url')}</span>
-              <div className={styles.urlValue}>{schema.config.url}</div>
+            <div {...stylex.props(styles.previewItem)}>
+              <span {...stylex.props(styles.previewLabel)}>{t('protocolInstall.config.url')}</span>
+              <div {...stylex.props(styles.urlValue)}>{schema.config.url}</div>
             </div>
           )}
 
-          {/* STDIO 类型显示命令和参数 */}
+          {/* STDIO type shows command and args */}
           {schema.config.type === 'stdio' && (
             <>
               {schema.config.command && (
-                <div className={styles.previewItem}>
-                  <span className={styles.previewLabel}>{t('protocolInstall.config.command')}</span>
-                  <span className={styles.previewValue}>{schema.config.command}</span>
+                <div {...stylex.props(styles.previewItem)}>
+                  <span {...stylex.props(styles.previewLabel)}>
+                    {t('protocolInstall.config.command')}
+                  </span>
+                  <span {...stylex.props(styles.previewValue)}>{schema.config.command}</span>
                 </div>
               )}
 
               {schema.config.args && schema.config.args.length > 0 && (
-                <div className={styles.previewItem}>
-                  <span className={styles.previewLabel}>{t('protocolInstall.config.args')}</span>
-                  <span className={styles.previewValue}>{schema.config.args.join(' ')}</span>
+                <div {...stylex.props(styles.previewItem)}>
+                  <span {...stylex.props(styles.previewLabel)}>
+                    {t('protocolInstall.config.args')}
+                  </span>
+                  <span {...stylex.props(styles.previewValue)}>{schema.config.args.join(' ')}</span>
                 </div>
               )}
             </>
@@ -168,17 +170,17 @@ const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
         </div>
       </Block>
 
-      {/* 配置信息 - 直接使用 KeyValueEditor */}
-      <Block className={styles.configSection} variant={'outlined'}>
-        <div className={styles.configTitle}>
+      {/* Config info - directly use KeyValueEditor */}
+      <Block className={stylex.props(styles.configSection).className} variant={'outlined'}>
+        <div {...stylex.props(styles.configTitle)}>
           <Settings2Icon size="1em" />
           {schema.config.type === 'stdio'
             ? t('protocolInstall.config.env')
             : t('protocolInstall.config.headers')}
         </div>
 
-        <div className={styles.configEditor}>
-          {/* HTTP 类型显示 Headers */}
+        <div {...stylex.props(styles.configEditor)}>
+          {/* HTTP type shows Headers */}
           {schema.config.type === 'http' && (
             <KeyValueEditor
               addButtonText={t('protocolInstall.config.addHeaders')}
@@ -188,7 +190,7 @@ const ConfigDisplay = memo<ConfigDisplayProps>(({ schema, onConfigUpdate }) => {
             />
           )}
 
-          {/* STDIO 类型显示环境变量 */}
+          {/* STDIO type shows environment variables */}
           {schema.config.type === 'stdio' && (
             <KeyValueEditor
               addButtonText={t('protocolInstall.config.addEnv')}

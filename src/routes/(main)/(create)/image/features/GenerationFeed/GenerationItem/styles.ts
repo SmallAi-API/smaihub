@@ -1,77 +1,53 @@
-import { createStaticStyles, cx, keyframes } from '@lobehub/ui';
+import { cssVar } from '@lobehub/ui/stylex/cssVar.stylex';
+import * as stylex from '@stylexjs/stylex';
 
-const shimmer = keyframes`
-  0% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-`;
+import { generationItemMarker } from './markers.stylex';
 
-export const styles = createStaticStyles(({ css, cssVar }) => ({
-  // 图片操作按钮的公共样式
-  generationActionButton: cx(
-    'generation-actions',
-    css`
-      position: absolute;
-      z-index: 10;
-      inset-block-start: 8px;
-      inset-inline-end: 8px;
+const shimmer = stylex.keyframes({
+  '0%': { opacity: 1 },
+  '50%': { opacity: 0 },
+  '100%': { opacity: 1 },
+});
 
-      opacity: 0;
+/**
+ * `imageContainer` / `placeholderContainer` hosts carry `generationItemMarker`, so
+ * hovering one reveals the `generationActionButton` inside it.
+ */
+export const styles = stylex.create({
+  // Common styles for image action buttons
+  generationActionButton: {
+    position: 'absolute',
+    zIndex: 10,
+    insetBlockStart: '8px',
+    insetInlineEnd: '8px',
+    opacity: { default: 0, [stylex.when.ancestor(':hover', generationItemMarker)]: 1 },
+    transition: `opacity 0.1s ${cssVar.motionEaseInOut}`,
+  },
 
-      transition: opacity 0.1s ${cssVar.motionEaseInOut};
-    `,
-  ),
+  layerBadge: {
+    cursor: 'pointer',
+    position: 'absolute',
+    zIndex: 10,
+    insetBlockEnd: '8px',
+    insetInlineStart: '8px',
+  },
 
-  layerBadge: css`
-    cursor: pointer;
+  imageContainer: { position: 'relative', overflow: 'hidden', width: '100%' },
 
-    position: absolute;
-    z-index: 10;
-    inset-block-end: 8px;
-    inset-inline-start: 8px;
-  `,
+  placeholderContainer: { position: 'relative', overflow: 'hidden', width: '100%' },
 
-  imageContainer: css`
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-
-    &:hover .generation-actions {
-      opacity: 1;
-    }
-  `,
-
-  placeholderContainer: css`
-    position: relative;
-    overflow: hidden;
-    width: 100%;
-
-    &:hover .generation-actions {
-      opacity: 1;
-    }
-  `,
-
-  placeholderContainerLoading: css`
-    &::before {
-      content: '';
-
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-
-      background: ${cssVar.colorFillSecondary};
-
-      animation: ${shimmer} 2s linear infinite;
-    }
-  `,
-
-  spinIcon: css`
-    color: ${cssVar.colorPrimary};
-  `,
-}));
+  placeholderContainerLoading: {
+    '::before': {
+      content: "''",
+      position: 'absolute',
+      zIndex: 1,
+      inset: 0,
+      backgroundColor: cssVar.colorFillSecondary,
+      backgroundImage: 'none',
+      animationName: shimmer,
+      animationDuration: '2s',
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    },
+  },
+});
