@@ -16,6 +16,8 @@
   "features.desktopSplitView.title": "分割分頁檢視",
   "features.deviceStreaming.desc": "在這裡遠端檢視並控制您的另一台電腦：在對話旁顯示該電腦的桌面或 Mac 上的 iOS 模擬器。該電腦上的 LobeHub Desktop 必須登入同一個帳號。",
   "features.deviceStreaming.title": "遠端檢視",
+  "features.goApi.desc": "從以 Go 編寫的新版 API 服務載入「統計」頁面上的活動熱圖和模型排名。數據維持不變。如果無法載入，請關閉此功能。",
+  "features.goApi.title": "新版 API 服務",
   "features.groupChat.desc": "啟用多智能體群組聊天編排功能。",
   "features.groupChat.title": "群組聊天（多代理程式）",
   "features.harnessSettings.desc": "顯示代理程式和主題的引擎設定。隱藏這些設定不會影響已使用新引擎的代理程式和主題。",

@@ -16,6 +16,8 @@
   "features.desktopSplitView.title": "分屏标签页视图",
   "features.deviceStreaming.desc": "在这里远程查看和控制你的另一台电脑：可在对话旁显示其桌面，或 Mac 上的 iOS 模拟器。该电脑需安装 smai.ai Desktop 并登录同一账号。",
   "features.deviceStreaming.title": "远程查看",
+  "features.goApi.desc": "通过用 Go 编写的新版 API 服务加载统计页面上的活跃度热力图和模型排行榜。统计数值保持不变。如加载失败，请关闭此选项。",
+  "features.goApi.title": "新版 API 服务",
   "features.groupChat.desc": "启用多代理协同群聊功能。",
   "features.groupChat.title": "群聊（多代理）",
   "features.harnessSettings.desc": "显示代理和话题的引擎设置。隐藏这些设置不会影响已使用新引擎的代理和话题。",

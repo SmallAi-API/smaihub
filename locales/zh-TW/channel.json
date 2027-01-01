@@ -362,6 +362,7 @@
   "unarchiveSuccess": "頻道已取消存檔",
   "unarchiveThread": "取消存檔主題",
   "unarchiveThreadSuccess": "主題已取消存檔",
+  "unavailable": "您沒有此頻道的存取權限，或此頻道已不存在。",
   "unnamedAgent": "未命名代理人",
   "unreadMentions": "未讀提及：{{count}}",
   "userCard.action.accept": "接受",

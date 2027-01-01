@@ -25,6 +25,7 @@
   "table.columns.trigger.enums.asr": "語音轉錄",
   "table.columns.trigger.enums.bot": "機器人訊息",
   "table.columns.trigger.enums.builder_suggestion": "建構器建議",
+  "table.columns.trigger.enums.channel_summary": "頻道摘要",
   "table.columns.trigger.enums.chat": "聊天訊息",
   "table.columns.trigger.enums.cli": "命令行介面",
   "table.columns.trigger.enums.context_compression": "上下文壓縮",
