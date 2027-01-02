@@ -47,9 +47,7 @@ const createWrapper = (
             telemetry: {},
           },
           featureFlags: {
-            ...mapFeatureFlagsEnvToState({
-              provider_settings: true,
-            }),
+            ...mapFeatureFlagsEnvToState({ provider_settings: true }),
             showApiKeyManage,
             showProvider,
           },
