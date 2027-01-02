@@ -37,6 +37,8 @@ const createWrapper = (
   showApiKeyManage = false,
   enableGatewayMode = false,
 ) => {
+  // Simulate a persisted configuration from before the API key flag was removed.
+  const legacyFlags = { showApiKeyManage };
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <Provider
       createStore={() =>
@@ -49,7 +51,7 @@ const createWrapper = (
           },
           featureFlags: {
             ...mapFeatureFlagsEnvToState({ provider_settings: true }),
-            showApiKeyManage,
+            ...legacyFlags,
             showProvider,
           },
         })
