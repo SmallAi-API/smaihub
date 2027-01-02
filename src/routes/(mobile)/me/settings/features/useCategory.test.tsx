@@ -36,7 +36,6 @@ const createWrapper = (
   enableBusinessFeatures = false,
   showApiKeyManage = false,
   enableGatewayMode = false,
-  enableWebhook = false,
 ) => {
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <Provider
@@ -50,7 +49,6 @@ const createWrapper = (
           },
           featureFlags: {
             ...mapFeatureFlagsEnvToState({ provider_settings: true }),
-            enableWebhook,
             showApiKeyManage,
             showProvider,
           },
@@ -93,7 +91,11 @@ describe('mobile settings useCategory', () => {
       SettingsGroupKey.System,
     ]);
     expect(new Set(itemKeys).size).toBe(itemKeys.length);
-    expect(connectionGroup?.items.map((item) => item.key)).toEqual([SettingsTabs.Mcp]);
+    expect(connectionGroup?.items.map((item) => item.key)).toEqual([
+      SettingsTabs.Mcp,
+      SettingsTabs.Automations,
+      SettingsTabs.Webhooks,
+    ]);
     const resources = result.current.find((group) => group.key === SettingsGroupKey.Resource);
     expect(resources?.items.map((item) => item.key)).toEqual([
       SettingsTabs.Devices,
@@ -108,7 +110,7 @@ describe('mobile settings useCategory', () => {
 
   it('enables webhooks independently of business notifications', () => {
     const { result } = renderHook(() => useCategory(), {
-      wrapper: createWrapper(true, false, false, false, true),
+      wrapper: createWrapper(true),
     });
     const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
     expect(keys).toContain(SettingsTabs.Automations);
