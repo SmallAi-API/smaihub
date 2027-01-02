@@ -52,12 +52,10 @@ import { useElectronStore } from '@/store/electron';
 import { serverConfigSelectors, useServerConfigStore } from '@/store/serverConfig';
 import { densityTokens } from '@/styles/density.stylex';
 
-import { pinCurrentDevice, shouldOfferRemoteApp } from './deviceCardMeta';
-import { DeviceList, DevicePresenceSections } from './DeviceList';
+import DeviceCard from './DeviceCard';
+import DeviceGrid from './DeviceGrid';
 import { getDeviceListBoundary } from './deviceListBoundary';
-import DeviceRow from './DeviceRow';
-import RemoteAppButton from './RemoteAppButton';
-import { DeviceListSkeleton } from './Skeleton';
+import { DeviceGridSkeleton } from './Skeleton';
 import {
   type DeviceTab,
   resolveDeviceTabs,
@@ -65,7 +63,6 @@ import {
   useDeviceListFilter,
 } from './useDeviceListFilter';
 import { isOwnDeviceQuotaFull, useOwnDeviceQuota } from './useOwnDeviceQuota';
-import { useRemoteAppAvailable } from './useRemoteAppAvailable';
 
 const styles = stylex.create({
   badge: {
@@ -357,13 +354,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const gatewayDeviceInfo = useElectronStore((s) => s.gatewayDeviceInfo);
   useFetchDeviceInfo();
   const currentDeviceId = !isWorkspace && isDesktop ? gatewayDeviceInfo?.deviceId : undefined;
-  const remoteAppAvailable = useRemoteAppAvailable();
-  const offerRemoteApp = shouldOfferRemoteApp({
-    available: remoteAppAvailable,
-    currentDeviceId,
-    devices,
-    scope,
-  });
 
   // ─── Empty state: onboarding hero + connect options + capabilities ───
   // Now gated by AsyncBoundary so a *failed* device fetch renders a failure +
@@ -461,10 +451,9 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const hasOwnTab = availableTabs.includes('own') || availableTabs.includes('private');
   const showConnectAction =
     !hasTabs || activeTab === 'own' || activeTab === 'private' || (!hasOwnTab && !isUsageTab);
-  // LobeHub Remote opens the person's own computers, so it sits with them: on the self-hosted tab,
-  // or on the only list when there are no tabs.
-  const showRemoteApp = offerRemoteApp && (!hasTabs || activeTab === 'own');
 
+  // Workspace machines are headless, so that pool enrolls through the CLI
+  // only; the personal wizard also offers the desktop app.
   const renderActions = (size?: 'small') => (
     <Flexbox
       horizontal
@@ -474,7 +463,6 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       style={{ flex: 'none', maxWidth: '100%' }}
       wrap={'wrap'}
     >
-      {showRemoteApp && <RemoteAppButton />}
       {showConnectAction &&
         (isWorkspace ? (
           <Button
@@ -704,7 +692,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
   const renderDevice = (device: DeviceListItem) => {
     const adminGovernance = adminCloudDevices.governanceByDeviceId.get(device.deviceId);
     return (
-      <DeviceRow
+      <DeviceCard
         adminGovernance={adminGovernance}
         device={device}
         idFragment={idFragments.get(device.deviceId)}
@@ -732,7 +720,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
       errorVariant={'block'}
       isEmpty={devices.length === 0}
       isLoading={boundary.isLoading}
-      loading={<DeviceListSkeleton />}
+      loading={<DeviceGridSkeleton />}
       onRetry={() => mutate()}
     >
       {showCloud || showCodingPlan || showOwn || showPrivate ? (
@@ -757,7 +745,7 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   )}
                 </Flexbox>
               )}
-              <DeviceList devices={managedDevices} renderDevice={renderDevice} />
+              <DeviceGrid>{managedDevices.map(renderDevice)}</DeviceGrid>
             </Flexbox>
           )}
 
@@ -768,20 +756,13 @@ const DeviceManager = memo<DeviceManagerProps>((props) => {
                   {t('devices.sections.codingPlanHint')}
                 </Text>
               )}
-              <DeviceList devices={codingPlanDevices} renderDevice={renderDevice} />
+              <DeviceGrid>{codingPlanDevices.map(renderDevice)}</DeviceGrid>
             </Flexbox>
           )}
 
-          {showOwn && (
-            <DevicePresenceSections
-              devices={pinCurrentDevice(ownDevices, currentDeviceId)}
-              renderDevice={renderDevice}
-            />
-          )}
+          {showOwn && <DeviceGrid>{ownDevices.map(renderDevice)}</DeviceGrid>}
 
-          {showPrivate && (
-            <DevicePresenceSections devices={privateDevices} renderDevice={renderDevice} />
-          )}
+          {showPrivate && <DeviceGrid>{privateDevices.map(renderDevice)}</DeviceGrid>}
         </Flexbox>
       ) : isSearching ? (
         // A search miss offers the way back, not the onboarding "no devices".
