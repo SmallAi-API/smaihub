@@ -14,6 +14,7 @@ import BrowserWindowsCtr from './BrowserWindowsCtr';
 import CliCtr from './CliCtr';
 import CompletionSoundCtr from './CompletionSoundCtr';
 import ConnectorOAuthCtr from './ConnectorOAuthCtr';
+import DeviceSecurityCtr from './DeviceSecurityCtr';
 import DevtoolsCtr from './DevtoolsCtr';
 import GatewayConnectionCtr from './GatewayConnectionCtr';
 import GitCtr from './GitCtr';
@@ -55,6 +56,7 @@ export const controllerIpcConstructors = [
   CliCtr,
   CompletionSoundCtr,
   ConnectorOAuthCtr,
+  DeviceSecurityCtr,
   DevtoolsCtr,
   GatewayConnectionCtr,
   GitCtr,

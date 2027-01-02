@@ -33,6 +33,7 @@ vi.hoisted(() => {
 const createWrapper = (
   showProvider: boolean,
   enableBusinessFeatures = false,
+  advancedSecurity = false,
   showApiKeyManage = false,
   enableGatewayMode = false,
 ) => {
@@ -46,8 +47,12 @@ const createWrapper = (
             enableGatewayMode,
             telemetry: {},
           },
+          serverConfigInit: true,
           featureFlags: {
-            ...mapFeatureFlagsEnvToState({ provider_settings: true }),
+            ...mapFeatureFlagsEnvToState({
+              advanced_security: advancedSecurity,
+              provider_settings: true,
+            }),
             showApiKeyManage,
             showProvider,
           },
@@ -187,6 +192,18 @@ describe('settings useCategory', () => {
     ]);
   });
 
+  it('lists Advanced security with the account only while its flag is on', () => {
+    const accountKeys = (advancedSecurity: boolean) =>
+      renderHook(() => useCategory(), {
+        wrapper: createWrapper(true, true, advancedSecurity),
+      })
+        .result.current.find((group) => group.key === SettingsGroupKey.Account)
+        ?.items.map((item) => item.key);
+
+    expect(accountKeys(false)).not.toContain(SettingsTabs.AdvancedSecurity);
+    expect(accountKeys(true)?.at(-1)).toBe(SettingsTabs.AdvancedSecurity);
+  });
+
   it('keeps Provider and hides Messenger and OAuth Apps by default', () => {
     const keys = getItemKeys();
 
@@ -225,7 +242,7 @@ describe('settings useCategory', () => {
       });
 
       const { result } = renderHook(() => useCategory(), {
-        wrapper: createWrapper(true, true, showApiKeyManage),
+        wrapper: createWrapper(true, true, false, showApiKeyManage),
       });
       const keys = result.current.flatMap((group) => group.items.map((item) => item.key));
 

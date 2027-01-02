@@ -118,6 +118,13 @@ export const FeatureFlagsSchema = z.object({
    */
   subscription_account_workspaces: FeatureFlagValue.optional(),
 
+  /**
+   * Advanced security: the settings page that gives this computer a key of its own and a
+   * security code (LobeHub and Lobot desktop). Off: no entry, and the page does not open. Array
+   * values are user ids.
+   */
+  advanced_security: FeatureFlagValue.optional(),
+
   topic_preview: FeatureFlagValue.optional(),
 
   /** Assistant video generation skill only; independent video creation stays available. */
@@ -244,6 +251,9 @@ export const DEFAULT_FEATURE_FLAGS: IFeatureFlags = {
   subscription_account: false,
   subscription_account_workspaces: false,
 
+  // Off until an admin publishes a user allowlist or flips it to true.
+  advanced_security: false,
+
   // Off until the backend replaces the preview read; allowlist first.
   topic_preview: false,
   video_generation_skill: false,
@@ -318,6 +328,11 @@ export const mapFeatureFlagsEnvToState = (
     enableChannels: evaluateFeatureFlag(config.channel, userId, 'channel'),
     // Deprecated compatibility field for released desktop clients; see IFeatureFlagsState.
     enableManagedCloudDevice: ENABLE_BUSINESS_FEATURES,
+    enableAdvancedSecurity: evaluateFeatureFlag(
+      config.advanced_security,
+      userId,
+      'advanced_security',
+    ),
     enableTopicPreview: evaluateFeatureFlag(config.topic_preview, userId, 'topic_preview'),
     enableVideoGenerationSkill: evaluateFeatureFlag(config.video_generation_skill, userId),
     enableLargeDocument: evaluateFeatureFlag(config.large_document, userId, 'large_document'),

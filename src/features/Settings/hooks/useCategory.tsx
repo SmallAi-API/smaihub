@@ -22,6 +22,7 @@ import {
   MessagesSquareIcon,
   MonitorSmartphoneIcon,
   PaletteIcon,
+  ShieldCheckIcon,
   Sparkles,
   Stethoscope,
   TagIcon,
@@ -39,6 +40,7 @@ import {
   MARKETPLACE_INSTALLED_MCP_PATH,
   MARKETPLACE_INSTALLED_SKILLS_PATH,
 } from '@/features/Marketplace/paths';
+import { useAdvancedSecurityFeature } from '@/features/Settings/advanced-security/useAdvancedSecurityFeature';
 import { type SettingsScope } from '@/features/SettingsSwitch/settingsScope';
 import { useElectronStore } from '@/store/electron';
 import { electronSyncSelectors } from '@/store/electron/selectors';
@@ -102,6 +104,7 @@ export const useCategory = () => {
   }, [avatar, remoteServerUrl]);
   const enableBusinessFeatures = useServerConfigStore(serverConfigSelectors.enableBusinessFeatures);
   const codingPlansTab = useCodingPlansTab();
+  const { enabled: advancedSecurity } = useAdvancedSecurityFeature();
   const categoryGroups: CategoryGroup[] = useMemo(() => {
     const groups: CategoryGroup[] = [];
 
@@ -132,6 +135,12 @@ export const useCategory = () => {
         icon: BellIcon,
         key: SettingsTabs.Notification,
         label: t('tab.notification'),
+      },
+      // Device security so far, which gives this computer a key and a security code.
+      advancedSecurity && {
+        icon: ShieldCheckIcon,
+        key: SettingsTabs.AdvancedSecurity,
+        label: t('advancedSecurity.title'),
       },
     ].filter(Boolean) as CategoryItem[];
 
@@ -357,6 +366,7 @@ export const useCategory = () => {
     tSubscription,
     enableBusinessFeatures,
     codingPlansTab,
+    advancedSecurity,
     hideDocs,
     mobile,
     showProvider,
